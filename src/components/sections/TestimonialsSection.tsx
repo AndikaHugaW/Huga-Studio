@@ -1,140 +1,103 @@
 "use client";
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
-import { TestimonialsColumn } from "@/components/ui/TestimonialsColumn";
-import TextReveal from "@/components/ui/TextReveal";
-import { GridBackground } from "@/components/ui/GridBackground";
+import { useRef, useState } from "react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+// Quote text lives in the dictionary (testimonials.quotes); people pair up by index
 const testimonials = [
-  {
-    text: "Andika delivered an exceptional website that exceeded our expectations. His attention to detail and understanding of modern design trends is remarkable.",
-    image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&q=80",
-    name: "Sarah Johnson",
-    role: "CEO, TechStart",
-  },
-  {
-    text: "Working with Huga was a game-changer for our business. The SaaS platform he built is intuitive, fast, and our customers love it.",
-    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&q=80",
-    name: "Michael Chen",
-    role: "Founder, CloudSync",
-  },
-  {
-    text: "The mobile app design was exactly what we envisioned. Clean, modern, and user-friendly. Highly recommend his services!",
-    image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&q=80",
-    name: "Emily Davis",
-    role: "Product Manager",
-  },
-  {
-    text: "Andika's expertise in full-stack development helped us launch our platform 2 months ahead of schedule. Outstanding work!",
-    image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&q=80",
-    name: "David Wilson",
-    role: "CTO, FinanceApp",
-  },
-  {
-    text: "The UI/UX redesign increased our conversion rate by 40%. His understanding of user behavior is exceptional.",
-    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&q=80",
-    name: "Lisa Thompson",
-    role: "Marketing Director",
-  },
-  {
-    text: "From concept to deployment, Andika handled everything professionally. Our e-commerce site is now performing better than ever.",
-    image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&q=80",
-    name: "Robert Martinez",
-    role: "Business Owner",
-  },
-  {
-    text: "The landing page he created for our startup helped us secure our seed funding. Incredible design work!",
-    image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&q=80",
-    name: "Amanda Lee",
-    role: "Startup Founder",
-  },
-  {
-    text: "Responsive, creative, and technically brilliant. Andika is the go-to developer for any serious project.",
-    image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&h=150&fit=crop&q=80",
-    name: "James Brown",
-    role: "Agency Director",
-  },
-  {
-    text: "The website performance optimization he did cut our load time by 60%. Our SEO rankings improved significantly.",
-    image: "https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?w=150&h=150&fit=crop&q=80",
-    name: "Sophie Williams",
-    role: "SEO Specialist",
-  },
+  { name: "Sarah Johnson", role: "CEO, TechStart" },
+  { name: "Michael Chen", role: "Founder, CloudSync" },
+  { name: "Emily Davis", role: "Product Manager" },
+  { name: "David Wilson", role: "CTO, FinanceApp" },
+  { name: "Lisa Thompson", role: "Marketing Director" },
+  { name: "Robert Martinez", role: "Business Owner" },
+  { name: "Amanda Lee", role: "Startup Founder" },
+  { name: "James Brown", role: "Agency Director" },
+  { name: "Sophie Williams", role: "SEO Specialist" },
 ];
 
 export default function TestimonialsSection() {
-  const ref = useRef(null);
+  const ref = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
-  const { lang, t } = useLanguage();
-  const localized = testimonials.map((item, i) => ({ ...item, text: t.testimonials.quotes[i] }));
-  const firstColumn = localized.slice(0, 3);
-  const secondColumn = localized.slice(3, 6);
-  const thirdColumn = localized.slice(6, 9);
+  const reduced = useReducedMotion() ?? false;
+  const show = reduced || isInView;
+  const { t } = useLanguage();
+
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const total = testimonials.length;
+  const current = testimonials[index];
+
+  const go = (dir: 1 | -1) => {
+    setDirection(dir);
+    setIndex((i) => (i + dir + total) % total);
+  };
+
+  const offset = reduced ? 0 : 24;
 
   return (
-    <section ref={ref} className="relative py-32 px-6 md:px-12 lg:px-24 bg-white overflow-hidden">
-      {/* Grid Background */}
-      <GridBackground 
-        className="opacity-40" 
-        dotColor="rgba(0, 0, 0, 0.05)"
-        size={20}
-      />
-
-      {/* Background Decorative */}
-      <div className="absolute top-1/4 left-0 w-96 h-96 bg-blue-500/[0.01] rounded-full blur-3xl -translate-x-1/2 z-0"></div>
-      <div className="absolute bottom-1/4 right-0 w-96 h-96 bg-blue-500/[0.01] rounded-full blur-3xl translate-x-1/2 z-0"></div>
-
-      <div className="relative z-10 max-w-[1800px] mx-auto">
-        {/* Header */}
+    <section
+      ref={ref}
+      aria-roledescription="carousel"
+      aria-label={t.testimonials.label}
+      className="relative bg-[#f7f7f7] text-neutral-900 font-nippo px-6 md:px-12 lg:px-40 py-24 md:py-28"
+    >
+      <div className="max-w-[1600px] mx-auto">
+        {/* Label + divider */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col items-center justify-center max-w-[600px] mx-auto text-center mb-12"
+          initial={false}
+          animate={{ opacity: show ? 1 : 0, y: show ? 0 : 10 }}
+          transition={{ duration: reduced ? 0 : 0.6, ease: EASE_OUT }}
+          className="border-b border-neutral-200 px-4 pb-4"
         >
-          <div className="flex items-center gap-3 mb-4">
-            <motion.div
-              initial={{ scale: 0, rotate: -180 }}
-              animate={isInView ? { scale: 1, rotate: 0 } : {}}
-              transition={{ duration: 0.5, delay: 0.2, type: "spring" }}
-              className="text-blue-600 text-2xl font-bold"
-            >
-              *
-            </motion.div>
-            <TextReveal
-              key={`label-${lang}`}
-              text={t.testimonials.label}
-              variant="word"
-              className="text-sm md:text-base font-normal text-blue-600 uppercase tracking-wider font-sf-pro"
-              delay={0.3}
-            />
-          </div>
-
-          <TextReveal
-            key={`title-${lang}`}
-            text={t.testimonials.title}
-            variant="word"
-            className="text-3xl sm:text-4xl md:text-5xl font-bold text-black tracking-tight"
-            delay={0.4}
-          />
-          
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.5 }}
-            className="text-black/30 mt-6 text-base md:text-lg leading-relaxed font-normal font-sf-pro"
-          >
-            {t.testimonials.subtitle}
-          </motion.p>
+          <h2 className="text-base text-neutral-600">{t.testimonials.heading}</h2>
         </motion.div>
 
-        {/* Testimonials Columns */}
-        <div className="flex justify-center gap-6 [mask-image:linear-gradient(to_bottom,transparent,black_25%,black_75%,transparent)] max-h-[740px] overflow-hidden">
-          <TestimonialsColumn testimonials={firstColumn} duration={15} />
-          <TestimonialsColumn testimonials={secondColumn} className="hidden md:block" duration={19} />
-          <TestimonialsColumn testimonials={thirdColumn} className="hidden lg:block" duration={17} />
+        {/* Quote */}
+        <div className="px-4 md:px-8 pt-20 md:pt-28" aria-live="polite">
+          <AnimatePresence mode="wait" initial={false} custom={direction}>
+            <motion.figure
+              key={index}
+              custom={direction}
+              initial={{ opacity: 0, x: direction * offset }}
+              animate={{ opacity: show ? 1 : 0, x: 0 }}
+              exit={{ opacity: 0, x: -direction * offset }}
+              transition={{ duration: reduced ? 0 : 0.5, ease: EASE_OUT }}
+              className="min-h-[220px] md:min-h-[240px]"
+            >
+              <blockquote className="text-2xl md:text-[2.5rem] leading-[1.5] tracking-[-0.02em] text-neutral-900 max-w-[38em]">
+                &quot;{t.testimonials.quotes[index]}&quot;
+              </blockquote>
+              <figcaption className="mt-10 md:mt-14">
+                <span className="block text-lg text-neutral-900">{current.name}</span>
+                <span className="block text-sm text-neutral-500 mt-1">{current.role}</span>
+              </figcaption>
+            </motion.figure>
+          </AnimatePresence>
+
+          {/* Controls */}
+          <div className="flex justify-end gap-4 mt-8 md:mt-10">
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label={t.testimonials.prev}
+              className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-neutral-900 text-neutral-900 transition-colors duration-300 hover:bg-neutral-900 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
+            >
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+            </button>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label={t.testimonials.next}
+              className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-neutral-900 text-white transition-colors duration-300 hover:bg-neutral-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
+            >
+              <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+            </button>
+          </div>
         </div>
       </div>
     </section>

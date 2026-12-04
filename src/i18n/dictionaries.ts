@@ -121,6 +121,9 @@ const en = {
 
   testimonials: {
     label: "Testimonials",
+    heading: "What my clients say",
+    prev: "Previous testimonial",
+    next: "Next testimonial",
     title: "Trusted by Clients",
     subtitle: "Trusted by businesses worldwide to deliver exceptional digital experiences.",
     quotes: [
@@ -429,6 +432,9 @@ const id: Dictionary = {
 
   testimonials: {
     label: "Testimoni",
+    heading: "Kata klien saya",
+    prev: "Testimoni sebelumnya",
+    next: "Testimoni berikutnya",
     title: "Dipercaya Klien",
     subtitle: "Dipercaya bisnis di berbagai negara untuk menghadirkan pengalaman digital yang luar biasa.",
     quotes: [
