@@ -103,32 +103,19 @@ const en = {
   },
 
   projects: {
-    selected: "● 04 Selected Projects",
-    title: "Projects",
-    designCode: "+ Design & Code",
+    selected: "Selected Projects",
+    headlineLine1: "Built for you.",
+    headlineLine2: "Without limits.",
     allProjects: "All projects",
-    seeAll: "See all",
-    featured: [
-      {
-        category: "Logo Design",
-        date: "● September 18, 2025",
-        subtitle: "Unapologetic streetwear brand fusing urban grit with premium aesthetics.",
-      },
-      {
-        category: "UI UX Design",
-        date: "● September 18, 2025",
-        subtitle: "Clean ordering and rewards application for a premium cafe experience.",
-      },
-      {
-        category: "Mobile Developer",
-        date: "● August 6, 2025",
-        subtitle: "Streetwear discovery, reimagined. Swipe, save, and shop the latest drops.",
-      },
-      {
-        category: "Website Developer",
-        date: "● September 3, 2025",
-        subtitle: "Next-gen SaaS platform engineered to democratize machine learning.",
-      },
+    scroll: "Scroll",
+    open: "Open project",
+    // Same order as HELIX_PROJECTS
+    items: [
+      { category: "Branding, Streetwear", year: "2025" },
+      { category: "Website, AI SaaS", year: "2025" },
+      { category: "Website, E-commerce", year: "2025" },
+      { category: "Mobile App, UI/UX", year: "2025" },
+      { category: "Web App, AI", year: "2025" },
     ],
   },
 
@@ -425,32 +412,18 @@ const id: Dictionary = {
   },
 
   projects: {
-    selected: "● 04 Proyek Pilihan",
-    title: "Proyek",
-    designCode: "+ Desain & Kode",
+    selected: "Proyek Pilihan",
+    headlineLine1: "Dibuat untuk Anda.",
+    headlineLine2: "Tanpa batas.",
     allProjects: "Semua proyek",
-    seeAll: "Lihat semua",
-    featured: [
-      {
-        category: "Desain Logo",
-        date: "● 18 September 2025",
-        subtitle: "Brand streetwear berani yang memadukan nuansa urban dengan estetika premium.",
-      },
-      {
-        category: "Desain UI UX",
-        date: "● 18 September 2025",
-        subtitle: "Aplikasi pemesanan dan reward yang bersih untuk pengalaman kafe premium.",
-      },
-      {
-        category: "Mobile Developer",
-        date: "● 6 Agustus 2025",
-        subtitle: "Cara baru menemukan streetwear. Geser, simpan, dan beli rilisan terbaru.",
-      },
-      {
-        category: "Website Developer",
-        date: "● 3 September 2025",
-        subtitle: "Platform SaaS generasi baru yang dibuat agar machine learning bisa diakses semua orang.",
-      },
+    scroll: "Gulir",
+    open: "Buka proyek",
+    items: [
+      { category: "Branding, Streetwear", year: "2025" },
+      { category: "Website, AI SaaS", year: "2025" },
+      { category: "Website, E-commerce", year: "2025" },
+      { category: "Aplikasi Mobile, UI/UX", year: "2025" },
+      { category: "Aplikasi Web, AI", year: "2025" },
     ],
   },
 

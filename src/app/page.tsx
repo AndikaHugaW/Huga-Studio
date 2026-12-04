@@ -18,7 +18,7 @@ const AboutSection = dynamic(() => import("@/components/sections/AboutSection"),
 const CertificatesSection = dynamic(() => import("@/components/sections/CertificatesSection"), {
   loading: () => <div className="min-h-[400px]" />,
 });
-const ProjectsSection = dynamic(() => import("@/components/sections/ProjectsSection"), {
+const ProjectsSection = dynamic(() => import("@/components/projects/ProjectsHelix"), {
   loading: () => <div className="min-h-[600px]" />,
 });
 const TestimonialsSection = dynamic(() => import("@/components/sections/TestimonialsSection"), {
