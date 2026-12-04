@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { motion, AnimatePresence, useReducedMotion, useSpring, useTransform, useVelocity } from "framer-motion";
+import { GlassButton, useRefraction, type GlassShape } from "@zakisheriff/liquid-glass";
+import "@zakisheriff/liquid-glass/styles.css";
 import { ArrowRight, ArrowUpRight, X } from "lucide-react";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -23,6 +25,42 @@ const socialLinks = [
 
 const menuEase = [0.16, 1, 0.3, 1] as const;
 
+// Liquid glass: the scrolled capsule, the active pill, and the lens that slides between hovered items
+const capsuleShape: GlassShape = { kind: "surface", bezel: 18, thickness: 24 };
+const pillShape: GlassShape = { kind: "surface", bezel: 12, thickness: 18 };
+const lensShape: GlassShape = { kind: "lens", zoom: 1.06, stretch: 1, dispersion: 0.6 };
+const lensSpring = { stiffness: 420, damping: 30 };
+const LENS_OVERHANG = 4;
+
+// No blur, so labels stay sharp where the browser can't refract (Safari, Firefox)
+const lensVars = {
+  "--lg-glass-fill": "var(--lg-selection-lens-fill)",
+  "--lg-glass-blur": "0px",
+  "--lg-glass-shadow": "var(--lg-lens-shadow)",
+  "--lg-edge": "var(--lg-selection-lens-edge)",
+} as React.CSSProperties;
+
+// Active pill over the hero: white glass, so its blue label reads over the photo
+const clearPillVars = {
+  "--lg-glass-fill": "rgb(255 255 255 / 0.72)",
+  "--lg-glass-blur": "8px",
+  "--lg-edge": "rgb(255 255 255 / 0.35)",
+  "--lg-saturate": "1.3",
+} as React.CSSProperties;
+
+// Active pill in the capsule and on subpages: solid blue
+const bluePillVars = {
+  "--lg-glass-fill": "#0066ff",
+  "--lg-glass-shadow": "0 4px 20px rgba(0, 102, 255, 0.35)",
+  "--lg-edge": "rgb(255 255 255 / 0.2)",
+} as React.CSSProperties;
+
+// "absolute" is inline because .lg-glass sets its own position
+const capsuleStyle = {
+  position: "absolute",
+  "--lg-glass-fill": "rgb(255 255 255 / 0.55)",
+} as React.CSSProperties;
+
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -33,11 +71,85 @@ export default function Navbar() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const reduceMotion = useReducedMotion();
+  // Section the user just clicked: holds the active pill there while the page travels to it
+  const clickTargetRef = useRef<string | null>(null);
+  const holdTimerRef = useRef<ReturnType<typeof setTimeout>>();
+
+  const desktopGlassRef = useRef<HTMLDivElement>(null);
+  const mobileGlassRef = useRef<HTMLDivElement>(null);
+  const lensRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLDivElement>(null);
+  const navItemsRef = useRef<HTMLDivElement>(null);
+  useRefraction(desktopGlassRef, capsuleShape, isScrolled);
+  useRefraction(mobileGlassRef, capsuleShape, isScrolled);
+  useRefraction(lensRef, lensShape);
+  useRefraction(pillRef, pillShape);
+
+  const pillX = useSpring(0, lensSpring);
+  const pillWidth = useSpring(80, lensSpring);
+  const isPillPlacedRef = useRef(false);
+
+  const [isLensVisible, setIsLensVisible] = useState(false);
+  const lensX = useSpring(0, lensSpring);
+  const lensWidth = useSpring(80, lensSpring);
+  const lensVelocity = useVelocity(lensX);
+  const lensScaleX = useTransform(lensVelocity, [-1600, 0, 1600], [1.16, 1, 1.16]);
+  const lensScaleY = useTransform(lensVelocity, [-1600, 0, 1600], [0.9, 1, 0.9]);
+
+  const showLens = (target: EventTarget) => {
+    const button = (target as HTMLElement).closest("button");
+    if (!button) return;
+    const x = button.offsetLeft - LENS_OVERHANG;
+    const width = button.offsetWidth + LENS_OVERHANG * 2;
+    if (isLensVisible && !reduceMotion) {
+      lensX.set(x);
+      lensWidth.set(width);
+    } else {
+      // First item: appear in place instead of flying in from the last one
+      lensX.jump(x);
+      lensWidth.jump(width);
+    }
+    setIsLensVisible(true);
+  };
 
   // Detect if we're on a subpage (not landing page)
   const isSubPage = pathname !== "/";
+  const isBlueNav = isScrolled || isSubPage;
+  const activeIndex = navItems.findIndex((item) => item.href.substring(1) === activeSection);
+
+  // The active pill slides under the active item, and follows it while the items resize
+  useLayoutEffect(() => {
+    const container = navItemsRef.current;
+    if (!container) return;
+    const place = () => {
+      const button = container.querySelectorAll("button")[activeIndex];
+      if (!button || !button.offsetWidth) return;
+      if (isPillPlacedRef.current && !reduceMotion) {
+        pillX.set(button.offsetLeft);
+        pillWidth.set(button.offsetWidth);
+      } else {
+        pillX.jump(button.offsetLeft);
+        pillWidth.jump(button.offsetWidth);
+        isPillPlacedRef.current = true;
+      }
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(container);
+    container.querySelectorAll("button").forEach((button) => observer.observe(button));
+    return () => observer.disconnect();
+  }, [activeIndex, isScrolled, reduceMotion, pillX, pillWidth]);
 
   useEffect(() => {
+    // Once the page stops moving, drop the hold and show where it actually landed
+    const releaseWhenSettled = () => {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = setTimeout(() => {
+        clickTargetRef.current = null;
+        handleScroll();
+      }, 250);
+    };
+
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
 
@@ -56,8 +168,21 @@ export default function Navbar() {
             }
           }
         }
+        if (clickTargetRef.current) {
+          if (current !== clickTargetRef.current) {
+            releaseWhenSettled();
+            return;
+          }
+          clickTargetRef.current = null;
+          clearTimeout(holdTimerRef.current);
+        }
         if (current) setActiveSection(current);
       }
+    };
+
+    // The user took over scrolling: stop holding the clicked item
+    const releaseClickTarget = () => {
+      clickTargetRef.current = null;
     };
 
     // Set active section based on current route for subpages
@@ -66,9 +191,18 @@ export default function Navbar() {
     }
 
     window.addEventListener("scroll", handleScroll);
+    window.addEventListener("wheel", releaseClickTarget, { passive: true });
+    window.addEventListener("touchmove", releaseClickTarget, { passive: true });
+    window.addEventListener("keydown", releaseClickTarget);
     // Initial check
     handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("wheel", releaseClickTarget);
+      window.removeEventListener("touchmove", releaseClickTarget);
+      window.removeEventListener("keydown", releaseClickTarget);
+      clearTimeout(holdTimerRef.current);
+    };
   }, [pathname]);
 
   // While the full-screen mobile menu is open: lock page scroll, keep focus
@@ -122,6 +256,9 @@ export default function Navbar() {
     if (pathname === "/") {
       const element = document.querySelector(href);
       if (element) {
+        const section = href.substring(1);
+        clickTargetRef.current = section;
+        setActiveSection(section);
         element.scrollIntoView({ behavior: "smooth" });
       }
     } else {
@@ -129,26 +266,10 @@ export default function Navbar() {
     }
   };
 
-  // Mobile Top Bar Scrolled State: Elegant Solid Blue Floating Capsule
-  const mobileScrolledBg: React.CSSProperties = {
-    background: "#1A34FF",
-    border: "1px solid rgba(255, 255, 255, 0.15)",
-    boxShadow: "0 20px 40px rgba(26, 52, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2)",
-  };
-
-  // Mobile Top Bar Scrolled State for Sub Pages: Light floating capsule
-  const mobileScrolledBgLight: React.CSSProperties = {
-    background: "rgba(255, 255, 255, 0.85)",
-    border: "1px solid rgba(0, 0, 0, 0.08)",
-    boxShadow: "0 8px 32px rgba(0, 0, 0, 0.08)",
-    backdropFilter: "blur(20px)",
-    WebkitBackdropFilter: "blur(20px)",
-  };
-
   return (
-    <div className="z-50 w-full">
+    <div className="z-50 w-full" data-theme="light">
       
-      {/* 1. DESKTOP VERSION OF NAVBAR (UNTOUCHED / RESTORED TO ORIGINAL STATE) */}
+      {/* 1. DESKTOP VERSION OF NAVBAR */}
       <div className={`fixed left-0 right-0 z-50 transition-all duration-500 hidden md:block ${
         isScrolled ? 'top-0 md:top-4 px-0 md:px-6' : 'top-0 px-0'
       }`}>
@@ -156,18 +277,22 @@ export default function Navbar() {
           initial={{ y: -100 }}
           animate={{ y: 0 }}
           transition={{ duration: 0.6 }}
-          className={`mx-auto w-full transition-all duration-500 ${
+          className={`relative mx-auto w-full transition-all duration-500 ${
             isScrolled
-              ? isSubPage
-                ? "max-w-[1300px] bg-white/75 backdrop-blur-[20px] border border-black/[0.08] shadow-[0_8px_24px_rgba(0,0,0,0.06)] rounded-full px-[36px]"
-                : "max-w-[1300px] bg-[#0066ff]/80 backdrop-blur-[20px] border border-white/15 shadow-[0_12px_24px_rgba(0,102,255,0.18)] rounded-full px-[36px]"
-              : isSubPage
-                ? "max-w-none bg-transparent px-10 lg:px-16"
-                : "max-w-none bg-transparent px-10 lg:px-16"
+              ? "max-w-[1300px] rounded-full px-[36px]"
+              : "max-w-none bg-transparent px-10 lg:px-16"
           }`}
         >
+          {/* Liquid glass capsule. A sibling of the content, not its parent, so the
+              hover lens can still refract the page behind it */}
+          <div
+            ref={desktopGlassRef}
+            aria-hidden="true"
+            className={`lg-glass pointer-events-none inset-0 rounded-full ${isScrolled ? "" : "invisible"}`}
+            style={capsuleStyle}
+          />
           <div className={`relative flex items-center justify-between transition-all duration-500 ${
-            isScrolled ? 'h-[56px]' : 'h-20'
+            isScrolled ? 'h-[60px]' : 'h-20'
           }`}>
             {/* Logo */}
             <motion.div
@@ -176,7 +301,7 @@ export default function Navbar() {
               onClick={() => handleNavClick("#home")}
             >
               <Image
-                src={isSubPage ? "/images/logo/Logo2.png" : "/images/logo/Logo.png"}
+                src={isSubPage || isScrolled ? "/images/logo/Logo2.png" : "/images/logo/Logo.png"}
                 alt="Huga Logo"
                 width={300}
                 height={100}
@@ -188,79 +313,116 @@ export default function Navbar() {
             </motion.div>
 
             {/* Desktop Navigation - Centered */}
-            <div className="flex items-center gap-2 absolute left-1/2 transform -translate-x-1/2">
+            <div
+              ref={navItemsRef}
+              className={`flex items-center absolute left-1/2 transform -translate-x-1/2 ${isScrolled ? "gap-1 lg:gap-2" : "gap-2"}`}
+              onPointerOver={(event) => {
+                if (event.pointerType === "mouse") showLens(event.target);
+              }}
+              onPointerLeave={() => setIsLensVisible(false)}
+              onFocus={(event) => {
+                if (event.target.matches(":focus-visible")) showLens(event.target);
+              }}
+              onBlur={() => setIsLensVisible(false)}
+            >
+              {/* Active pill: liquid glass, behind the labels */}
+              <motion.div
+                ref={pillRef}
+                aria-hidden="true"
+                className="lg-glass pointer-events-none left-0 inset-y-0 rounded-full"
+                initial={false}
+                animate={{ opacity: activeIndex >= 0 ? 1 : 0 }}
+                transition={{ duration: reduceMotion ? 0 : 0.2 }}
+                style={{
+                  position: "absolute",
+                  x: pillX,
+                  width: pillWidth,
+                  ...(isBlueNav ? bluePillVars : clearPillVars),
+                }}
+              />
               {navItems.map((item, index) => {
                 const isActive = activeSection === item.href.substring(1);
                 return (
                   <MagneticButton
                     key={index}
                     onClick={() => handleNavClick(item.href)}
-                    className={`relative px-5 py-2 rounded-full text-sm font-medium font-sf-pro transition-all duration-300 ${
-                      isSubPage
-                        ? isActive
-                          ? ""
-                          : isScrolled
-                            ? ""
-                            : ""
-                        : isActive
-                          ? "text-white"
-                          : isScrolled
-                            ? "text-white/80 hover:text-white"
-                            : "text-gray-400 hover:text-white"
+                    className={`relative rounded-full font-medium font-sf-pro transition-all duration-300 ${
+                      isScrolled
+                        ? "py-2 px-4 lg:px-5 text-sm lg:text-[15px]"
+                        : "py-2.5 px-4 lg:px-6 text-sm lg:text-base"
+                    } ${
+                      isBlueNav
+                        ? ""
+                        : // Over the hero: white, black under the hover lens
+                          "text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.25)] hover:text-black hover:[text-shadow:none] focus-visible:text-black focus-visible:[text-shadow:none]"
                     }`}
                     magneticStrength={0.2}
                   >
                     <span className={`relative z-10 transition-colors duration-300 ${
-                      isSubPage
+                      isBlueNav
                         ? isActive
                           ? "text-white"
                           : isScrolled
-                            ? "text-black/60 group-hover:text-white"
-                            : "text-black/50 group-hover:text-white"
-                        : ""
+                            ? "text-black/80 group-hover:text-black group-active:text-white"
+                            : "text-black/50 group-hover:text-black group-active:text-white"
+                        : isActive
+                          ? "text-[#0066ff] [text-shadow:none]"
+                          : ""
                     }`}>{item.name}</span>
-                    {/* Active pill */}
-                    {isActive && (
-                      <motion.div
-                        layoutId="navbar-active"
-                        className={`absolute inset-0 backdrop-blur-xl rounded-full z-0 ${
-                          isSubPage
-                            ? "bg-[#0066ff]/80 border border-[#0066ff]/30 shadow-[0_4px_20px_rgba(0,102,255,0.35)]"
-                            : "bg-white/[0.25] border border-white/40 shadow-[0_4px_15px_rgba(255,255,255,0.1)]"
-                        }`}
-                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                      />
-                    )}
-                    {/* Hover liquid glass pill (subpage only, non-active) */}
-                    {isSubPage && !isActive && (
-                      <div className="absolute inset-0 rounded-full z-0 opacity-0 group-hover:opacity-100 transition-all duration-300 bg-[#0066ff]/70 backdrop-blur-xl border border-[#0066ff]/25 shadow-[0_4px_20px_rgba(0,102,255,0.3),inset_0_1px_0_rgba(255,255,255,0.15)]" />
+                    {/* Pressed: blue right away, before the active pill arrives */}
+                    {isBlueNav && !isActive && (
+                      <div className="absolute inset-0 rounded-full z-0 opacity-0 group-active:opacity-100 transition-opacity duration-150 bg-[#0066ff]" />
                     )}
                   </MagneticButton>
                 );
               })}
+              {/* Liquid glass hover lens: lies over the labels and bends them */}
+              <motion.div
+                ref={lensRef}
+                aria-hidden="true"
+                className="lg-glass pointer-events-none left-0 -inset-y-1 z-20 rounded-full"
+                initial={false}
+                animate={{ opacity: isLensVisible ? 1 : 0 }}
+                transition={{ duration: reduceMotion ? 0 : 0.2 }}
+                style={{
+                  position: "absolute",
+                  x: lensX,
+                  width: lensWidth,
+                  scaleX: reduceMotion ? 1 : lensScaleX,
+                  scaleY: reduceMotion ? 1 : lensScaleY,
+                  ...lensVars,
+                  // Over the hero: a little whiter, so the black label reads through it
+                  ...(isBlueNav ? {} : { "--lg-glass-fill": "rgb(255 255 255 / 0.3)" }),
+                }}
+              />
             </div>
 
-            {/* Contact Me Button - Right Side (Liquid Glass Style) */}
+            {/* Contact Me: liquid glass button, white with a blue label over the hero, blue elsewhere */}
             <div className="z-10">
-              <MagneticButton
+              <GlassButton
                 onClick={() => handleNavClick("#contact")}
-                className={`relative px-6 py-2.5 font-semibold font-sf-pro rounded-full overflow-hidden transition-all duration-300 active:scale-95 ${
-                  isScrolled
-                    ? isSubPage
-                      ? "text-xs text-[#0066ff] bg-white/90 backdrop-blur-md border border-neutral-200/80 shadow-[0_4px_12px_rgba(0,0,0,0.05)] hover:bg-white hover:border-[#0066ff]/30"
-                      : "text-xs text-[#0066ff] bg-white/90 backdrop-blur-md border border-white shadow-[0_8px_20px_rgba(255,255,255,0.2)] hover:bg-white"
-                    : isSubPage
-                      ? "text-sm text-white bg-[#0066ff] border border-[#0066ff] shadow-[0_8px_24px_rgba(0,102,255,0.2)] hover:bg-[#0055dd] hover:shadow-[0_8px_32px_rgba(0,102,255,0.3)]"
-                      : "text-sm text-white bg-white/[0.1] backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.1)] hover:bg-white/[0.2] hover:border-white/30"
-                }`}
-                magneticStrength={0.3}
+                size={isScrolled ? "md" : "lg"}
+                variant={isBlueNav ? "filled" : "tinted"}
+                tint="#0066ff"
+                className="font-semibold"
+                style={{
+                  fontFamily: "var(--font-sf-pro)",
+                  fontSize: isScrolled ? 14 : 16,
+                  color: isBlueNav ? "#fff" : "#0066ff",
+                  // Over the hero: white glass behind the blue label
+                  ...(isBlueNav
+                    ? {}
+                    : {
+                        "--lg-edge": "rgb(255 255 255 / 0.5)",
+                        "--lg-glass-fill": "rgb(255 255 255 / 0.72)",
+                        "--lg-fill": "rgb(255 255 255 / 0.72)",
+                        "--lg-fill-pressed": "rgb(255 255 255 / 0.92)",
+                        "--lg-saturate": "1.3",
+                      }),
+                } as React.CSSProperties}
               >
-                {/* Liquid Glass Shine Effect */}
-                {!isSubPage && (
-                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-white/20 via-transparent to-transparent pointer-events-none" />
-                )}
-                <span className="relative z-10">Contact Me</span>
-              </MagneticButton>
+                Contact Me
+              </GlassButton>
             </div>
           </div>
         </motion.nav>
@@ -276,18 +438,20 @@ export default function Navbar() {
           initial={{ y: -100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className={`relative overflow-hidden transition-all duration-500 ${
+          className={`relative transition-all duration-500 ${
             isScrolled 
               ? "px-4 py-2.5 rounded-[24px]" 
               : "px-4 bg-transparent border-none shadow-none"
           }`}
-          style={isScrolled ? (isSubPage ? mobileScrolledBgLight : mobileScrolledBg) : undefined}
         >
-          {isScrolled && !isSubPage && (
-            /* Subtle shine layout reflection when scrolled */
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-white/10 via-transparent to-transparent pointer-events-none" />
-          )}
-          
+          {/* Liquid glass capsule */}
+          <div
+            ref={mobileGlassRef}
+            aria-hidden="true"
+            className={`lg-glass pointer-events-none inset-0 rounded-[24px] ${isScrolled ? "" : "invisible"}`}
+            style={capsuleStyle}
+          />
+
           <div className={`relative flex items-center justify-between transition-all duration-500 ${
             isScrolled ? 'h-[46px]' : 'h-[72px]'
           }`}>
@@ -298,7 +462,7 @@ export default function Navbar() {
               onClick={() => handleNavClick("#home")}
             >
               <Image
-                src={isSubPage ? "/images/logo/Logo2.png" : "/images/logo/Logo.png"}
+                src={isSubPage || isScrolled ? "/images/logo/Logo2.png" : "/images/logo/Logo.png"}
                 alt="Huga Logo"
                 width={300}
                 height={100}
@@ -314,12 +478,10 @@ export default function Navbar() {
               ref={menuButtonRef}
               onClick={() => setIsMobileMenuOpen(true)}
               className={`w-10 h-10 rounded-full flex items-center justify-center relative focus:outline-none transition-all duration-300 active:scale-95 border
-                ${isSubPage
-                  ? isScrolled
+                ${isScrolled
+                  ? "bg-[#0066ff] border-[#0066ff] hover:bg-[#0055dd]"
+                  : isSubPage
                     ? "bg-black/5 border-black/10 hover:bg-black/10"
-                    : "bg-black/5 border-black/10 hover:bg-black/10"
-                  : isScrolled 
-                    ? "bg-white/10 border-white/15 hover:bg-white/20" 
                     : "bg-white/5 border-white/10 hover:bg-white/10"
                 }`}
               aria-label="Open menu"
@@ -327,9 +489,9 @@ export default function Navbar() {
               aria-expanded={isMobileMenuOpen}
             >
               <div className="flex flex-col gap-[3.5px] items-end justify-center">
-                <span className={`w-[18px] h-[1.5px] rounded-full transition-all duration-300 ${isSubPage ? 'bg-black' : 'bg-white'}`} />
-                <span className={`w-[12px] h-[1.5px] rounded-full transition-all duration-300 ${isSubPage ? 'bg-black' : 'bg-white'}`} />
-                <span className={`w-[16px] h-[1.5px] rounded-full transition-all duration-300 ${isSubPage ? 'bg-black' : 'bg-white'}`} />
+                <span className={`w-[18px] h-[1.5px] rounded-full transition-all duration-300 ${isSubPage && !isScrolled ? 'bg-black' : 'bg-white'}`} />
+                <span className={`w-[12px] h-[1.5px] rounded-full transition-all duration-300 ${isSubPage && !isScrolled ? 'bg-black' : 'bg-white'}`} />
+                <span className={`w-[16px] h-[1.5px] rounded-full transition-all duration-300 ${isSubPage && !isScrolled ? 'bg-black' : 'bg-white'}`} />
               </div>
             </button>
           </div>

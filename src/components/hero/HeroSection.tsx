@@ -4,6 +4,8 @@ import { useRef, useState, useEffect } from "react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { CountUp } from "@/components/ui/CountUp";
+import { usePress, useRefraction, type GlassShape } from "@zakisheriff/liquid-glass";
+import "@zakisheriff/liquid-glass/styles.css";
 
 const modelImages = [
   "/images/hero/Huga.webp",
@@ -25,8 +27,24 @@ const stats = [
   { num: "50+", label: "Project Completed" },
 ];
 
+// Get Started: clear liquid glass pill over the hero photo
+const ctaShape: GlassShape = { kind: "surface", bezel: 22, thickness: 30 };
+const ctaGlassStyle = {
+  "--lg-glass-blur": "12px",
+  "--lg-saturate": "1.3",
+  "--lg-edge": "rgb(255 255 255 / 0.3)",
+  "--lg-glass-shadow": "0 4px 30px rgba(255, 255, 255, 0.06)",
+  textShadow: "0 2px 10px rgba(0,0,0,0.25)",
+} as React.CSSProperties;
+
 export default function HeroSection() {
   const containerRef = useRef<HTMLElement>(null);
+  const ctaDesktopRef = useRef<HTMLButtonElement>(null);
+  const ctaMobileRef = useRef<HTMLButtonElement>(null);
+  useRefraction(ctaDesktopRef, ctaShape);
+  useRefraction(ctaMobileRef, ctaShape);
+  usePress(ctaDesktopRef);
+  usePress(ctaMobileRef);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   useEffect(() => {
@@ -348,30 +366,24 @@ export default function HeroSection() {
               </div>
 
               {/* Get Started button + arrow */}
-              <div className="relative" style={{ width: '388px', height: '85px' }}>
-                <button 
-                  onClick={handleScrollToContact}
-                  className="w-full h-full rounded-full border border-white/25 bg-white/[0.15] backdrop-blur-xl text-white text-xl lg:text-2xl font-medium tracking-[0.04em] font-body hover:bg-white/[0.25] hover:border-white/40 transition-all duration-300 cursor-pointer shadow-[0_4px_30px_rgba(255,255,255,0.06)] text-left pl-10" 
-                  style={{ textShadow: '0 2px 10px rgba(0,0,0,0.25)' }}
-                >
-                  Get Started
-                </button>
-                <div
-                  onClick={handleScrollToContact}
-                  className="absolute rounded-full bg-white flex items-center justify-center hover:bg-white/90 transition-all duration-300 cursor-pointer shadow-[0_4px_20px_rgba(0,0,0,0.1)]"
-                  style={{
-                    width: '70px',
-                    height: '70px',
-                    top: '50%',
-                    right: '8px',
-                    transform: 'translateY(-50%)',
-                  }}
+              <button
+                ref={ctaDesktopRef}
+                data-theme="light"
+                onClick={handleScrollToContact}
+                className="lg-glass group rounded-full flex items-center justify-between pl-10 pr-2 text-white text-xl lg:text-2xl font-medium tracking-[0.04em] font-body [--lg-glass-fill:rgb(255_255_255/0.15)] hover:[--lg-glass-fill:rgb(255_255_255/0.25)] cursor-pointer text-left"
+                style={{ width: '388px', height: '85px', ...ctaGlassStyle }}
+              >
+                Get Started
+                <span
+                  aria-hidden="true"
+                  className="rounded-full bg-white flex items-center justify-center group-hover:bg-white/90 transition-all duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.1)]"
+                  style={{ width: '70px', height: '70px', textShadow: 'none' }}
                 >
                   <svg width="22" height="22" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M3 11L11 3M11 3H4.5M11 3V9.5" stroke="#000000" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
-                </div>
-              </div>
+                </span>
+              </button>
             </motion.div>
 
             {/* Mobile/Tablet: Get Started Button */}
@@ -381,30 +393,24 @@ export default function HeroSection() {
               transition={{ duration: 0.8, delay: 1.2 }}
               className="lg:hidden w-full flex justify-center"
             >
-              <div className="relative w-full max-w-[280px] sm:max-w-[320px] h-[60px] sm:h-[64px]">
-                <button 
-                  onClick={handleScrollToContact}
-                  className="w-full h-full rounded-full border border-white/25 bg-white/[0.15] backdrop-blur-xl text-white text-base sm:text-lg font-medium tracking-[0.04em] font-body hover:bg-white/[0.25] hover:border-white/40 transition-all duration-300 cursor-pointer shadow-[0_4px_30px_rgba(255,255,255,0.06)] text-left pl-6 sm:pl-8" 
-                  style={{ textShadow: '0 2px 10px rgba(0,0,0,0.25)' }}
-                >
-                  Get Started
-                </button>
-                <div
-                  onClick={handleScrollToContact}
-                  className="absolute rounded-full bg-white flex items-center justify-center hover:bg-white/90 transition-all duration-300 cursor-pointer shadow-[0_4px_20px_rgba(0,0,0,0.1)]"
-                  style={{
-                    width: '46px',
-                    height: '46px',
-                    top: '50%',
-                    right: '7px',
-                    transform: 'translateY(-50%)',
-                  }}
+              <button
+                ref={ctaMobileRef}
+                data-theme="light"
+                onClick={handleScrollToContact}
+                className="lg-glass group w-full max-w-[280px] sm:max-w-[320px] h-[60px] sm:h-[64px] rounded-full flex items-center justify-between pl-6 sm:pl-8 pr-[7px] text-white text-base sm:text-lg font-medium tracking-[0.04em] font-body [--lg-glass-fill:rgb(255_255_255/0.15)] hover:[--lg-glass-fill:rgb(255_255_255/0.25)] cursor-pointer text-left"
+                style={ctaGlassStyle}
+              >
+                Get Started
+                <span
+                  aria-hidden="true"
+                  className="rounded-full bg-white flex items-center justify-center group-hover:bg-white/90 transition-all duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.1)]"
+                  style={{ width: '46px', height: '46px', textShadow: 'none' }}
                 >
                   <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M3 11L11 3M11 3H4.5M11 3V9.5" stroke="#000000" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
-                </div>
-              </div>
+                </span>
+              </button>
             </motion.div>
           </div>
         </div>
