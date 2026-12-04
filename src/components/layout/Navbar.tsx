@@ -315,7 +315,7 @@ export default function Navbar() {
             {/* Desktop Navigation - Centered */}
             <div
               ref={navItemsRef}
-              className={`flex items-center absolute left-1/2 transform -translate-x-1/2 ${isScrolled ? "gap-1 lg:gap-2" : "gap-2"}`}
+              className={`flex items-center absolute left-1/2 transform -translate-x-1/2 gap-0.5 lg:gap-2`}
               onPointerOver={(event) => {
                 if (event.pointerType === "mouse") showLens(event.target);
               }}
@@ -346,10 +346,10 @@ export default function Navbar() {
                   <MagneticButton
                     key={index}
                     onClick={() => handleNavClick(item.href)}
-                    className={`relative rounded-full font-medium font-sf-pro transition-all duration-300 ${
+                    className={`relative rounded-full [font-family:var(--font-nippo-nav)] transition-all duration-300 ${
                       isScrolled
-                        ? "py-2 px-4 lg:px-5 text-sm lg:text-[15px]"
-                        : "py-2.5 px-4 lg:px-6 text-sm lg:text-base"
+                        ? "py-2 px-3 lg:px-5 text-[13px] lg:text-[15px]"
+                        : "py-2.5 px-3 lg:px-6 text-[13px] lg:text-base"
                     } ${
                       isBlueNav
                         ? ""
@@ -358,7 +358,15 @@ export default function Navbar() {
                     }`}
                     magneticStrength={0.2}
                   >
-                    <span className={`relative z-10 transition-colors duration-300 ${
+                    {/* Medium at rest; bold and slightly larger when hovered or active. The hidden
+                        bold copy (after:) fixes the width, so neighbours don't shift */}
+                    <span
+                      data-text={item.name}
+                      className={`relative z-10 inline-flex flex-col items-center transition-[color,transform] duration-300 after:content-[attr(data-text)] after:h-0 after:overflow-hidden after:invisible after:font-bold after:select-none ${
+                        isActive
+                          ? "font-bold scale-[1.04] lg:scale-[1.08]"
+                          : "font-medium group-hover:font-bold group-hover:scale-[1.04] lg:group-hover:scale-[1.08] group-focus-visible:font-bold group-focus-visible:scale-[1.04] lg:group-focus-visible:scale-[1.08]"
+                      } ${
                       isBlueNav
                         ? isActive
                           ? "text-white"
@@ -368,7 +376,10 @@ export default function Navbar() {
                         : isActive
                           ? "text-[#0066ff] [text-shadow:none]"
                           : ""
-                    }`}>{item.name}</span>
+                    }`}
+                    >
+                      {item.name}
+                    </span>
                     {/* Pressed: blue right away, before the active pill arrives */}
                     {isBlueNav && !isActive && (
                       <div className="absolute inset-0 rounded-full z-0 opacity-0 group-active:opacity-100 transition-opacity duration-150 bg-[#0066ff]" />
@@ -404,9 +415,9 @@ export default function Navbar() {
                 size={isScrolled ? "md" : "lg"}
                 variant={isBlueNav ? "filled" : "tinted"}
                 tint="#0066ff"
-                className="font-semibold"
+                className="font-bold"
                 style={{
-                  fontFamily: "var(--font-sf-pro)",
+                  fontFamily: "var(--font-nippo-nav)",
                   fontSize: isScrolled ? 14 : 16,
                   color: isBlueNav ? "#fff" : "#0066ff",
                   // Over the hero: white glass behind the blue label
