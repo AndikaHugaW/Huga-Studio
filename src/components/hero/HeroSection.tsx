@@ -380,7 +380,7 @@ export default function HeroSection() {
                   style={{ width: '70px', height: '70px', textShadow: 'none' }}
                 >
                   <svg width="22" height="22" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M3 11L11 3M11 3H4.5M11 3V9.5" stroke="#000000" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M3 11L11 3M11 3H4.5M11 3V9.5" stroke="#0066ff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </span>
               </button>
@@ -407,7 +407,7 @@ export default function HeroSection() {
                   style={{ width: '46px', height: '46px', textShadow: 'none' }}
                 >
                   <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M3 11L11 3M11 3H4.5M11 3V9.5" stroke="#000000" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M3 11L11 3M11 3H4.5M11 3V9.5" stroke="#0066ff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </span>
               </button>

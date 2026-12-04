@@ -413,7 +413,15 @@ export default function Navbar() {
                   color: "#fff",
                 } as React.CSSProperties}
               >
-                Contact Me
+                <span className="inline-flex items-center gap-1.5">
+                  Contact Me
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    size={isScrolled ? 14 : 16}
+                    strokeWidth={2}
+                    color="#fff"
+                  />
+                </span>
               </GlassButton>
             </div>
           </div>
