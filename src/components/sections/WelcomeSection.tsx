@@ -5,10 +5,12 @@ import { motion, useInView, useScroll, useTransform, useSpring } from "framer-mo
 import Image from "next/image";
 import { GridBackground } from "@/components/ui/GridBackground";
 import { CountUp } from "@/components/ui/CountUp";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export default function WelcomeSection() {
   const scrollTrackRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(scrollTrackRef, { once: true, margin: "-100px" });
+  const { t } = useLanguage();
 
   // Track scroll position of the WelcomeSection container
   // Increased to h-[300vh] to accommodate 3 full states smoothly
@@ -97,28 +99,28 @@ export default function WelcomeSection() {
           {/* CENTER TEXT: The persistent headline */}
           <div className="max-w-full sm:max-w-[480px] md:max-w-[760px] text-center z-10 font-sf-pro select-none sm:px-2">
             <h2 className="text-[5.1vw] sm:text-3xl md:text-[40px] leading-[1.38] md:leading-[1.38] font-normal tracking-tight text-neutral-900">
-              Huga Studio brings everything together - connecting{" "}
-              <motion.span 
-                style={{ color: peopleColor, borderColor: peopleBorderColor }} 
+              {t.welcome.before}
+              <motion.span
+                style={{ color: peopleColor, borderColor: peopleBorderColor }}
                 className="border-b pb-0.5 transition-colors duration-300"
               >
-                people
+                {t.welcome.people}
               </motion.span>
               ,{" "}
-              <motion.span 
-                style={{ color: tasksColor, borderColor: tasksBorderColor }} 
+              <motion.span
+                style={{ color: tasksColor, borderColor: tasksBorderColor }}
                 className="border-b pb-0.5 transition-colors duration-300"
               >
-                tasks
+                {t.welcome.tasks}
               </motion.span>{" "}
-              and{" "}
-              <motion.span 
-                style={{ color: workflowsColor, borderColor: workflowsBorderColor }} 
+              {t.welcome.and}{" "}
+              <motion.span
+                style={{ color: workflowsColor, borderColor: workflowsBorderColor }}
                 className="border-b pb-0.5 transition-colors duration-300"
               >
-                workflows
-              </motion.span>{" "}
-              into one clear, flexible workspace.
+                {t.welcome.workflows}
+              </motion.span>
+              {t.welcome.after}
             </h2>
           </div>
 

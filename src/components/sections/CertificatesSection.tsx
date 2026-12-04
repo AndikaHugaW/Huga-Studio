@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useRef, useState, useEffect, useCallback } from "react";
 import { motion, useInView, useMotionValue, useSpring, animate, AnimatePresence } from "framer-motion";
 import { GridBackground } from "@/components/ui/GridBackground";
@@ -229,6 +230,7 @@ export default function CertificatesSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-60px" });
   const [selectedCert, setSelectedCert] = useState<typeof certificates[0] | null>(null);
+  const { t } = useLanguage();
 
   const fadeUp = (delay = 0) => ({
     initial: { opacity: 0, y: 28 },
@@ -258,7 +260,7 @@ export default function CertificatesSection() {
               <circle cx="12" cy="12" r="10" />
               <path d="M12 2v20M17 5L7 19M22 12H2M17 19L7 5" />
             </svg>
-            Credentials
+            {t.certificates.badge}
           </motion.div>
 
           {/* Title */}
@@ -267,8 +269,8 @@ export default function CertificatesSection() {
             style={{ fontSize: "clamp(1.9rem, 5vw, 3.5rem)" }}
             {...fadeUp(0.12)}
           >
-            Real technical capabilities <br className="hidden md:inline" />
-            validated through certifications
+            {t.certificates.titleLine1} <br className="hidden md:inline" />
+            {t.certificates.titleLine2}
           </motion.h2>
 
           {/* Description */}
@@ -276,7 +278,7 @@ export default function CertificatesSection() {
             className="text-[15px] text-neutral-500 max-w-[620px] leading-relaxed font-satoshi"
             {...fadeUp(0.2)}
           >
-            Continuously expanding technical expertise and validation through rigorous, industry-recognized certification programs across software engineering and AI domains.
+            {t.certificates.description}
           </motion.p>
         </div>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useRef, useState } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 
@@ -163,6 +164,8 @@ export default function ExperienceSection() {
 
   // First row open by default
   const [openId, setOpenId] = useState<string | null>("01");
+  const { t } = useLanguage();
+  const experiences = EXPERIENCES.map((exp, i) => ({ ...exp, ...t.experience.items[i] }));
 
   const toggle = (id: string) => setOpenId((prev) => (prev === id ? null : id));
 
@@ -198,7 +201,7 @@ export default function ExperienceSection() {
             >
               <span className="w-5 h-px bg-blue-600/30" />
               <span className="text-[10px] font-sf-pro uppercase tracking-[0.3em] text-blue-600">
-                Work History
+                {t.experience.label}
               </span>
             </motion.div>
 
@@ -208,7 +211,7 @@ export default function ExperienceSection() {
               transition={{ duration: 0.8, delay: 0.08, ease: [0.25, 0.46, 0.45, 0.94] }}
               className="font-nippo text-5xl md:text-6xl lg:text-[4.5rem] font-medium leading-[1.05] tracking-tight text-black"
             >
-              My Experience
+              {t.experience.title}
             </motion.h2>
           </div>
 
@@ -219,10 +222,11 @@ export default function ExperienceSection() {
             transition={{ duration: 0.8, delay: 0.18, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="text-black/30 font-sf-pro text-base md:text-[17px] leading-[1.85] font-light max-w-sm lg:pb-2"
           >
-            A solo practitioner combining{" "}
-            <span className="text-black font-semibold">engineering depth</span> and{" "}
-            <span className="text-black font-semibold">design sensibility</span> — delivering
-            complete digital products, end to end.
+            {t.experience.introBefore}
+            <span className="text-black font-semibold">{t.experience.introEngineering}</span>
+            {t.experience.introAnd}
+            <span className="text-black font-semibold">{t.experience.introDesign}</span>
+            {t.experience.introAfter}
           </motion.p>
         </div>
 
@@ -237,17 +241,17 @@ export default function ExperienceSection() {
         >
           <div className="flex items-center gap-3 mb-10">
             <span className="text-[10px] font-sf-pro uppercase tracking-[0.3em] text-black/30">
-              Roles
+              {t.experience.roles}
             </span>
             <div className="h-px flex-1 bg-black/[0.06]" />
             <span className="text-[10px] font-sf-pro text-black/20 font-mono">
-              {EXPERIENCES.length.toString().padStart(2, "0")}
+              {experiences.length.toString().padStart(2, "0")}
             </span>
           </div>
         </motion.div>
 
         <div>
-          {EXPERIENCES.map((exp, i) => (
+          {experiences.map((exp, i) => (
             <ExperienceRow
               key={exp.id}
               exp={exp}

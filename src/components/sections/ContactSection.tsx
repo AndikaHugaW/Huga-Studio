@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useRef, useState } from "react";
 import { useInView } from "framer-motion";
 import Image from "next/image";
@@ -11,6 +12,7 @@ export default function ContactSection() {
 
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { t } = useLanguage();
 
   const isComplete =
     formData.name.trim() !== "" &&
@@ -33,13 +35,13 @@ export default function ContactSection() {
       });
       const data = await response.json();
       if (response.ok) {
-        alert("Sent! Thank you.");
+        alert(t.contact.sent);
         setFormData({ name: "", email: "", message: "" });
       } else {
-        alert(data.error || "Failed to send. Please try again.");
+        alert(data.error || t.contact.failed);
       }
     } catch {
-      alert("Something went wrong. Please try again.");
+      alert(t.contact.error);
     } finally {
       setIsSubmitting(false);
     }
@@ -70,7 +72,7 @@ export default function ContactSection() {
           <div className="bg-white px-6 xl:px-10 pt-10 pb-6 flex flex-col justify-start relative">
             <span className="text-sm font-bold text-neutral-500 uppercase tracking-widest flex items-center gap-1.5">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-neutral-900" />
-              13&nbsp;&nbsp;Ready to start?
+              13&nbsp;&nbsp;{t.contact.badge}
             </span>
             {/* "+" at top-left corner of grid */}
             <span className="absolute top-[-1px] left-[-1px] text-neutral-400 text-[11px] leading-none select-none z-10">+</span>
@@ -79,29 +81,28 @@ export default function ContactSection() {
           {/* [R1·C2+C3] Headline + description (col-span-2) */}
           <div className="bg-white lg:col-span-2 px-6 xl:px-10 pt-10 pb-6 flex flex-col justify-start gap-6 relative">
             <h2 className="font-nippo text-[clamp(2.8rem,6.5vw,5.5rem)] font-extrabold leading-[0.88] tracking-tighter text-black uppercase mt-8">
-              Contact Me
+              {t.contact.title}
             </h2>
             <p className="font-satoshi text-base text-neutral-500 leading-relaxed max-w-[400px]">
-              Whether you have questions or just want
-              to explore options, we&apos;re here.
+              {t.contact.description}
             </p>
           </div>
 
           {/* [R1·C4] Stacked navigation */}
           <div className="bg-white px-6 xl:px-10 pt-10 pb-6 flex flex-col items-end gap-[6px]">
             {[
-              { label: "HOME", href: "#home" },
-              { label: "ABOUT", href: "#about" },
-              { label: "PROJECTS", href: "#projects" },
-              { label: "EXPERIENCE", href: "#experience" },
-              { label: "CAREERS", href: "#" },
-              { label: "CONTACT", href: "#contact" },
+              { key: "home", label: t.contact.nav.home, href: "#home" },
+              { key: "about", label: t.contact.nav.about, href: "#about" },
+              { key: "projects", label: t.contact.nav.projects, href: "#projects" },
+              { key: "experience", label: t.contact.nav.experience, href: "#experience" },
+              { key: "careers", label: t.contact.nav.careers, href: "#" },
+              { key: "contact", label: t.contact.nav.contact, href: "#contact" },
             ].map((item) => (
               <Link
-                key={item.label}
+                key={item.key}
                 href={item.href}
                 className={`text-sm tracking-widest uppercase transition-colors duration-200 ${
-                  item.label === "CONTACT"
+                  item.key === "contact"
                     ? "text-black font-black"
                     : "text-neutral-500 hover:text-black font-bold"
                 }`}
@@ -126,7 +127,7 @@ export default function ContactSection() {
                 htmlFor="contact-name"
                 className="text-sm font-black tracking-[0.18em] uppercase text-neutral-500"
               >
-                Name
+                {t.contact.name}
               </label>
               <input
                 id="contact-name"
@@ -136,7 +137,7 @@ export default function ContactSection() {
                 onChange={(e) =>
                   setFormData({ ...formData, name: e.target.value })
                 }
-                placeholder="YOUR NAME"
+                placeholder={t.contact.namePlaceholder}
                 className="bg-transparent outline-none border-none text-neutral-900 font-satoshi text-lg lg:text-base xl:text-lg font-medium placeholder:text-neutral-350 uppercase tracking-wide w-full"
               />
             </div>
@@ -177,7 +178,7 @@ export default function ContactSection() {
                 htmlFor="contact-email"
                 className="text-sm font-black tracking-[0.18em] uppercase text-neutral-500"
               >
-                Email Address
+                {t.contact.email}
               </label>
               <input
                 id="contact-email"
@@ -187,7 +188,7 @@ export default function ContactSection() {
                 onChange={(e) =>
                   setFormData({ ...formData, email: e.target.value })
                 }
-                placeholder="EMAIL@ADDRESS.COM"
+                placeholder={t.contact.emailPlaceholder}
                 className="bg-transparent outline-none border-none text-neutral-900 font-satoshi text-lg lg:text-base xl:text-lg font-medium placeholder:text-neutral-350 uppercase tracking-wide w-full"
               />
             </div>
@@ -219,7 +220,7 @@ export default function ContactSection() {
                 htmlFor="contact-message"
                 className="text-sm font-black tracking-[0.18em] uppercase text-neutral-500"
               >
-                Description
+                {t.contact.message}
               </label>
               <textarea
                 id="contact-message"
@@ -230,7 +231,7 @@ export default function ContactSection() {
                 onChange={(e) =>
                   setFormData({ ...formData, message: e.target.value })
                 }
-                placeholder="TELL ME ABOUT YOUR PROJECT"
+                placeholder={t.contact.messagePlaceholder}
                 className="bg-transparent outline-none border-none text-neutral-900 font-satoshi text-lg lg:text-base xl:text-lg font-medium uppercase tracking-wide w-full resize-none"
               />
             </div>
@@ -258,19 +259,20 @@ export default function ContactSection() {
           {/* [R5·C3] Terms left + Location right */}
           <div className="bg-white px-6 xl:px-10 py-5 flex items-start justify-between gap-4 relative">
             <p className="text-xs leading-[1.6] text-neutral-500 uppercase tracking-wider max-w-[240px]">
-              By submitting, you agree to our{" "}
-              <span className="text-neutral-800 font-black">Terms</span> and{" "}
+              {t.contact.termsBefore}
+              <span className="text-neutral-800 font-black">{t.contact.terms}</span>
+              {t.contact.termsAnd}
               <span className="text-neutral-800 font-black">
-                Privacy Policy
+                {t.contact.privacy}
               </span>
               .
             </p>
             <p className="text-xs leading-[1.6] text-neutral-500 uppercase tracking-wider text-right whitespace-nowrap lg:whitespace-normal lg:w-min 2xl:w-auto 2xl:whitespace-nowrap shrink-0">
-              We are based
+              {t.contact.basedLine1}
               <br />
-              in{" "}
+              {t.contact.basedIn}
               <span className="text-neutral-800 font-black">
-                Solo, Indonesia
+                {t.contact.location}
               </span>
             </p>
           </div>
@@ -287,7 +289,7 @@ export default function ContactSection() {
               }`}
             >
               <span className="text-xl xl:text-2xl font-black tracking-[0.18em] uppercase whitespace-nowrap">
-                {isSubmitting ? "Sending…" : "Let's Talk"}
+                {isSubmitting ? t.contact.sending : t.contact.submit}
               </span>
               <span className={`text-2xl xl:text-3xl font-light group-hover:translate-x-1 group-hover:text-white transition duration-300 ${
                   isComplete ? "text-white" : "text-neutral-400"

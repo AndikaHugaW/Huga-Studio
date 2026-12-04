@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
@@ -74,6 +75,7 @@ const footerLinks = {
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const { t } = useLanguage();
 
   return (
     <footer className="relative bg-[#fafafa] border-t border-black/[0.06] overflow-hidden">
@@ -104,7 +106,7 @@ export default function Footer() {
               Huga Studio
             </h3>
             <p className="text-black/30 text-sm mb-6 leading-relaxed font-normal font-sf-pro">
-              We craft stunning websites, intuitive UI/UX, and powerful mobile apps that elevate brands and drive real results.
+              {t.footer.description}
             </p>
             {/* Social Links */}
             <div className="flex gap-4">
@@ -132,16 +134,16 @@ export default function Footer() {
             transition={{ duration: 0.6, delay: 0.1 }}
           >
             <h4 className="text-black font-semibold mb-6 text-sm uppercase tracking-wider font-sf-pro">
-              Services
+              {t.footer.services}
             </h4>
             <ul className="space-y-3">
-              {footerLinks.services.map((link) => (
-                <li key={link.name}>
+              {footerLinks.services.map((link, i) => (
+                <li key={t.footer.serviceLinks[i]}>
                   <Link
                     href={link.href}
                     className="text-black/50 hover:text-blue-600 transition-colors duration-300 text-sm font-normal font-sf-pro"
                   >
-                    {link.name}
+                    {t.footer.companyLinks[i]}
                   </Link>
                 </li>
               ))}
@@ -156,11 +158,11 @@ export default function Footer() {
             transition={{ duration: 0.6, delay: 0.2 }}
           >
             <h4 className="text-black font-semibold mb-6 text-sm uppercase tracking-wider font-sf-pro">
-              Company
+              {t.footer.company}
             </h4>
             <ul className="space-y-3">
-              {footerLinks.company.map((link) => (
-                <li key={link.name}>
+              {footerLinks.company.map((link, i) => (
+                <li key={t.footer.resourceLinks[i]}>
                   <Link
                     href={link.href}
                     className="text-black/50 hover:text-blue-600 transition-colors duration-300 text-sm font-normal font-sf-pro"
@@ -180,10 +182,10 @@ export default function Footer() {
             transition={{ duration: 0.6, delay: 0.3 }}
           >
             <h4 className="text-black font-semibold mb-6 text-sm uppercase tracking-wider font-sf-pro">
-              Resources
+              {t.footer.resources}
             </h4>
             <ul className="space-y-3">
-              {footerLinks.resources.map((link) => (
+              {footerLinks.resources.map((link, i) => (
                 <li key={link.name}>
                   <Link
                     href={link.href}
@@ -206,20 +208,20 @@ export default function Footer() {
           className="pt-8 border-t border-black/[0.06] flex flex-col md:flex-row justify-between items-center gap-4"
         >
           <p className="text-black/30 text-sm font-normal font-sf-pro">
-            © {currentYear} Andika Huga Widyatama. All rights reserved.
+            © {currentYear} Andika Huga Widyatama. {t.footer.rights}
           </p>
           <div className="flex gap-6 text-sm">
             <Link
               href="#"
               className="text-black/40 hover:text-blue-600 transition-colors duration-300 font-normal font-sf-pro"
             >
-              Privacy Policy
+              {t.footer.privacy}
             </Link>
             <Link
               href="#"
               className="text-black/40 hover:text-blue-600 transition-colors duration-300 font-normal font-sf-pro"
             >
-              Terms of Service
+              {t.footer.terms}
             </Link>
           </div>
         </motion.div>

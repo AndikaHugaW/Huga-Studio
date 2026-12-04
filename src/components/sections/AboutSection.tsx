@@ -1,232 +1,268 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import { CountUp } from "@/components/ui/CountUp";
+import { ArrowUpRight } from "lucide-react";
 import { projectShimmerBlur } from "@/lib/image-placeholder";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
-export default function AboutSection() {
-  const containerRef = useRef(null);
-  const gridRef = useRef(null);
+const EASE = [0.76, 0, 0.24, 1] as const;
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
-  // Scroll tracking specifically for the image grid section
-  const { scrollYProgress } = useScroll({
-    target: gridRef,
-    offset: ["start 95%", "start 40%"]
-  });
+// Copy lives in the dictionary (about.services); images pair up by index
+const SERVICE_IMAGES = [
+  "/images/projects/hypebeast-app-v2.webp",
+  "/images/projects/hypebeast-web-v2.webp",
+  "/images/projects/luxe-cafe-app.webp",
+  "/images/projects/vivet-v2.webp",
+];
 
-  // Smooth spring configuration to make reveal feel premium
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 65,
-    damping: 26,
-    restDelta: 0.001
-  });
+type Service = { title: string; tags: string; image: string };
 
-  // Calculate distinct scroll-driven reveal thresholds for each column
-  // Reveal order: Image 4 (trip10) -> Image 3 (ficio) -> Image 2 (aurel) -> Image 1 (fitness)
-  
-  // COLUMN 4 (trip10) - Custom 0 (starts immediately as scroll enters)
-  const h4 = useTransform(smoothProgress, [0, 0.35], ["0px", "280px"]);
-  const opacity4 = useTransform(smoothProgress, [0, 0.35], [0, 1]);
+/* Splits text into words that each slide up from behind a mask. */
+function MaskedWords({
+  text,
+  show,
+  delay = 0,
+  stagger = 0.025,
+  duration = 0.9,
+}: {
+  text: string;
+  show: boolean;
+  delay?: number;
+  stagger?: number;
+  duration?: number;
+}) {
+  const words = text.split(" ");
+  return (
+    <>
+      {words.map((word, i) => (
+        <span key={i}>
+          {/* indent reset: inline-blocks inherit the heading's text-indent */}
+          <span className="inline-block overflow-hidden align-top pb-[0.12em] -mb-[0.12em] [text-indent:0]">
+            <motion.span
+              className="inline-block will-change-transform [text-indent:0]"
+              initial={false}
+              animate={show ? { y: "0%" } : { y: "110%" }}
+              transition={{ duration, ease: EASE_OUT, delay: delay + i * stagger }}
+            >
+              {word}
+            </motion.span>
+          </span>
+          {i < words.length - 1 ? " " : null}
+        </span>
+      ))}
+    </>
+  );
+}
 
-  // COLUMN 3 (ficio) - Custom 1
-  const h3 = useTransform(smoothProgress, [0.15, 0.55], ["0px", "380px"]);
-  const opacity3 = useTransform(smoothProgress, [0.15, 0.55], [0, 1]);
+/* A single line that slides up from behind a mask. */
+function MaskedLine({
+  children,
+  show,
+  delay = 0,
+  className = "",
+}: {
+  children: React.ReactNode;
+  show: boolean;
+  delay?: number;
+  className?: string;
+}) {
+  return (
+    <span className={`block overflow-hidden pb-[0.1em] -mb-[0.1em] ${className}`}>
+      <motion.span
+        className="block will-change-transform"
+        initial={false}
+        animate={show ? { y: "0%" } : { y: "110%" }}
+        transition={{ duration: 0.8, ease: EASE_OUT, delay }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
 
-  // COLUMN 2 (aurel) - Custom 2
-  const h2 = useTransform(smoothProgress, [0.3, 0.75], ["0px", "500px"]);
-  const opacity2 = useTransform(smoothProgress, [0.3, 0.75], [0, 1]);
+/* Small "+" marker sitting on a grid line intersection. */
+function Cross({ className = "" }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`pointer-events-none absolute z-20 hidden md:block h-3 w-3 -translate-x-1/2 -translate-y-1/2 ${className}`}
+    >
+      <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-neutral-900" />
+      <span className="absolute top-1/2 left-0 w-full h-px -translate-y-1/2 bg-neutral-900" />
+    </span>
+  );
+}
 
-  // COLUMN 1 (runners) - Custom 3
-  const h1 = useTransform(smoothProgress, [0.45, 0.95], ["0px", "620px"]);
-  const opacity1 = useTransform(smoothProgress, [0.45, 0.95], [0, 1]);
+function ServiceRow({
+  service,
+  index,
+  reduced,
+}: {
+  service: Service;
+  index: number;
+  reduced: boolean;
+}) {
+  const { t } = useLanguage();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.3 });
+  const show = reduced || inView;
+  const imageLeft = index % 2 === 0;
+
+  // Image opens from the centre line outward, after the text has revealed.
+  const hiddenClip = imageLeft ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)";
+  const imageDelay = 0.45;
 
   return (
-    <section
-      ref={containerRef}
-      id="about"
-      className="relative py-24 md:py-32 bg-white text-neutral-900 font-nippo overflow-hidden"
-    >
-      <div className="relative z-10 max-w-[1800px] mx-auto px-6 md:px-12 lg:px-24">
-        
-        {/* ══════════════════════════════════════════════
-            HEADER SECTION (SPLIT LAYOUT)
-            ══════════════════════════════════════════════ */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start mb-24">
-          {/* Left: About label */}
-          <div className="md:col-span-4">
-            <span className="text-[11px] font-bold tracking-[0.2em] text-neutral-900 uppercase">
-              ABOUT
-            </span>
-          </div>
+    <div ref={ref} className="relative">
+      {/* Top divider draws from the centre */}
+      <motion.div
+        aria-hidden
+        className="absolute left-0 right-0 top-0 h-px bg-neutral-200 origin-center"
+        initial={false}
+        animate={{ scaleX: show ? 1 : 0 }}
+        transition={{ duration: reduced ? 0 : 1.2, ease: EASE }}
+      />
+      <Cross className="left-1/2 top-0" />
 
-          {/* Right: Description text + Statistics Row nested */}
-          <div className="md:col-span-8">
-            <p className="text-lg md:text-[22px] font-light leading-[1.5] text-neutral-950 max-w-[800px] tracking-tight">
-              Hi, I&apos;m Huga, a freelance developer and designer with a passion for clean UI, user-centric thinking, and thoughtful engineering. With over 4 years of experience, I help startups and businesses turn ideas into meaningful visual stories—whether that&apos;s a digital product or a timeless brand identity.
-            </p>
-
-            {/* ══════════════════════════════════════════════
-                STATISTICS ROW (nested inside the right column)
-                ══════════════════════════════════════════════ */}
-            <div className="grid grid-cols-3 gap-6 md:gap-8 border-t border-neutral-100 pt-16 mt-16">
-              {/* Stat 1 */}
-              <div className="flex flex-col gap-3">
-                <div className="flex items-start">
-                  <span className="text-[56px] md:text-[68px] font-light leading-none tracking-tighter text-neutral-950 select-none">
-                    <CountUp>4</CountUp>
-                  </span>
-                  <span className="text-xl font-light text-neutral-950 mt-1 select-none">+</span>
-                </div>
-                <span className="text-[9px] md:text-[10px] font-bold tracking-[0.15em] text-neutral-400 uppercase leading-relaxed">
-                  YEARS OF EXPERIENCE
-                </span>
-              </div>
-
-              {/* Stat 2 */}
-              <div className="flex flex-col gap-3">
-                <div className="flex items-start">
-                  <span className="text-[56px] md:text-[68px] font-light leading-none tracking-tighter text-neutral-950 select-none">
-                    <CountUp>40</CountUp>
-                  </span>
-                  <span className="text-xl font-light text-neutral-950 mt-1 select-none">+</span>
-                </div>
-                <span className="text-[9px] md:text-[10px] font-bold tracking-[0.15em] text-neutral-400 uppercase leading-relaxed">
-                  PROJECTS COMPLETED
-                </span>
-              </div>
-
-              {/* Stat 3 */}
-              <div className="flex flex-col gap-3">
-                <div className="flex items-start">
-                  <span className="text-[56px] md:text-[68px] font-light leading-none tracking-tighter text-neutral-950 select-none">
-                    <CountUp>95</CountUp>
-                  </span>
-                  <span className="text-xl font-light text-neutral-950 mt-1 select-none">%</span>
-                </div>
-                <span className="text-[9px] md:text-[10px] font-bold tracking-[0.15em] text-neutral-400 uppercase leading-relaxed">
-                  REPEAT CLIENTS
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ══════════════════════════════════════════════
-            STAGGERED IMAGE GRID (SCROLL-DRIVEN REVEAL)
-            ══════════════════════════════════════════════ */}
-        <div 
-          ref={gridRef}
-          className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 items-end"
+      <div className="grid grid-cols-1 md:grid-cols-2">
+        {/* IMAGE */}
+        <div
+          className={`relative aspect-[4/3] md:aspect-[3/2] overflow-hidden bg-neutral-100 ${
+            imageLeft ? "md:order-1" : "md:order-2"
+          }`}
         >
-          
-          {/* COLUMN 1: Mobile Developer (Tallest) */}
-          <div className="flex flex-col gap-4 w-full">
+          <motion.div
+            className="absolute inset-0 will-change-[clip-path]"
+            initial={false}
+            animate={{ clipPath: show ? "inset(0% 0% 0% 0%)" : hiddenClip }}
+            transition={{ duration: reduced ? 0 : 1.3, ease: EASE, delay: reduced ? 0 : imageDelay }}
+          >
             <motion.div
-              style={{ height: h1, opacity: opacity1 }}
-              className="relative w-full overflow-hidden bg-neutral-100 shadow-sm group"
+              className="absolute inset-0"
+              initial={false}
+              animate={{ scale: show ? 1 : 1.25 }}
+              transition={{ duration: reduced ? 0 : 1.8, ease: EASE_OUT, delay: reduced ? 0 : imageDelay }}
             >
               <Image
-                src="/images/projects/hypebeast-app-v2.webp"
-                alt="Mobile Developer project"
+                src={service.image}
+                alt={`${service.title} ${t.about.workAlt}`}
                 fill
-                className="object-cover group-hover:scale-105 transition-transform duration-700"
-                sizes="(max-width: 768px) 100vw, 25vw"
+                className="object-cover"
+                sizes="(max-width: 768px) 100vw, 50vw"
                 quality={85}
                 placeholder="blur"
                 blurDataURL={projectShimmerBlur}
               />
             </motion.div>
-            <motion.div 
-              style={{ opacity: opacity1 }}
-              className="flex flex-col font-nippo select-none"
-            >
-              <span className="text-[10px] font-bold tracking-[0.15em] text-neutral-400">01 / SERVICE</span>
-              <span className="text-sm font-medium text-neutral-900 tracking-tight mt-0.5">Mobile Developer</span>
-            </motion.div>
-          </div>
-
-          {/* COLUMN 2: Website Developer (Medium-tall) */}
-          <div className="flex flex-col gap-4 w-full">
-            <motion.div
-              style={{ height: h2, opacity: opacity2 }}
-              className="relative w-full overflow-hidden bg-neutral-100 shadow-sm group"
-            >
-              <Image
-                src="/images/projects/hypebeast-web-v2.webp"
-                alt="Website Developer project"
-                fill
-                className="object-cover group-hover:scale-105 transition-transform duration-700"
-                sizes="(max-width: 768px) 100vw, 25vw"
-                quality={85}
-                placeholder="blur"
-                blurDataURL={projectShimmerBlur}
-              />
-            </motion.div>
-            <motion.div 
-              style={{ opacity: opacity2 }}
-              className="flex flex-col font-nippo select-none"
-            >
-              <span className="text-[10px] font-bold tracking-[0.15em] text-neutral-400">02 / SERVICE</span>
-              <span className="text-sm font-medium text-neutral-900 tracking-tight mt-0.5">Website Developer</span>
-            </motion.div>
-          </div>
-
-          {/* COLUMN 3: Ui UX Design (Medium-short) */}
-          <div className="flex flex-col gap-4 w-full">
-            <motion.div
-              style={{ height: h3, opacity: opacity3 }}
-              className="relative w-full overflow-hidden bg-neutral-100 shadow-sm group"
-            >
-              <Image
-                src="/images/projects/luxe-cafe-app.webp"
-                alt="Ui UX Design project"
-                fill
-                className="object-cover group-hover:scale-105 transition-transform duration-700"
-                sizes="(max-width: 768px) 100vw, 25vw"
-                quality={85}
-                placeholder="blur"
-                blurDataURL={projectShimmerBlur}
-              />
-            </motion.div>
-            <motion.div 
-              style={{ opacity: opacity3 }}
-              className="flex flex-col font-nippo select-none"
-            >
-              <span className="text-[10px] font-bold tracking-[0.15em] text-neutral-400">03 / SERVICE</span>
-              <span className="text-sm font-medium text-neutral-900 tracking-tight mt-0.5">Ui UX Design</span>
-            </motion.div>
-          </div>
-
-          {/* COLUMN 4: Logo Design (Shortest) */}
-          <div className="flex flex-col gap-4 w-full">
-            <motion.div
-              style={{ height: h4, opacity: opacity4 }}
-              className="relative w-full overflow-hidden bg-neutral-100 shadow-sm group"
-            >
-              <Image
-                src="/images/projects/vivet-v2.webp"
-                alt="Logo Design project"
-                fill
-                className="object-cover group-hover:scale-105 transition-transform duration-700"
-                sizes="(max-width: 768px) 100vw, 25vw"
-                quality={85}
-                placeholder="blur"
-                blurDataURL={projectShimmerBlur}
-              />
-            </motion.div>
-            <motion.div 
-              style={{ opacity: opacity4 }}
-              className="flex flex-col font-nippo select-none"
-            >
-              <span className="text-[10px] font-bold tracking-[0.15em] text-neutral-400">04 / SERVICE</span>
-              <span className="text-sm font-medium text-neutral-900 tracking-tight mt-0.5">Logo Design</span>
-            </motion.div>
-          </div>
-
+          </motion.div>
         </div>
 
+        {/* TEXT */}
+        <div
+          className={`relative flex flex-col justify-between gap-10 px-6 py-6 md:px-6 md:py-8 min-h-[180px] ${
+            imageLeft ? "md:order-2 md:items-start md:text-left" : "md:order-1 md:items-end md:text-right"
+          }`}
+        >
+          <a
+            href="#projects"
+            className="group inline-flex items-center gap-1 text-base text-neutral-900"
+          >
+            <MaskedLine show={show} delay={reduced ? 0 : 0.1}>
+              <span className="inline-flex items-center gap-1">
+                {t.about.view}
+                <ArrowUpRight
+                  className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  strokeWidth={2}
+                />
+              </span>
+            </MaskedLine>
+          </a>
+
+          <div>
+            <MaskedLine show={show} delay={reduced ? 0 : 0.15} className="text-lg text-neutral-900 tracking-tight">
+              {service.title}
+            </MaskedLine>
+            <MaskedLine show={show} delay={reduced ? 0 : 0.22} className="text-lg text-neutral-400 tracking-tight">
+              {service.tags}
+            </MaskedLine>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function AboutSection() {
+  const { t } = useLanguage();
+  const services: Service[] = t.about.services.map((s, i) => ({ ...s, image: SERVICE_IMAGES[i] }));
+  const reduced = useReducedMotion() ?? false;
+  const introRef = useRef<HTMLDivElement>(null);
+  const introInView = useInView(introRef, { once: true, amount: 0.3 });
+  const showIntro = reduced || introInView;
+  const s = reduced ? 0 : 1; // collapses delays when motion is reduced
+
+  return (
+    <section id="about" className="relative bg-white text-neutral-900 font-nippo">
+      {/* ══════════════════════════════════════════════
+          INTRO (text lives in the right half)
+          ══════════════════════════════════════════════ */}
+      <div ref={introRef} className="grid grid-cols-1 md:grid-cols-2 pt-24 md:pt-32 pb-24 md:pb-40">
+        <div className="hidden md:block" />
+
+        <div className="px-6 md:px-6 md:pr-12 lg:pr-24">
+          {/* Label */}
+          <motion.div
+            className="flex items-center gap-3 mb-16 md:mb-36"
+            initial={false}
+            animate={{ opacity: showIntro ? 1 : 0, y: showIntro ? 0 : 10 }}
+            transition={{ duration: 0.6 * s, ease: EASE_OUT }}
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-neutral-100 text-neutral-500 text-xs leading-none">
+              .
+            </span>
+            <span className="text-base text-neutral-900">{t.about.label}</span>
+          </motion.div>
+
+          {/* Heading */}
+          <h2 className="text-[clamp(2rem,3.2vw,3.75rem)] leading-[1.08] tracking-[-0.03em] font-normal text-neutral-950 max-w-[16em] [text-indent:0] md:[text-indent:3.6em]">
+            <MaskedWords text={t.about.heading} show={showIntro} delay={0.1 * s} stagger={0.035 * s} duration={reduced ? 0 : 1} />
+          </h2>
+
+          {/* Body */}
+          <div className="mt-12 md:mt-16 flex flex-col gap-7 max-w-[25rem] text-lg md:text-xl leading-[1.35] tracking-[-0.02em] text-neutral-900">
+            {t.about.paragraphs.map((p, i) => (
+              <p key={i}>
+                <MaskedWords
+                  text={p}
+                  show={showIntro}
+                  delay={(0.8 + i * 0.35) * s}
+                  stagger={0.012 * s}
+                  duration={reduced ? 0 : 0.8}
+                />
+              </p>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ══════════════════════════════════════════════
+          SERVICE ROWS (alternating image / text)
+          ══════════════════════════════════════════════ */}
+      <div className="relative">
+        {/* Centre vertical guide line */}
+        <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 hidden md:block w-px bg-neutral-200 z-10" />
+
+        {services.map((service, i) => (
+          <ServiceRow key={service.image} service={service} index={i} reduced={reduced} />
+        ))}
+
+        {/* Closing divider + marker */}
+        <div className="relative h-24 md:h-40 border-t border-neutral-200">
+          <Cross className="left-1/2 top-0" />
+        </div>
       </div>
     </section>
   );

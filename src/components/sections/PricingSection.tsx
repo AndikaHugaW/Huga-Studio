@@ -1,14 +1,14 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { motion } from "framer-motion";
 import { CountUp } from "@/components/ui/CountUp";
 import Image from "next/image";
 
 export default function PricingSection() {
+  const { t } = useLanguage();
   const cards = [
     {
-      plan: "BRAND IDENTITY",
-      description: "Perfect for businesses looking to establish a strong and memorable brand presence.",
       price: "$100",
       numericPrice: 100,
       icon: (
@@ -22,16 +22,8 @@ export default function PricingSection() {
         />
       ),
       highlighted: false,
-      features: [
-        "Logo Design & Visual Identity",
-        "Brand Color & Typography System",
-        "Social Media Brand Assets",
-        "Brand Guidelines Document",
-      ],
     },
     {
-      plan: "PRODUCT DESIGN",
-      description: "Designed for companies that need intuitive, conversion-focused digital experiences.",
       price: "$1,000",
       numericPrice: 1000,
       icon: (
@@ -45,16 +37,8 @@ export default function PricingSection() {
         />
       ),
       highlighted: true,
-      features: [
-        "User Research & Strategy",
-        "Wireframing & User Flow",
-        "High-Fidelity UI Design",
-        "Interactive Prototypes",
-      ],
     },
     {
-      plan: "DEVELOPMENT",
-      description: "End-to-end development solutions built for performance, scalability, and growth.",
       price: "$5,000",
       numericPrice: 5000,
       icon: (
@@ -68,14 +52,8 @@ export default function PricingSection() {
         />
       ),
       highlighted: false,
-      features: [
-        "Responsive Website Development",
-        "Mobile App Development",
-        "API & Backend Integration",
-        "Performance Optimization",
-      ],
     },
-  ];
+  ].map((card, i) => ({ ...card, ...t.pricing.plans[i] }));
 
   return (
     <section id="pricing" className="relative w-full py-20 lg:py-28 bg-[#ffffff] overflow-hidden border-t border-neutral-100">
@@ -92,7 +70,7 @@ export default function PricingSection() {
           >
             <span className="w-[5px] h-[5px] rounded-full bg-neutral-900" />
             <span className="text-[11px] font-semibold font-body tracking-[0.18em] text-neutral-400 uppercase">
-              Pricing
+              {t.pricing.label}
             </span>
           </motion.div>
 
@@ -103,9 +81,9 @@ export default function PricingSection() {
             transition={{ duration: 0.7, delay: 0.1 }}
             className="text-[28px] sm:text-[38px] lg:text-[48px] font-bold text-neutral-950 tracking-[-0.02em] leading-[1.15] mb-5 font-sf-pro"
           >
-            Flexible Solutions for Every
+            {t.pricing.titleLine1}
             <br />
-            Digital Product Journey
+            {t.pricing.titleLine2}
           </motion.h2>
 
           <motion.p
@@ -115,7 +93,7 @@ export default function PricingSection() {
             transition={{ duration: 0.7, delay: 0.2 }}
             className="text-neutral-500 text-[14px] sm:text-[15px] lg:text-[16px] max-w-[620px] leading-[1.7] mb-8 font-body"
           >
-            From brand identity to scalable digital products, we help startups and businesses build memorable experiences that drive growth, engagement, and long-term success.
+            {t.pricing.description}
           </motion.p>
 
           {/* Main CTA Link */}
@@ -130,7 +108,7 @@ export default function PricingSection() {
               className="inline-flex items-center h-[48px] pl-5 pr-[6px] rounded-full border-2 border-[#0066ff] text-[#0066ff] hover:bg-[#0066ff]/5 transition-all group shadow-sm hover:shadow-lg cursor-pointer gap-3"
             >
               <span className="text-[12px] font-bold tracking-[0.14em] font-body uppercase">
-                Get Started
+                {t.pricing.getStarted}
               </span>
               <div className="w-[36px] h-[36px] rounded-full bg-[#0066ff] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:rotate-45">
                 <svg width="13" height="13" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -180,7 +158,7 @@ export default function PricingSection() {
                   <span className={`text-[10px] font-bold tracking-[0.12em] font-body uppercase mb-2
                     ${card.highlighted ? "text-white/60" : "text-neutral-400"}`}
                   >
-                    Starting from
+                    {t.pricing.startingFrom}
                   </span>
                   <div className="flex items-baseline gap-1">
                     <span className={`text-[42px] font-bold tracking-tight font-satoshi leading-none flex items-baseline
@@ -192,7 +170,7 @@ export default function PricingSection() {
                     <span className={`text-sm font-semibold font-body
                       ${card.highlighted ? "text-white/70" : "text-neutral-400"}`}
                     >
-                      /project
+                      {t.pricing.perProject}
                     </span>
                   </div>
                 </div>
@@ -220,9 +198,9 @@ export default function PricingSection() {
               {/* Action Button */}
               <a
                 href="#contact"
-                className={`w-full h-[52px] rounded-full flex items-center justify-center font-bold text-sm tracking-wide transition-all duration-300 font-body shadow-sm active:scale-[0.98] ${card.highlighted ? "bg-white text-[#0066ff] hover:bg-white/90" : "bg-[#0066ff] text-white hover:bg-[#0055dd]"}`}
+                className={`w-full h-[52px] rounded-full flex items-center justify-center font-bold text-sm tracking-wide transition-all duration-300 font-body uppercase shadow-sm active:scale-[0.98] ${card.highlighted ? "bg-white text-[#0066ff] hover:bg-white/90" : "bg-[#0066ff] text-white hover:bg-[#0055dd]"}`}
               >
-                GET STARTED
+                {t.pricing.getStarted}
               </a>
             </motion.div>
           ))}

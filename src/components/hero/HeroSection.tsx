@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useRef, useState, useEffect } from "react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import Image from "next/image";
@@ -46,6 +47,7 @@ export default function HeroSection() {
   usePress(ctaDesktopRef);
   usePress(ctaMobileRef);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -215,7 +217,7 @@ export default function HeroSection() {
               >
                 <Image
                   src={modelImages[currentImageIndex]}
-                  alt="Andika Huga - Full Stack Developer"
+                  alt={t.hero.photoAlt}
                   fill
                   priority={currentImageIndex === 0}
                   quality={85}
@@ -242,11 +244,11 @@ export default function HeroSection() {
             className="text-white leading-[1.8] font-body font-medium whitespace-nowrap tracking-[0.01em]"
             style={{ fontSize: '22px', textShadow: '0 2px 10px rgba(0,0,0,0.25)' }}
           >
-            We dont just design. We strip away the
+            {t.hero.descLines[0]}
             <br />
-            noise leaving only what matters timeless
+            {t.hero.descLines[1]}
             <br />
-            visuals, and brand that breathe.
+            {t.hero.descLines[2]}
           </p>
         </motion.div>
 
@@ -270,7 +272,7 @@ export default function HeroSection() {
                 ({service.num})
               </span>
               <span className="text-white font-medium tracking-[0.06em] font-body group-hover:text-white/80 transition-colors" style={{ fontSize: '22px', textShadow: '0 2px 10px rgba(0,0,0,0.25)' }}>
-                {service.label}
+                {t.hero.services[idx]}
               </span>
             </motion.div>
           ))}
@@ -293,7 +295,7 @@ export default function HeroSection() {
                   {service.num}
                 </span>
                 <span className="text-white text-sm font-medium font-body">
-                  {service.label}
+                  {t.hero.services[idx]}
                 </span>
               </motion.div>
             ))}
@@ -343,7 +345,7 @@ export default function HeroSection() {
                     <CountUp startOnMount={true} delay={1400 + idx * 100}>{stat.num}</CountUp>
                   </span>
                   <span className="text-white/70 group-hover:text-white/95 text-sm lg:text-[14px] tracking-[0.06em] font-body font-medium mt-2 transition-all duration-300 group-hover:translate-x-1">
-                    {stat.label}
+                    {t.hero.stats[idx]}
                   </span>
                 </motion.div>
               ))}
@@ -358,10 +360,10 @@ export default function HeroSection() {
             >
               <div className="text-start" style={{ width: '388px' }}>
                 <p className="text-white text-xl lg:text-2xl font-medium font-body leading-[1.4]" style={{ textShadow: '0 2px 10px rgba(0,0,0,0.25)' }}>
-                  I&apos;m A Full Stack Developer
+                  {t.hero.taglineLine1}
                 </p>
                 <p className="text-white text-xl lg:text-2xl font-medium font-body leading-[1.4] whitespace-nowrap" style={{ textShadow: '0 2px 10px rgba(0,0,0,0.25)' }}>
-                  With 3+ Years Of Experience
+                  {t.hero.taglineLine2}
                 </p>
               </div>
 
@@ -373,7 +375,7 @@ export default function HeroSection() {
                 className="lg-glass group rounded-full flex items-center justify-between pl-10 pr-2 text-white text-xl lg:text-2xl font-medium tracking-[0.04em] font-body [--lg-glass-fill:rgb(255_255_255/0.15)] hover:[--lg-glass-fill:rgb(255_255_255/0.25)] cursor-pointer text-left"
                 style={{ width: '388px', height: '85px', ...ctaGlassStyle }}
               >
-                Get Started
+                {t.hero.getStarted}
                 <span
                   aria-hidden="true"
                   className="rounded-full bg-white flex items-center justify-center group-hover:bg-white/90 transition-all duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.1)]"
@@ -400,7 +402,7 @@ export default function HeroSection() {
                 className="lg-glass group w-full max-w-[280px] sm:max-w-[320px] h-[60px] sm:h-[64px] rounded-full flex items-center justify-between pl-6 sm:pl-8 pr-[7px] text-white text-base sm:text-lg font-medium tracking-[0.04em] font-body [--lg-glass-fill:rgb(255_255_255/0.15)] hover:[--lg-glass-fill:rgb(255_255_255/0.25)] cursor-pointer text-left"
                 style={ctaGlassStyle}
               >
-                Get Started
+                {t.hero.getStarted}
                 <span
                   aria-hidden="true"
                   className="rounded-full bg-white flex items-center justify-center group-hover:bg-white/90 transition-all duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.1)]"

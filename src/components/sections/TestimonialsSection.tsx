@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { TestimonialsColumn } from "@/components/ui/TestimonialsColumn";
@@ -63,13 +64,14 @@ const testimonials = [
   },
 ];
 
-const firstColumn = testimonials.slice(0, 3);
-const secondColumn = testimonials.slice(3, 6);
-const thirdColumn = testimonials.slice(6, 9);
-
 export default function TestimonialsSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const { lang, t } = useLanguage();
+  const localized = testimonials.map((item, i) => ({ ...item, text: t.testimonials.quotes[i] }));
+  const firstColumn = localized.slice(0, 3);
+  const secondColumn = localized.slice(3, 6);
+  const thirdColumn = localized.slice(6, 9);
 
   return (
     <section ref={ref} className="relative py-32 px-6 md:px-12 lg:px-24 bg-white overflow-hidden">
@@ -102,7 +104,8 @@ export default function TestimonialsSection() {
               *
             </motion.div>
             <TextReveal
-              text="TESTIMONIALS"
+              key={`label-${lang}`}
+              text={t.testimonials.label}
               variant="word"
               className="text-sm md:text-base font-normal text-blue-600 uppercase tracking-wider font-sf-pro"
               delay={0.3}
@@ -110,7 +113,8 @@ export default function TestimonialsSection() {
           </div>
 
           <TextReveal
-            text="Trusted by Clients"
+            key={`title-${lang}`}
+            text={t.testimonials.title}
             variant="word"
             className="text-3xl sm:text-4xl md:text-5xl font-bold text-black tracking-tight"
             delay={0.4}
@@ -122,7 +126,7 @@ export default function TestimonialsSection() {
             transition={{ duration: 0.6, delay: 0.5 }}
             className="text-black/30 mt-6 text-base md:text-lg leading-relaxed font-normal font-sf-pro"
           >
-            Trusted by businesses worldwide to deliver exceptional digital experiences.
+            {t.testimonials.subtitle}
           </motion.p>
         </motion.div>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useRef, useState } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import Image from "next/image";
@@ -41,6 +42,8 @@ export default function FAQSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const { t } = useLanguage();
+  const items = faqs.map((faq, i) => ({ ...faq, ...t.faq.items[i] }));
 
   const toggleFAQ = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
@@ -65,7 +68,7 @@ export default function FAQSection() {
           <div className="bg-white px-6 xl:px-10 pt-10 pb-6 flex items-start min-h-[140px] relative">
             <span className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest flex items-center gap-1.5">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-neutral-900" />
-              12&nbsp;&nbsp;Help & Info
+              12&nbsp;&nbsp;{t.faq.badge}
             </span>
           </div>
 
@@ -91,7 +94,7 @@ export default function FAQSection() {
 
           {/* [R2·C2+C3+C4] FAQ Accordion items */}
           <div className="bg-white lg:col-span-3">
-            {faqs.map((faq, index) => (
+            {items.map((faq, index) => (
               <motion.div
                 key={faq.id}
                 initial={{ opacity: 0, y: 16 }}
@@ -152,14 +155,14 @@ export default function FAQSection() {
           <div className="bg-white px-6 xl:px-10 pt-10 pb-8 flex items-end min-h-[200px]">
             <span className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest flex items-center gap-1.5">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-neutral-900" />
-              Contact us directly
+              {t.faq.contactDirectly}
             </span>
           </div>
 
           {/* [R3·C2] STILL UNSURE? headline + ASK A QUESTION button */}
           <div className="bg-white px-6 xl:px-10 pt-10 pb-8 flex flex-col justify-end min-h-[200px] gap-6">
             <h3 className="font-nippo text-2xl md:text-3xl font-extrabold tracking-tighter text-black uppercase leading-[1.05]">
-              Still Unsure?
+              {t.faq.stillUnsure}
             </h3>
             <button
               onClick={() => {
@@ -170,7 +173,7 @@ export default function FAQSection() {
               className="group flex items-center justify-between w-full max-w-[280px] pb-2 cursor-pointer bg-transparent border-none relative"
             >
               <span className="text-[11px] font-black tracking-[0.18em] uppercase text-black">
-                Ask a Question
+                {t.faq.askQuestion}
               </span>
               <span className="text-sm font-light text-neutral-400 group-hover:translate-x-1 transition-transform duration-300">
                 →
@@ -186,7 +189,7 @@ export default function FAQSection() {
           {/* [R3·C4] Testimonial quote */}
           <div className="bg-white px-6 xl:px-10 pt-10 pb-8 flex flex-col justify-end gap-5 min-h-[200px]">
             <p className="font-satoshi text-[14px] md:text-[15px] text-neutral-900 leading-[1.55] font-medium">
-              My role is to make sure every client feels supported from day one.
+              {t.faq.quote}
             </p>
             <div className="flex items-center gap-3">
               <div className="relative w-9 h-9 rounded-full overflow-hidden bg-neutral-100 flex-shrink-0 grayscale">
@@ -203,7 +206,7 @@ export default function FAQSection() {
                   Andika Huga
                 </p>
                 <p className="text-[9px] font-bold tracking-widest text-neutral-400 font-mono uppercase">
-                  Full-stack Developer
+                  {t.faq.role}
                 </p>
               </div>
             </div>

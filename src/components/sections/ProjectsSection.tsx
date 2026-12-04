@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useRef, useState } from "react";
 import { motion, useInView, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
@@ -217,6 +218,7 @@ export default function ProjectsSection() {
   const containerRef = useRef(null);
   const isInView = useInView(containerRef, { once: true, margin: "-100px" });
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const { t } = useLanguage();
 
   return (
     <section id="projects" ref={containerRef} className="relative min-h-screen bg-white text-black border-t border-b border-neutral-200 font-sf-pro select-none flex flex-col justify-between">
@@ -263,17 +265,17 @@ export default function ProjectsSection() {
         {/* Col 2 Header: Top label and PROJECTS title */}
         <div className="hidden lg:flex flex-col bg-transparent items-start justify-between pt-8 pb-6 px-6 md:px-8 xl:px-10 min-h-[160px] relative z-20">
           <div className="text-[9px] font-bold text-neutral-450 uppercase tracking-widest font-mono">
-            ● 04 SELECTED PROJECTS
+            {t.projects.selected}
           </div>
           <h2 className="text-[3.8vw] font-bold tracking-tighter text-black select-none uppercase leading-none font-nippo mt-auto">
-            PROJECTS
+            {t.projects.title}
           </h2>
         </div>
         
         {/* Col 3 Header: Top menu/label */}
         <div className="hidden lg:flex bg-transparent items-start justify-start pt-8 pb-6 px-6 md:px-8 xl:px-10 min-h-[160px] relative z-20">
           <div className="text-[9px] font-bold text-neutral-450 uppercase tracking-widest font-mono">
-            + DESIGN & CODE
+            {t.projects.designCode}
           </div>
         </div>
         
@@ -283,7 +285,7 @@ export default function ProjectsSection() {
             href="/projects"
             className="text-[9px] font-bold uppercase tracking-widest text-neutral-800 hover:text-black transition-colors flex items-center gap-1 font-mono"
           >
-            All projects <span className="text-[9px]">↗</span>
+            {t.projects.allProjects} <span className="text-[9px]">↗</span>
           </Link>
         </div>
 
@@ -304,17 +306,17 @@ export default function ProjectsSection() {
           
           <div className="relative z-20 flex flex-col gap-1.5">
             <div className="text-[9px] font-bold text-neutral-450 uppercase tracking-widest font-mono">
-              ● 04 SELECTED PROJECTS
+              {t.projects.selected}
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tighter text-black font-nippo uppercase">
-              PROJECTS
+              {t.projects.title}
             </h2>
           </div>
           <Link 
             href="/projects"
             className="relative z-20 text-[10px] font-bold uppercase tracking-wider text-neutral-800 hover:text-black flex items-center gap-1 font-mono"
           >
-            See all ↗
+            {t.projects.seeAll} ↗
           </Link>
         </div>
 
@@ -327,7 +329,7 @@ export default function ProjectsSection() {
             <ProjectCard
               key={idx}
               idx={idx}
-              layout={layout}
+              layout={{ ...layout, ...t.projects.featured[idx] }}
               projectData={projectData}
               onClick={() => setSelectedProject(projectData as Project)}
               isInView={isInView}

@@ -6,9 +6,10 @@ interface SearchComponentProps {
   placeholder?: string;
   onFilterClick?: () => void;
   selectedCategory?: string;
+  filterLabel?: string;
 }
 
-const SearchComponent = ({ value, onChange, placeholder = "Search...", onFilterClick, selectedCategory = "All" }: SearchComponentProps) => {
+const SearchComponent = ({ value, onChange, placeholder = "Search...", onFilterClick, selectedCategory = "All", filterLabel = "Filter" }: SearchComponentProps) => {
   return (
     <div className="relative flex items-center justify-center w-full">
       <style dangerouslySetInnerHTML={{__html: `
@@ -68,7 +69,7 @@ const SearchComponent = ({ value, onChange, placeholder = "Search...", onFilterC
               className="flex items-center gap-1 px-2.5 sm:px-4 h-12 rounded-full text-black/50 hover:text-[#0066ff] hover:bg-[#0066ff]/5 transition-all duration-300 text-xs sm:text-[15px] font-medium border border-transparent hover:border-[#0066ff]/20"
             >
               <span className="hidden sm:inline">{selectedCategory}</span>
-              <span className="inline sm:hidden">Filter</span>
+              <span className="inline sm:hidden">{filterLabel}</span>
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-70">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>

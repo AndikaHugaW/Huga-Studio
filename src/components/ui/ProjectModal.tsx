@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
@@ -53,6 +54,7 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
   const [isLiked, setIsLiked] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const lenis = useLenis();
+  const { t } = useLanguage();
   const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -148,7 +150,7 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
                   </div>
                   <div>
                     <h4 className="text-black font-bold text-[13px] md:text-sm leading-tight">Andika Huga W.</h4>
-                    <p className="hidden md:block text-[#0066ff] text-[10px] font-normal uppercase tracking-widest font-sf-pro">Available for work</p>
+                    <p className="hidden md:block text-[#0066ff] text-[10px] font-normal uppercase tracking-widest font-sf-pro">{t.modal.available}</p>
                   </div>
                 </div>
 
@@ -162,7 +164,7 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
                         : "bg-black/5 text-black border-black/10 hover:bg-black/10"
                     }`}
                   >
-                    {isSaved ? "Saved" : "Save"}
+                    {isSaved ? t.modal.saved : t.modal.save}
                   </motion.button>
                   
                   <motion.button
@@ -182,11 +184,12 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
                     >
                       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                     </motion.svg>
-                    <span className="hidden sm:inline">{isLiked ? "Liked" : "Like"}</span>
+                    <span className="hidden sm:inline">{isLiked ? t.modal.liked : t.modal.like}</span>
                   </motion.button>
 
                   <button
                     onClick={onClose}
+                    aria-label={t.modal.close}
                     className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-black/5 flex items-center justify-center text-black/40 hover:text-black hover:bg-black/10 transition-all md:ml-2"
                   >
                     <svg className="w-[18px] h-[18px] md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12" /></svg>
@@ -234,15 +237,10 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
                   </p>
                   <div className="pt-8 space-y-8 text-black/60 leading-relaxed font-normal font-sf-pro">
                     <p>
-                      This project represents a deep dive into modern user experience patterns, 
-                      blending high-performance technology with an uncompromising aesthetic. 
-                      Every interaction was designed to feel natural and intuitive, reducing 
-                      friction while maximizing user engagement.
+                      {t.modal.body1}
                     </p>
                     <p>
-                      The technical architecture focuses on scalability and accessibility, 
-                      ensuring that the platform performs flawlessly across all devices 
-                      and network conditions.
+                      {t.modal.body2}
                     </p>
                   </div>
                 </div>
@@ -250,19 +248,19 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
                 <div className="lg:col-span-4 space-y-10">
                   <div className="space-y-6">
                     <div className="space-y-1">
-                      <span className="text-[10px] font-normal uppercase tracking-[0.2em] text-black/40 font-sf-pro">Client</span>
+                      <span className="text-[10px] font-normal uppercase tracking-[0.2em] text-black/40 font-sf-pro">{t.modal.client}</span>
                       <p className="text-black font-normal font-sf-pro">Huga Studio Inc.</p>
                     </div>
                     <div className="space-y-1">
-                      <span className="text-[10px] font-normal uppercase tracking-[0.2em] text-black/40 font-sf-pro">Role</span>
-                      <p className="text-black font-normal font-sf-pro">Full Stack Developer & UI Designer</p>
+                      <span className="text-[10px] font-normal uppercase tracking-[0.2em] text-black/40 font-sf-pro">{t.modal.role}</span>
+                      <p className="text-black font-normal font-sf-pro">{t.modal.roleValue}</p>
                     </div>
                     <div className="space-y-1">
-                      <span className="text-[10px] font-normal uppercase tracking-[0.2em] text-black/40 font-sf-pro">Year</span>
+                      <span className="text-[10px] font-normal uppercase tracking-[0.2em] text-black/40 font-sf-pro">{t.modal.year}</span>
                       <p className="text-black font-normal font-sf-pro">2024</p>
                     </div>
                     <div className="space-y-1">
-                      <span className="text-[10px] font-normal uppercase tracking-[0.2em] text-black/40 font-sf-pro">Tools</span>
+                      <span className="text-[10px] font-normal uppercase tracking-[0.2em] text-black/40 font-sf-pro">{t.modal.tools}</span>
                       <div className="flex flex-wrap gap-2 pt-2">
                         {["React", "Next.js", "Framer", "Tailwind"].map(tool => (
                           <span key={tool} className="text-[11px] font-normal text-black/60 bg-black/5 px-2.5 py-1 rounded-md border border-black/[0.06] font-sf-pro">
@@ -279,7 +277,7 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
                     rel="noopener noreferrer"
                     className="flex items-center justify-center w-full py-4 bg-black text-white font-black rounded-xl hover:bg-[#0066ff] transition-colors duration-300"
                   >
-                    View Live Site
+                    {t.modal.viewLive}
                   </a>
                 </div>
               </div>
@@ -325,9 +323,9 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
               {/* ── RECOMMENDATIONS SECTION ── */}
               <div className="px-6 md:px-10 py-20 bg-[#fafafa] border-t border-black/[0.06]">
                 <div className="flex items-center justify-between mb-10">
-                  <h3 className="text-2xl md:text-3xl font-black text-black">More Projects</h3>
+                  <h3 className="text-2xl md:text-3xl font-black text-black">{t.modal.moreProjects}</h3>
                   <div className="h-px flex-1 mx-8 bg-black/[0.06] hidden md:block" />
-                  <p className="text-[#0066ff] text-[11px] font-normal uppercase tracking-widest font-sf-pro">Recommended for you</p>
+                  <p className="text-[#0066ff] text-[11px] font-normal uppercase tracking-widest font-sf-pro">{t.modal.recommended}</p>
                 </div>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
@@ -354,7 +352,7 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
                           blurDataURL={projectShimmerBlur}
                         />
                         <div className="absolute inset-0 bg-white/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                          <span className="px-6 py-2 bg-black text-white font-bold rounded-full text-sm shadow-xl">View Work</span>
+                          <span className="px-6 py-2 bg-black text-white font-bold rounded-full text-sm shadow-xl">{t.modal.viewWork}</span>
                         </div>
                       </div>
                       <h4 className="text-lg font-bold text-black group-hover:text-[#0066ff] transition-colors">{rec.title}</h4>

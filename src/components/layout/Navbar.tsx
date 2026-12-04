@@ -8,14 +8,16 @@ import { ArrowRight, ArrowUpRight, X } from "lucide-react";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import MagneticButton from "@/components/ui/MagneticButton";
+import LanguageToggle from "@/components/ui/LanguageToggle";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 const navItems = [
-  { name: "Home", href: "#home" },
-  { name: "About", href: "#about" },
-  { name: "Projects", href: "#projects" },
-  { name: "Experience", href: "#experience" },
-  { name: "Contact", href: "#contact" },
-];
+  { key: "home", href: "#home" },
+  { key: "about", href: "#about" },
+  { key: "projects", href: "#projects" },
+  { key: "experience", href: "#experience" },
+  { key: "contact", href: "#contact" },
+] as const;
 
 const socialLinks = [
   { name: "Instagram", href: "https://www.instagram.com/huga_studio/" },
@@ -63,6 +65,7 @@ export default function Navbar() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const reduceMotion = useReducedMotion();
+  const { t } = useLanguage();
   // Section the user just clicked: holds the active pill there while the page travels to it
   const clickTargetRef = useRef<string | null>(null);
   const holdTimerRef = useRef<ReturnType<typeof setTimeout>>();
@@ -369,7 +372,7 @@ export default function Navbar() {
                           : ""
                     }`}
                     >
-                      {item.name}
+                      {t.nav[item.key]}
                     </span>
                     {/* Pressed: blue right away, before the active pill arrives */}
                     {isBlueNav && !isActive && (
@@ -399,8 +402,9 @@ export default function Navbar() {
               />
             </div>
 
-            {/* Contact Me: blue liquid glass button with a white label */}
-            <div className="z-10">
+            {/* Language switch + Contact Me: blue liquid glass button with a white label */}
+            <div className="z-10 flex items-center gap-3">
+              <LanguageToggle tone={isBlueNav ? "onLight" : "onHero"} size={isScrolled ? "sm" : "md"} />
               <GlassButton
                 onClick={() => handleNavClick("#contact")}
                 size={isScrolled ? "md" : "lg"}
@@ -414,7 +418,7 @@ export default function Navbar() {
                 } as React.CSSProperties}
               >
                 <span className="inline-flex items-center gap-1.5">
-                  Contact Me
+                  {t.nav.contactMe}
                   <ArrowUpRight
                     aria-hidden="true"
                     size={isScrolled ? 14 : 16}
@@ -473,6 +477,9 @@ export default function Navbar() {
               />
             </motion.div>
 
+            <div className="flex items-center gap-2">
+            <LanguageToggle tone={isScrolled || isSubPage ? "onLight" : "onHero"} size="sm" />
+
             {/* Custom Premium 3-Line Menu Icon */}
             <button
               ref={menuButtonRef}
@@ -484,7 +491,7 @@ export default function Navbar() {
                     ? "bg-black/5 border-black/10 hover:bg-black/10"
                     : "bg-white/5 border-white/10 hover:bg-white/10"
                 }`}
-              aria-label="Open menu"
+              aria-label={t.nav.openMenu}
               aria-haspopup="dialog"
               aria-expanded={isMobileMenuOpen}
             >
@@ -494,6 +501,7 @@ export default function Navbar() {
                 <span className={`w-[16px] h-[1.5px] rounded-full transition-all duration-300 ${isSubPage && !isScrolled ? 'bg-black' : 'bg-white'}`} />
               </div>
             </button>
+            </div>
           </div>
         </motion.nav>
       </div>
@@ -505,7 +513,7 @@ export default function Navbar() {
             ref={menuRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Menu"
+            aria-label={t.nav.menu}
             data-lenis-prevent
             initial={reduceMotion ? { opacity: 0 } : { clipPath: "inset(0% 0% 100% 0%)" }}
             animate={reduceMotion ? { opacity: 1 } : { clipPath: "inset(0% 0% 0% 0%)" }}
@@ -526,7 +534,7 @@ export default function Navbar() {
               <button
                 onClick={() => handleNavClick("#home")}
                 className="-ml-[7px] outline-none focus-visible:ring-2 focus-visible:ring-white"
-                aria-label="Back to home"
+                aria-label={t.nav.backHome}
               >
                 <Image
                   src="/images/logo/Logo.png"
@@ -542,7 +550,7 @@ export default function Navbar() {
                 ref={closeButtonRef}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="group flex h-11 w-11 items-center justify-center bg-white text-[#0066ff] outline-none transition-transform duration-200 active:scale-90 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0066ff]"
-                aria-label="Close menu"
+                aria-label={t.nav.closeMenu}
               >
                 <X
                   size={20}
@@ -575,7 +583,7 @@ export default function Navbar() {
                           className="absolute inset-0 origin-bottom scale-y-0 bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100 group-focus-visible:scale-y-100 group-active:scale-y-100"
                         />
                         <span className="relative text-[17px] uppercase leading-none tracking-[0.04em] transition duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2 group-focus-visible:translate-x-2 group-active:translate-x-2 group-hover:text-[#0066ff] group-focus-visible:text-[#0066ff] group-active:text-[#0066ff]">
-                          {item.name}
+                          {t.nav[item.key]}
                         </span>
                         {isActive ? (
                           /* Solid square marks the section you're in */
@@ -614,9 +622,9 @@ export default function Navbar() {
               className="flex grow flex-col"
             >
               <p className="mt-[clamp(1.75rem,6svh,4rem)] text-[clamp(1.5rem,7vw,2.25rem)] leading-[1.15] tracking-[-0.01em]">
-                Have an idea in mind?
+                {t.nav.ideaLine1}
                 <br />
-                Let&apos;s build it together.
+                {t.nav.ideaLine2}
               </p>
 
               <button
@@ -628,7 +636,7 @@ export default function Navbar() {
                   className="absolute inset-0 origin-bottom scale-y-0 bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100 group-focus-visible:scale-y-100 group-active:scale-y-100"
                 />
                 <span className="relative text-[15px] uppercase leading-none tracking-[0.04em] transition-colors duration-300 group-hover:text-[#0066ff] group-focus-visible:text-[#0066ff] group-active:text-[#0066ff]">
-                  Contact me
+                  {t.nav.contactCta}
                 </span>
                 <ArrowUpRight
                   size={18}
@@ -638,7 +646,7 @@ export default function Navbar() {
                 />
               </button>
 
-              <div className="mt-auto flex gap-6 pt-6">
+              <div className="mt-auto flex items-center gap-6 pt-6">
                 {socialLinks.map((social) => (
                   <a
                     key={social.name}
@@ -654,6 +662,7 @@ export default function Navbar() {
                     />
                   </a>
                 ))}
+                <LanguageToggle tone="onBlue" size="sm" className="ml-auto" />
               </div>
             </motion.div>
           </motion.div>

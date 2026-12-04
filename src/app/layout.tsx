@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Orbitron, DM_Sans } from "next/font/google";
 import "./globals.css";
 import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
+import LanguageProvider from "@/components/providers/LanguageProvider";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -68,7 +69,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className="dark" suppressHydrationWarning style={{ backgroundColor: '#0a0a0a' }}>
+    <html lang="en" className="dark" suppressHydrationWarning style={{ backgroundColor: '#0a0a0a' }}>
       <head>
         {/* Preconnect untuk load gambar lebih cepat */}
         <link rel="preconnect" href="https://images.unsplash.com" />
@@ -77,9 +78,11 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://randomuser.me" />
       </head>
       <body className={`${nippo.className} ${nippo.variable} ${sfPro.variable} ${orbitron.variable} ${dmSans.variable} antialiased`}>
-        <SmoothScrollProvider>
-          {children}
-        </SmoothScrollProvider>
+        <LanguageProvider>
+          <SmoothScrollProvider>
+            {children}
+          </SmoothScrollProvider>
+        </LanguageProvider>
         <Analytics />
         <SpeedInsights />
       </body>

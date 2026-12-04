@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
@@ -191,6 +192,7 @@ function FeaturedCard({ project, onOpen }: { project: Project; onOpen: () => voi
 // ─── Grid Card ─────────────────────────────────────────────────────────────────
 
 function GridCard({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
+  const { t } = useLanguage();
   return (
     <motion.div
       layout
@@ -216,7 +218,7 @@ function GridCard({ project, index, onOpen }: { project: Project; index: number;
         {/* Hover overlay */}
         <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity duration-400 flex items-center justify-center backdrop-blur-[2px]">
           <span className="px-5 py-2.5 bg-white text-black text-[11px] font-sf-pro font-semibold tracking-wide rounded-full translate-y-3 group-hover:translate-y-0 transition-transform duration-300 shadow-xl">
-            View Case Study
+            {t.projectsPage.viewCaseStudy}
           </span>
         </div>
       </div>
@@ -255,6 +257,7 @@ function FilterDropdown({
   isOpen: boolean;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   if (!isOpen) return null;
 
   return (
@@ -274,7 +277,7 @@ function FilterDropdown({
                 : "text-black/60 hover:bg-black/5 hover:text-black"
             }`}
           >
-            {cat}
+            {t.projectsPage.categories[cat] ?? cat}
           </button>
         ))}
       </div>
@@ -289,6 +292,7 @@ export default function ProjectsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All Projects");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const { t } = useLanguage();
 
   const filteredProjects = allProjectsData.filter((project) => {
     const matchesSearch =
@@ -362,7 +366,7 @@ export default function ProjectsPage() {
                 href="/"
                 className="inline-flex items-center gap-2 text-black/30 hover:text-black/60 transition-colors duration-200 font-sf-pro text-xs uppercase tracking-[0.25em]"
               >
-                Home &gt; Projects
+                {t.projectsPage.breadcrumb}
               </Link>
             </div>
 
@@ -373,7 +377,7 @@ export default function ProjectsPage() {
               transition={{ duration: 0.7, delay: 0.07, ease: [0.25, 0.46, 0.45, 0.94] }}
               className="text-center font-nippo text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-medium tracking-tight text-black mb-10 uppercase"
             >
-              Selected Work
+              {t.projectsPage.title}
             </motion.h1>
 
             {/* Centered Search Bar */}
@@ -388,7 +392,9 @@ export default function ProjectsPage() {
                   value={searchQuery}
                   onChange={setSearchQuery}
                   onFilterClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  selectedCategory={selectedCategory}
+                  selectedCategory={t.projectsPage.categories[selectedCategory] ?? selectedCategory}
+                  placeholder={t.projectsPage.searchPlaceholder}
+                  filterLabel={t.projectsPage.filter}
                 />
 
                 {/* Dropdown */}
@@ -421,7 +427,7 @@ export default function ProjectsPage() {
                         : "bg-transparent text-black/50 border-black/[0.08] hover:border-[#0066ff]/40 hover:text-[#0066ff] hover:bg-[#0066ff]/5"
                     }`}
                   >
-                    {cat}
+                    {t.projectsPage.categories[cat] ?? cat}
                   </button>
                 );
               })}
@@ -443,13 +449,13 @@ export default function ProjectsPage() {
               {gridProjects.length > 0 && (
                 <div className="flex items-center justify-between mb-12 pt-8">
                   <h3 className="font-nippo text-lg sm:text-2xl md:text-3xl lg:text-4xl font-normal text-black uppercase tracking-wide">
-                    All Projects
+                    {t.projectsPage.allProjects}
                   </h3>
 
                   <div className="relative flex items-center justify-end cursor-pointer group">
                     {/* Pill */}
                     <div className="px-5 py-2.5 bg-[#0066ff]/5 backdrop-blur-md border border-[#0066ff]/15 group-hover:border-[#0066ff]/35 rounded-full text-black/80 group-hover:text-black text-xs font-semibold font-sf-pro tracking-wider transition-all duration-300 shadow-[0_4px_20px_rgba(0,102,255,0.04)]">
-                      Gallery View
+                      {t.projectsPage.galleryView}
                     </div>
                   </div>
                 </div>
@@ -471,12 +477,12 @@ export default function ProjectsPage() {
             </>
           ) : (
             <div className="py-32 text-center border border-white/[0.05] rounded-3xl">
-              <p className="text-black/30 text-lg mb-4 font-sf-pro">No projects found.</p>
+              <p className="text-black/30 text-lg mb-4 font-sf-pro">{t.projectsPage.noResults}</p>
               <button
                 onClick={() => { setSearchQuery(""); setSelectedCategory("All Projects"); }}
                 className="text-[#0066ff] font-sf-pro text-sm hover:underline"
               >
-                Clear all filters
+                {t.projectsPage.clearFilters}
               </button>
             </div>
           )}
