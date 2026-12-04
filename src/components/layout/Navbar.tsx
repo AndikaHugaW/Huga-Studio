@@ -40,15 +40,7 @@ const lensVars = {
   "--lg-edge": "var(--lg-selection-lens-edge)",
 } as React.CSSProperties;
 
-// Active pill over the hero: white glass, so its blue label reads over the photo
-const clearPillVars = {
-  "--lg-glass-fill": "rgb(255 255 255 / 0.72)",
-  "--lg-glass-blur": "8px",
-  "--lg-edge": "rgb(255 255 255 / 0.35)",
-  "--lg-saturate": "1.3",
-} as React.CSSProperties;
-
-// Active pill in the capsule and on subpages: solid blue
+// Active pill: solid blue glass, with a white label
 const bluePillVars = {
   "--lg-glass-fill": "#0066ff",
   "--lg-glass-shadow": "0 4px 20px rgba(0, 102, 255, 0.35)",
@@ -337,7 +329,7 @@ export default function Navbar() {
                   position: "absolute",
                   x: pillX,
                   width: pillWidth,
-                  ...(isBlueNav ? bluePillVars : clearPillVars),
+                  ...bluePillVars,
                 }}
               />
               {navItems.map((item, index) => {
@@ -346,7 +338,7 @@ export default function Navbar() {
                   <MagneticButton
                     key={index}
                     onClick={() => handleNavClick(item.href)}
-                    className={`relative rounded-full [font-family:var(--font-nippo-nav)] transition-all duration-300 ${
+                    className={`relative rounded-full font-nippo font-normal transition-all duration-300 ${
                       isScrolled
                         ? "py-2 px-3 lg:px-5 text-[13px] lg:text-[15px]"
                         : "py-2.5 px-3 lg:px-6 text-[13px] lg:text-base"
@@ -358,14 +350,13 @@ export default function Navbar() {
                     }`}
                     magneticStrength={0.2}
                   >
-                    {/* Medium at rest; bold and slightly larger when hovered or active. The hidden
-                        bold copy (after:) fixes the width, so neighbours don't shift */}
+                    {/* Regular weight throughout; hovered and active labels are only larger.
+                        Scale, not font size, so neighbouring items don't shift */}
                     <span
-                      data-text={item.name}
-                      className={`relative z-10 inline-flex flex-col items-center transition-[color,transform] duration-300 after:content-[attr(data-text)] after:h-0 after:overflow-hidden after:invisible after:font-bold after:select-none ${
+                      className={`relative z-10 inline-block transition-[color,transform] duration-300 ${
                         isActive
-                          ? "font-bold scale-[1.04] lg:scale-[1.08]"
-                          : "font-medium group-hover:font-bold group-hover:scale-[1.04] lg:group-hover:scale-[1.08] group-focus-visible:font-bold group-focus-visible:scale-[1.04] lg:group-focus-visible:scale-[1.08]"
+                          ? "scale-[1.06] lg:scale-110"
+                          : "group-hover:scale-[1.06] lg:group-hover:scale-110 group-focus-visible:scale-[1.06] lg:group-focus-visible:scale-110"
                       } ${
                       isBlueNav
                         ? isActive
@@ -374,7 +365,7 @@ export default function Navbar() {
                             ? "text-black/80 group-hover:text-black group-active:text-white"
                             : "text-black/50 group-hover:text-black group-active:text-white"
                         : isActive
-                          ? "text-[#0066ff] [text-shadow:none]"
+                          ? "text-white"
                           : ""
                     }`}
                     >
@@ -408,28 +399,18 @@ export default function Navbar() {
               />
             </div>
 
-            {/* Contact Me: liquid glass button, white with a blue label over the hero, blue elsewhere */}
+            {/* Contact Me: blue liquid glass button with a white label */}
             <div className="z-10">
               <GlassButton
                 onClick={() => handleNavClick("#contact")}
                 size={isScrolled ? "md" : "lg"}
-                variant={isBlueNav ? "filled" : "tinted"}
+                variant="filled"
                 tint="#0066ff"
-                className="font-bold"
                 style={{
-                  fontFamily: "var(--font-nippo-nav)",
+                  fontFamily: "var(--font-nippo)",
+                  fontWeight: 400,
                   fontSize: isScrolled ? 14 : 16,
-                  color: isBlueNav ? "#fff" : "#0066ff",
-                  // Over the hero: white glass behind the blue label
-                  ...(isBlueNav
-                    ? {}
-                    : {
-                        "--lg-edge": "rgb(255 255 255 / 0.5)",
-                        "--lg-glass-fill": "rgb(255 255 255 / 0.72)",
-                        "--lg-fill": "rgb(255 255 255 / 0.72)",
-                        "--lg-fill-pressed": "rgb(255 255 255 / 0.92)",
-                        "--lg-saturate": "1.3",
-                      }),
+                  color: "#fff",
                 } as React.CSSProperties}
               >
                 Contact Me

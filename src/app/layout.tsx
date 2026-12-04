@@ -35,16 +35,6 @@ const nippo = localFont({
   display: "swap",
 });
 
-// Navbar labels: Nippo with real medium and bold faces for the hover and active states
-const nippoNav = localFont({
-  src: [
-    { path: "../fonts/NIPPO/Nippo-Medium.otf", weight: "500", style: "normal" },
-    { path: "../fonts/NIPPO/Nippo-Bold.otf", weight: "700", style: "normal" },
-  ],
-  variable: "--font-nippo-nav",
-  display: "swap",
-});
-
 const sfPro = localFont({
   src: "../fonts/SF-PRO-DISPLAY/sf-regular.otf",
   variable: "--font-sf-pro",
@@ -86,7 +76,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://randomuser.me" />
         <link rel="dns-prefetch" href="https://randomuser.me" />
       </head>
-      <body className={`${nippo.className} ${nippo.variable} ${nippoNav.variable} ${sfPro.variable} ${orbitron.variable} ${dmSans.variable} antialiased`}>
+      <body className={`${nippo.className} ${nippo.variable} ${sfPro.variable} ${orbitron.variable} ${dmSans.variable} antialiased`}>
         <SmoothScrollProvider>
           {children}
         </SmoothScrollProvider>
