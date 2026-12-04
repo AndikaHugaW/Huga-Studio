@@ -52,14 +52,16 @@ function CinematicCarousel({ setSelectedCert }: CinematicCarouselProps) {
   const dragging = useRef(false);
   const resumeTimer = useRef<NodeJS.Timeout | null>(null);
 
-  // ── Responsive card dimensions (aspect-[4/3] landscape for raw document display) ─────────────────
+  // ── Responsive card dimensions ─────────────────
+  // Below 768px: square cards (the badges are square) sized so three fit fully on screen.
+  // Above: aspect-[4/3] landscape.
+  const isCompact = cw > 0 && cw < 768;
   const cardW = cw === 0 ? 320
-    : cw < 480  ? Math.floor(cw * 0.75)
-    : cw < 768  ? Math.floor(Math.min(260, cw * 0.50))
+    : isCompact ? Math.floor(cw * 0.308)
     : cw < 1200 ? Math.floor(Math.min(280, cw * 0.35))
     : 320;
-  const cardH = Math.floor(cardW * 0.75); // aspect-[4/3]
-  const cardGap = cw < 480 ? 16 : cw < 768 ? 20 : 24;
+  const cardH = isCompact ? cardW : Math.floor(cardW * 0.75);
+  const cardGap = isCompact ? Math.floor(cw * 0.028) : 24;
   const step = cardW + cardGap;
 
   const mx = useMotionValue(0);
@@ -181,9 +183,9 @@ function CinematicCarousel({ setSelectedCert }: CinematicCarouselProps) {
           
           // Keep 3 middle cards (center card and its direct neighbors) unblurred, highly visible, and scaled
           const scale = isActive 
-            ? 1 
+            ? (isCompact ? 1.12 : 1)
             : absDiff === 1 
-            ? 0.95 
+            ? (isCompact ? 0.9 : 0.95)
             : Math.max(0.86, 1 - absDiff * 0.07);
             
           const opacity = isActive 
@@ -204,13 +206,13 @@ function CinematicCarousel({ setSelectedCert }: CinematicCarouselProps) {
               onClick={() => setSelectedCert(cert)}
             >
               {/* Only the raw certificate image (No borders, background cards, or text overlays/captions) */}
-              <div className="relative w-full h-full overflow-hidden rounded-xl bg-transparent">
+              <div className="relative w-full h-full overflow-hidden rounded-[4px] md:rounded-xl bg-transparent">
                 <Image
                   src={cert.image}
                   alt={cert.title}
                   fill
                   className="object-contain transition-transform duration-500 ease-out hover:scale-[1.02] z-0"
-                  sizes={`(max-width:480px) 75vw, (max-width:768px) 50vw, (max-width:1200px) 35vw, 320px`}
+                  sizes="(max-width:767px) 36vw, (max-width:1200px) 35vw, 320px"
                   draggable={false}
                   priority={absDiff <= 1}
                 />
@@ -243,10 +245,10 @@ export default function CertificatesSection() {
       <div className="absolute -top-40 -left-40 w-[480px] h-[480px] bg-blue-500/[0.01] rounded-full blur-[100px] pointer-events-none" />
       <div className="absolute -bottom-40 -right-40 w-[520px] h-[520px] bg-blue-500/[0.01] rounded-full blur-[120px] pointer-events-none" />
 
-      <div className="relative z-10 w-full pt-16 sm:pt-20 md:pt-24 pb-56 sm:pb-72 md:pb-96">
+      <div className="relative z-10 w-full pt-16 sm:pt-20 md:pt-24 pb-24 sm:pb-72 md:pb-96">
 
         {/* ── Header (stays aligned with page layout grids) ── */}
-        <div className="mb-14 max-w-[1800px] mx-auto px-4 sm:px-6 md:px-12 lg:px-24">
+        <div className="mb-8 sm:mb-14 max-w-[1800px] mx-auto px-4 sm:px-6 md:px-12 lg:px-24">
           {/* Eyebrow badge */}
           <motion.div
             className="inline-flex items-center gap-1.5 px-3 py-1 border border-neutral-200 bg-white rounded-full text-[11px] font-medium text-neutral-800 shadow-sm font-mono uppercase tracking-wider mb-5"

@@ -82,7 +82,7 @@ export default function WelcomeSection() {
   return (
     <div ref={scrollTrackRef} className="relative h-[300vh] bg-white">
       {/* Sticky container that locks the view while morphing on scroll */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center">
+      <div className="sticky top-0 h-screen w-full overflow-hidden flex items-start sm:items-center justify-center">
         
         {/* Background Grid — matches TestimonialsSection */}
         <GridBackground
@@ -91,12 +91,12 @@ export default function WelcomeSection() {
           size={20}
         />
 
-        {/* Main Layout Container */}
-        <div className="relative w-full max-w-[1280px] h-screen max-h-[700px] md:h-[660px] mx-auto px-4 flex items-center justify-center">
+        {/* Main Layout Container — on phones: centred in the visible area below the navbar (84px) */}
+        <div className="relative w-full max-w-[1280px] h-[min(118vw,calc(100svh-100px))] mt-[calc(84px+(100svh-84px-min(118vw,calc(100svh-100px)))/2)] sm:mt-0 sm:h-screen sm:max-h-[700px] md:h-[660px] mx-auto px-3 sm:px-4 flex items-center justify-center">
           
           {/* CENTER TEXT: The persistent headline */}
-          <div className="max-w-[290px] sm:max-w-[480px] md:max-w-[760px] text-center z-10 font-sf-pro select-none px-2">
-            <h2 className="text-[23px] sm:text-3xl md:text-[40px] leading-[1.35] md:leading-[1.38] font-normal tracking-tight text-neutral-900">
+          <div className="max-w-full sm:max-w-[480px] md:max-w-[760px] text-center z-10 font-sf-pro select-none sm:px-2">
+            <h2 className="text-[5.1vw] sm:text-3xl md:text-[40px] leading-[1.38] md:leading-[1.38] font-normal tracking-tight text-neutral-900">
               Huga Studio brings everything together - connecting{" "}
               <motion.span 
                 style={{ color: peopleColor, borderColor: peopleBorderColor }} 
@@ -135,7 +135,7 @@ export default function WelcomeSection() {
             className="absolute inset-0 z-20 pointer-events-none origin-center"
           >
             {/* Top-Left: Coworker Workspace Image */}
-            <div className="absolute top-[18%] left-[8%] sm:top-[18%] sm:left-[4%] lg:top-[6%] lg:left-[8%] w-[135px] h-[95px] sm:w-[170px] sm:h-[120px] lg:w-[230px] lg:h-[160px] rounded-2xl lg:rounded-3xl overflow-hidden shadow-md border border-neutral-200/50 bg-neutral-100">
+            <div className="absolute top-[8%] left-[3vw] sm:top-[18%] sm:left-[4%] lg:top-[6%] lg:left-[8%] w-[calc(91vw-max(52vw,180px))] h-[26vw] sm:w-[170px] sm:h-[120px] lg:w-[230px] lg:h-[160px] rounded-2xl lg:rounded-3xl overflow-hidden shadow-md border border-neutral-200/50 bg-neutral-100">
               <Image
                 src="/images/hero/tech-office-worker.png"
                 alt="Workspace preview 1"
@@ -146,13 +146,13 @@ export default function WelcomeSection() {
             </div>
 
             {/* Top-Right: Member Directory Card */}
-            <div className="absolute top-[12%] right-[8%] sm:right-[2%] lg:top-[4%] lg:right-[5%] w-[185px] sm:w-[268px] lg:w-[310px] bg-white border border-neutral-200/70 rounded-[18px] lg:rounded-[22px] overflow-hidden shadow-[0_8px_40px_rgba(0,0,0,0.07)] font-sf-pro">
+            <div className="absolute top-[3%] sm:top-[12%] right-[3vw] sm:right-[2%] lg:top-[4%] lg:right-[5%] w-[max(52vw,180px)] sm:w-[268px] lg:w-[310px] bg-white border border-neutral-200/70 rounded-[18px] lg:rounded-[22px] overflow-hidden shadow-[0_8px_40px_rgba(0,0,0,0.07)] font-sf-pro">
 
               {/* Row 1: Sarah Miller */}
               <div className="flex items-center justify-between px-2.5 sm:px-5 py-2 sm:py-4">
-                <div className="flex items-center gap-2.5 sm:gap-3">
+                <div className="flex items-center gap-[2vw] sm:gap-3">
                   {/* Avatar */}
-                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-neutral-200 relative overflow-hidden shrink-0 ring-[1.5px] ring-neutral-100">
+                  <div className="w-[8vw] h-[8vw] sm:w-10 sm:h-10 rounded-full bg-neutral-200 relative overflow-hidden shrink-0 ring-[1.5px] ring-neutral-100">
                     <Image
                       src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&q=80"
                       alt="Sarah Miller"
@@ -162,7 +162,7 @@ export default function WelcomeSection() {
                     />
                   </div>
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-[11px] sm:text-[13px] font-semibold text-neutral-900 leading-none">Sarah Miller</span>
+                    <span className="text-[clamp(9.5px,2.8vw,13px)] sm:text-[13px] font-semibold text-neutral-900 leading-none whitespace-nowrap">Sarah Miller</span>
                     <span className="text-[9px] sm:text-[11px] text-neutral-400 font-normal leading-none">sarahm@oxen.ai</span>
                   </div>
                 </div>
@@ -177,9 +177,9 @@ export default function WelcomeSection() {
 
               {/* Row 2: Andika Huga W */}
               <div className="flex items-center justify-between px-2.5 sm:px-5 py-2 sm:py-4">
-                <div className="flex items-center gap-2.5 sm:gap-3">
+                <div className="flex items-center gap-[2vw] sm:gap-3">
                   {/* Avatar */}
-                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-neutral-200 relative overflow-hidden shrink-0 ring-[1.5px] ring-neutral-100">
+                  <div className="w-[8vw] h-[8vw] sm:w-10 sm:h-10 rounded-full bg-neutral-200 relative overflow-hidden shrink-0 ring-[1.5px] ring-neutral-100">
                     <Image
                       src="/images/hero/Huga 3.webp"
                       alt="Andika Huga W"
@@ -189,7 +189,7 @@ export default function WelcomeSection() {
                     />
                   </div>
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-[11px] sm:text-[13px] font-semibold text-neutral-900 leading-none">Andika Huga W</span>
+                    <span className="text-[clamp(9.5px,2.8vw,13px)] sm:text-[13px] font-semibold text-neutral-900 leading-none whitespace-nowrap">Andika Huga W</span>
                     <span className="text-[9px] sm:text-[11px] text-neutral-400 font-normal leading-none">huga@oxen.ai</span>
                   </div>
                 </div>
@@ -221,7 +221,7 @@ export default function WelcomeSection() {
 
             {/* Bottom-Left: 72% Collaboration Card */}
             <div
-              className="absolute bottom-[21%] left-[8%] sm:left-[4%] lg:bottom-[4%] lg:left-[6%] w-[130px] sm:w-[190px] lg:w-[255px] rounded-xl sm:rounded-2xl lg:rounded-[22px] p-2.5 sm:p-4 lg:p-[22px] shadow-xl border border-white/[0.06] flex flex-col justify-between h-[105px] sm:h-[140px] lg:h-[175px] font-sf-pro text-white"
+              className="absolute bottom-[7%] sm:bottom-[21%] left-[3vw] sm:left-[4%] lg:bottom-[4%] lg:left-[6%] w-[33.5vw] sm:w-[190px] lg:w-[255px] rounded-xl sm:rounded-2xl lg:rounded-[22px] p-2.5 sm:p-4 lg:p-[22px] shadow-xl border border-white/[0.06] flex flex-col justify-between h-[112px] sm:h-[140px] lg:h-[175px] font-sf-pro text-white"
               style={{ background: "linear-gradient(135deg, #1f2125 0%, #141618 50%, #101214 100%)" }}
             >
               <div className="flex items-start gap-1">
@@ -252,7 +252,7 @@ export default function WelcomeSection() {
             </div>
 
             {/* Bottom-Right: Image with Channels/Announcements overlay */}
-            <div className="absolute bottom-[21%] right-[8%] sm:right-[4%] lg:bottom-[4%] lg:right-[6%] w-[120px] sm:w-[170px] lg:w-[220px] h-[120px] sm:h-[170px] lg:h-[220px] rounded-[24px] lg:rounded-[32px] overflow-hidden shadow-md border border-neutral-200/50 bg-neutral-50">
+            <div className="absolute bottom-[7%] sm:bottom-[21%] right-[3vw] sm:right-[4%] lg:bottom-[4%] lg:right-[6%] w-[29vw] sm:w-[170px] lg:w-[220px] h-[32vw] sm:h-[170px] lg:h-[220px] rounded-[20px] sm:rounded-[24px] lg:rounded-[32px] overflow-hidden shadow-md border border-neutral-200/50 bg-neutral-50">
               <Image
                 src="/images/hero/coworkers_talking.png"
                 alt="Workspace preview A2"
@@ -268,7 +268,7 @@ export default function WelcomeSection() {
                 <span>Group Channels</span>
               </div>
 
-              <div className="absolute top-[70%] left-[20px] sm:left-[45px] bg-[#d3fc8e] text-neutral-900 pl-1.5 pr-2 py-1 sm:pl-3.5 sm:pr-4 sm:py-2.5 rounded-[8px] sm:rounded-[14px] text-[6.5px] sm:text-[9.5px] lg:text-[11px] font-sf-pro font-bold flex items-center gap-1 sm:gap-2 shadow-md">
+              <div className="absolute top-[70%] left-[14px] sm:left-[45px] bg-[#d3fc8e] text-neutral-900 pl-1.5 pr-2 py-1 sm:pl-3.5 sm:pr-4 sm:py-2.5 rounded-[8px] sm:rounded-[14px] text-[6.5px] sm:text-[9.5px] lg:text-[11px] font-sf-pro font-bold flex items-center gap-1 sm:gap-2 shadow-md">
                 <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-neutral-800" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m3 11 18-5v12L3 13v-2z" />
                   <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
@@ -278,11 +278,11 @@ export default function WelcomeSection() {
             </div>
 
             {/* Bottom-Center: Create with Oxen Pill */}
-            <div className="absolute bottom-[4%] sm:bottom-[2%] lg:bottom-[1.5%] left-1/2 -translate-x-1/2 w-[160px] sm:w-[220px] lg:w-[250px] bg-white border border-neutral-200/80 rounded-[20px] sm:rounded-[24px] py-2 sm:py-2.5 pl-4 sm:pl-6 pr-2 sm:pr-2.5 flex items-center justify-between shadow-[0_4px_16px_rgba(0,0,0,0.03)] cursor-pointer z-30">
-              <span className="text-[10px] sm:text-[11.5px] lg:text-[13px] font-normal font-sf-pro text-neutral-800 tracking-tight">
+            <div className="absolute bottom-[7%] sm:bottom-[2%] lg:bottom-[1.5%] left-[38.5vw] sm:left-1/2 sm:-translate-x-1/2 w-[27.5vw] sm:w-[220px] lg:w-[250px] bg-white border border-neutral-200/80 rounded-[20px] sm:rounded-[24px] py-1.5 sm:py-2.5 pl-[2.4vw] sm:pl-6 pr-[1.4vw] sm:pr-2.5 flex items-center justify-between shadow-[0_4px_16px_rgba(0,0,0,0.03)] cursor-pointer z-30">
+              <span className="text-[clamp(7.5px,2.25vw,10px)] sm:text-[11.5px] lg:text-[13px] font-normal font-sf-pro text-neutral-800 tracking-tight whitespace-nowrap">
                 Create with Oxen
               </span>
-              <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#1b3a57] flex items-center justify-center text-white shrink-0">
+              <div className="w-[4.8vw] h-[4.8vw] sm:w-6 sm:h-6 rounded-full bg-[#1b3a57] flex items-center justify-center text-white shrink-0">
                 <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="12" y1="19" x2="12" y2="5"></line>
                   <polyline points="5 12 12 5 19 12"></polyline>
@@ -305,7 +305,7 @@ export default function WelcomeSection() {
             className="absolute inset-0 z-20 pointer-events-none origin-center"
           >
             {/* Top-Left: Two men looking at laptop */}
-            <div className="absolute top-[23%] left-[11%] sm:top-[19%] sm:left-[5%] lg:top-[8%] lg:left-[10%] w-[135px] h-[95px] sm:w-[150px] sm:h-[110px] lg:w-[200px] lg:h-[145px] rounded-2xl lg:rounded-[20px] overflow-hidden shadow-md border border-neutral-100/50 bg-neutral-100">
+            <div className="absolute top-[9%] left-[6vw] sm:top-[19%] sm:left-[5%] lg:top-[8%] lg:left-[10%] w-[36vw] h-[26vw] sm:w-[150px] sm:h-[110px] lg:w-[200px] lg:h-[145px] rounded-2xl lg:rounded-[20px] overflow-hidden shadow-md border border-neutral-100/50 bg-neutral-100">
               <Image
                 src="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=400&h=300&fit=crop&q=80"
                 alt="Two developers working together"
@@ -317,7 +317,7 @@ export default function WelcomeSection() {
 
             {/* Top-Right: 847 Tasks Completed Card */}
             <div
-              className="absolute top-[17%] right-[11%] sm:right-[4%] lg:top-[6%] lg:right-[7%] w-[130px] sm:w-[190px] lg:w-[255px] rounded-xl sm:rounded-2xl lg:rounded-[22px] p-2.5 sm:p-4 lg:p-[22px] shadow-xl border border-white/[0.06] flex flex-col justify-between h-[105px] sm:h-[140px] lg:h-[175px] font-sf-pro text-white"
+              className="absolute top-[6%] sm:top-[17%] right-[5vw] sm:right-[4%] lg:top-[6%] lg:right-[7%] w-[41vw] sm:w-[190px] lg:w-[255px] rounded-xl sm:rounded-2xl lg:rounded-[22px] p-3 sm:p-4 lg:p-[22px] shadow-xl border border-white/[0.06] flex flex-col justify-between h-[clamp(105px,30vw,140px)] sm:h-[140px] lg:h-[175px] font-sf-pro text-white"
               style={{ background: "linear-gradient(135deg, #1f2125 0%, #141618 50%, #101214 100%)" }}
             >
               <div className="flex items-start gap-1">
@@ -347,9 +347,9 @@ export default function WelcomeSection() {
             </div>
 
             {/* Bottom-Left: Oxen App Review Card */}
-            <div className="absolute bottom-[26%] left-[14%] sm:left-[5%] lg:bottom-[6%] lg:left-[7%] bg-white border border-neutral-200/60 rounded-[16px] sm:rounded-[18px] p-2.5 sm:p-4 flex items-center gap-2.5 sm:gap-4 shadow-[0_4px_20px_rgba(0,0,0,0.06)] font-sf-pro w-[135px] sm:w-[205px] lg:w-[230px]">
+            <div className="absolute bottom-[12%] sm:bottom-[26%] left-[3vw] sm:left-[5%] lg:bottom-[6%] lg:left-[7%] bg-white border border-neutral-200/60 rounded-[14px] sm:rounded-[18px] px-1.5 py-2 sm:p-4 flex items-center gap-1.5 sm:gap-4 shadow-[0_4px_20px_rgba(0,0,0,0.06)] font-sf-pro w-[27vw] sm:w-[205px] lg:w-[230px]">
               {/* Icon box — navy, Oxen icon */}
-              <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-[10px] sm:rounded-[12px] bg-[#1b3a57] flex items-center justify-center shrink-0 shadow-sm">
+              <div className="w-[7.5vw] h-[7.5vw] sm:w-12 sm:h-12 rounded-[9px] sm:rounded-[12px] bg-[#1b3a57] flex items-center justify-center shrink-0 shadow-sm">
                 <Image
                   src="/images/logo/welcome/Oxen1.svg"
                   alt="Oxen Logo"
@@ -367,11 +367,11 @@ export default function WelcomeSection() {
                     className="object-contain brightness-0"
                   />
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-[3px] sm:gap-1">
                   {/* 5 empty stars */}
                   <div className="flex gap-[1px] sm:gap-[3px]">
                     {[...Array(5)].map((_, i) => (
-                      <svg key={i} className="w-[8px] h-[8px] sm:w-[12px] sm:h-[12px]" viewBox="0 0 24 24" fill="none">
+                      <svg key={i} className="w-[1.75vw] h-[1.75vw] sm:w-[12px] sm:h-[12px]" viewBox="0 0 24 24" fill="none">
                         <path
                           d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
                           stroke="#d1d5db"
@@ -382,13 +382,13 @@ export default function WelcomeSection() {
                       </svg>
                     ))}
                   </div>
-                  <span className="text-[8px] sm:text-[12px] font-medium text-neutral-400 leading-none"><CountUp trigger={activeState === "B"}>4.8</CountUp></span>
+                  <span className="text-[7.5px] sm:text-[12px] font-medium text-neutral-400 leading-none"><CountUp trigger={activeState === "B"}>4.8</CountUp></span>
                 </div>
               </div>
             </div>
 
             {/* Bottom-Right: Action Card */}
-            <div className="absolute bottom-[26%] right-[14%] sm:right-[5%] lg:bottom-[6%] lg:right-[8%] w-[130px] sm:w-[220px] lg:w-[270px] bg-white rounded-xl sm:rounded-2xl p-2 sm:p-4 flex flex-col gap-1 sm:gap-2 font-sf-pro shadow-[0_4px_20px_rgba(0,0,0,0.03)]" style={{ border: "1.5px dashed #93c5fd" }}>
+            <div className="absolute bottom-[12%] sm:bottom-[26%] right-[3vw] sm:right-[5%] lg:bottom-[6%] lg:right-[8%] w-[26vw] sm:w-[220px] lg:w-[270px] bg-white rounded-xl sm:rounded-2xl p-2 sm:p-4 flex flex-col gap-1 sm:gap-2 font-sf-pro shadow-[0_4px_20px_rgba(0,0,0,0.03)]" style={{ border: "1.5px dashed #93c5fd" }}>
               <div className="flex items-center gap-1 sm:gap-2">
                 <div className="w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-blue-500 flex items-center justify-center shrink-0">
                   <svg className="w-2 h-2 sm:w-2.5 sm:h-2.5 text-white" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
@@ -397,13 +397,13 @@ export default function WelcomeSection() {
                 </div>
                 <span className="text-[8px] sm:text-[11px] font-semibold text-neutral-700">Action</span>
               </div>
-              <p className="text-[7.5px] sm:text-[11px] text-neutral-500 font-normal pl-4 sm:pl-6 leading-snug">
+              <p className="text-[7.5px] sm:text-[11px] text-neutral-500 font-normal sm:pl-6 leading-snug">
                 1. Send notification to Slack channel
               </p>
             </div>
 
             {/* Bottom-Center: Oxen Workflow Runs Card */}
-            <div className="absolute bottom-[10%] sm:bottom-[3.5%] lg:bottom-[2.5%] left-1/2 -translate-x-1/2 w-[165px] sm:w-[245px] lg:w-[295px] bg-[#1b3a57] rounded-[16px] p-2 sm:p-2.5 shadow-[0_12px_40px_rgba(27,58,87,0.18)] font-sf-pro z-30">
+            <div className="absolute bottom-[7%] sm:bottom-[3.5%] lg:bottom-[2.5%] left-[calc(50%+0.5vw)] sm:left-1/2 -translate-x-1/2 w-[36.5vw] sm:w-[245px] lg:w-[295px] bg-[#1b3a57] rounded-[14px] sm:rounded-[16px] p-1.5 sm:p-2.5 shadow-[0_12px_40px_rgba(27,58,87,0.18)] font-sf-pro z-30">
 
               {/* Header: icon + Oxen label */}
               <div className="flex items-center justify-center gap-1.5 sm:gap-2 pt-1 pb-1.5 sm:pb-2 text-white">
@@ -435,7 +435,7 @@ export default function WelcomeSection() {
                       <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
                     </svg>
                   </div>
-                  <span className="text-[8px] sm:text-[12px] font-medium text-neutral-600 leading-tight">Workflow runs this month</span>
+                  <span className="text-[clamp(7px,2vw,9px)] sm:text-[12px] font-medium text-neutral-600 leading-tight">Workflow runs this month</span>
                 </div>
 
                 {/* Divider */}
@@ -443,10 +443,10 @@ export default function WelcomeSection() {
 
                 {/* Row 2: Number + Active badge */}
                 <div className="flex items-center justify-between">
-                  <span className="text-[14px] sm:text-[22px] lg:text-[26px] font-light text-neutral-800 leading-none tracking-tight">
+                  <span className="text-[clamp(11px,3.4vw,16px)] sm:text-[22px] lg:text-[26px] font-light text-neutral-800 leading-none tracking-tight">
                     <CountUp trigger={activeState === "B"}>1262</CountUp>/<CountUp trigger={activeState === "B"}>2000</CountUp>
                   </span>
-                  <span className="text-[7.5px] sm:text-[10px] font-medium bg-neutral-100 text-neutral-500 px-2 sm:px-3 py-0.5 sm:py-1 rounded-[6px] sm:rounded-[8px] shrink-0">
+                  <span className="text-[7.5px] sm:text-[10px] font-medium bg-neutral-100 text-neutral-500 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-[6px] sm:rounded-[8px] shrink-0">
                     Active
                   </span>
                 </div>
@@ -498,7 +498,7 @@ export default function WelcomeSection() {
             className="absolute inset-0 z-20 pointer-events-none origin-center"
           >
             {/* Top-Left: Coworker photo */}
-            <div className="absolute top-[18%] left-[8%] sm:top-[18%] sm:left-[8%] lg:top-[6%] lg:left-[8%] w-[135px] h-[95px] sm:w-[150px] sm:h-[110px] lg:w-[200px] lg:h-[145px] rounded-2xl lg:rounded-3xl overflow-hidden shadow-md border border-neutral-200/50 bg-neutral-100">
+            <div className="absolute top-[8%] left-[6vw] sm:top-[18%] sm:left-[8%] lg:top-[6%] lg:left-[8%] w-[38vw] h-[27vw] sm:w-[150px] sm:h-[110px] lg:w-[200px] lg:h-[145px] rounded-2xl lg:rounded-3xl overflow-hidden shadow-md border border-neutral-200/50 bg-neutral-100">
               <Image
                 src="https://images.unsplash.com/photo-1543269865-cbf427effbad?w=400&h=300&fit=crop&q=80"
                 alt="Workspace preview C1"
@@ -509,7 +509,7 @@ export default function WelcomeSection() {
             </div>
 
             {/* Top-Right: Oxen Workflows toggle pill */}
-            <div className="absolute top-[20%] right-[8%] sm:right-[4%] lg:top-[8%] lg:right-[5%] bg-white border border-neutral-200/60 rounded-full shadow-[0_4px_24px_rgba(0,0,0,0.07)] flex items-center gap-2 sm:gap-4 font-sf-pro px-3 sm:px-6 py-2 sm:py-3.5">
+            <div className="absolute top-[10%] sm:top-[20%] right-[5vw] sm:right-[4%] lg:top-[8%] lg:right-[5%] bg-white border border-neutral-200/60 rounded-full shadow-[0_4px_24px_rgba(0,0,0,0.07)] flex items-center gap-2 sm:gap-4 font-sf-pro px-3 sm:px-6 py-2 sm:py-3.5">
               {/* Oxen Logo */}
               <Image
                 src="/images/logo/welcome/Oxen1.svg"
@@ -528,26 +528,19 @@ export default function WelcomeSection() {
 
             {/* Bottom-Left: Dark bar chart card */}
             <div
-              className="absolute bottom-[21%] left-[8%] sm:left-[4%] lg:bottom-[4%] lg:left-[6%] font-sf-pro text-white"
+              className="absolute bottom-[7%] sm:bottom-[21%] left-[3vw] sm:left-[4%] lg:bottom-[4%] lg:left-[6%] w-[32vw] h-[28vw] sm:w-[clamp(135px,34vw,310px)] sm:h-[clamp(95px,22vw,200px)] rounded-[16px] sm:rounded-[24px] shadow-[0_10px_28px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.04)] sm:shadow-[0_20px_60px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.04)] font-sf-pro text-white"
               style={{
-                width: "clamp(135px, 34vw, 310px)",
-                height: "clamp(95px, 22vw, 200px)",
-                borderRadius: "24px",
                 background: "radial-gradient(ellipse at 50% 0%, #23262e 0%, #12141a 60%, #0d0f14 100%)",
                 border: "1px solid rgba(255,255,255,0.04)",
-                boxShadow: "0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.04)",
                 overflow: "hidden",
                 position: "absolute"
               }}
             >
               {/* Tooltip Box — top-right area, above tallest bar */}
               <div
-                className="p-1.5 sm:p-2.5 rounded-lg sm:rounded-xl border border-white/10 bg-[#16181e]/92 backdrop-blur-sm flex flex-col gap-0.5 sm:gap-1"
+                className="top-[8%] right-[6%] sm:top-[12%] sm:right-[10%] sm:min-w-[60px] px-1.5 py-1 sm:p-2.5 rounded-md sm:rounded-xl border border-white/10 bg-[#16181e]/92 backdrop-blur-sm flex flex-col gap-0.5 sm:gap-1"
                 style={{
-                  position: "absolute",
-                  top: "12%",
-                  right: "10%",
-                  minWidth: "60px"
+                  position: "absolute"
                 }}
               >
                 <div className="flex items-center gap-1">
@@ -565,7 +558,7 @@ export default function WelcomeSection() {
 
               {/* Chart Bars — 6 bars, wider, more visible */}
               <div
-                className="absolute bottom-0 left-0 right-0 flex justify-between items-end px-3 pb-3 pt-0 sm:px-[22px] sm:pb-[18px] h-[75%]"
+                className="absolute bottom-0 left-0 right-0 flex justify-between items-end px-2.5 pb-2.5 pt-0 sm:px-[22px] sm:pb-[18px] h-[75%]"
               >
                 {/* Bar 1 */}
                 <div style={{ width: "10%", height: "38%", borderRadius: "6px 6px 0 0", background: "rgba(255,255,255,0.08)" }} />
@@ -586,7 +579,7 @@ export default function WelcomeSection() {
             </div>
 
             {/* Bottom-Right: Oxen — Setting up automation */}
-            <div className="absolute bottom-[21%] right-[8%] sm:right-[6%] lg:bottom-[4%] lg:right-[6%] w-[165px] sm:w-[245px] lg:w-[295px] bg-[#1b3a57] rounded-[16px] p-2 sm:p-2.5 shadow-[0_8px_30px_rgba(27,58,87,0.12)] font-sf-pro z-30">
+            <div className="absolute bottom-[7%] sm:bottom-[21%] right-[3vw] sm:right-[6%] lg:bottom-[4%] lg:right-[6%] w-[31vw] sm:w-[245px] lg:w-[295px] bg-[#1b3a57] rounded-[14px] sm:rounded-[16px] p-1.5 sm:p-2.5 shadow-[0_8px_30px_rgba(27,58,87,0.12)] font-sf-pro z-30">
               <div className="flex items-center justify-center gap-1.5 sm:gap-2 pt-1 pb-2 sm:pb-2.5 text-white">
                 <Image
                   src="/images/logo/welcome/Oxen1.svg"
@@ -605,7 +598,7 @@ export default function WelcomeSection() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-[10px] sm:rounded-[12px] p-2.5 sm:p-4 flex flex-col gap-2 sm:gap-3.5">
+              <div className="bg-white rounded-[10px] sm:rounded-[12px] p-2 sm:p-4 flex flex-col gap-2 sm:gap-3.5">
                 {/* Row: Icon + Label + Percent */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 sm:gap-2">
@@ -617,7 +610,7 @@ export default function WelcomeSection() {
                       height={18}
                       className="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5 object-contain"
                     />
-                    <span className="text-[7.5px] sm:text-[12px] font-medium text-neutral-700">Setting up automation</span>
+                    <span className="text-[7.5px] leading-tight sm:text-[12px] sm:leading-normal font-medium text-neutral-700">Setting up automation</span>
                   </div>
                   <span className="text-[7.5px] sm:text-[12px] font-medium text-neutral-500"><CountUp trigger={activeState === "C"}>60%</CountUp></span>
                 </div>
@@ -649,17 +642,17 @@ export default function WelcomeSection() {
             </div>
 
             {/* Bottom-Center: "Send Message to Channel" pill */}
-            <div className="absolute bottom-[3%] sm:bottom-[2%] lg:bottom-[1.5%] left-1/2 -translate-x-1/2 bg-white border border-neutral-200/80 rounded-full py-2 px-3 sm:py-3 sm:pl-4 sm:pr-3 flex items-center gap-2 shadow-[0_6px_25px_rgba(0,0,0,0.04)] cursor-pointer z-30 whitespace-nowrap">
+            <div className="absolute bottom-[7%] sm:bottom-[2%] lg:bottom-[1.5%] left-[36.2vw] w-[28.6vw] justify-between sm:w-auto sm:justify-start sm:left-1/2 sm:-translate-x-1/2 bg-white border border-neutral-200/80 rounded-full py-1.5 px-1.5 sm:py-3 sm:pl-4 sm:pr-3 flex items-center gap-1 sm:gap-2 shadow-[0_6px_25px_rgba(0,0,0,0.04)] cursor-pointer z-30 sm:whitespace-nowrap">
               {/* WhatsApp Icon */}
               <Image
                 src="/images/logo/welcome/whatsapp.svg"
                 alt="WhatsApp Logo"
                 width={24}
                 height={24}
-                className="w-5 h-5 sm:w-6 sm:h-6 object-contain shrink-0"
+                className="w-4 h-4 sm:w-6 sm:h-6 object-contain shrink-0"
               />
-              <span className="text-[10px] sm:text-[11px] font-medium text-neutral-600 font-sf-pro">Send Message to Channel</span>
-              <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#1b3a57] flex items-center justify-center text-white shrink-0 ml-1">
+              <span className="text-[clamp(6.5px,1.85vw,9px)] leading-tight sm:text-[11px] sm:leading-normal font-medium text-neutral-600 font-sf-pro">Send Message to Channel</span>
+              <div className="w-4 h-4 sm:w-6 sm:h-6 rounded-full bg-[#1b3a57] flex items-center justify-center text-white shrink-0 sm:ml-1">
                 <span className="text-[10px] sm:text-[12px] font-bold leading-none">+</span>
               </div>
             </div>
