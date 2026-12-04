@@ -45,10 +45,10 @@ export default function Home() {
       <WelcomeSection />
       <PricingSection />
       <AboutSection />
-      <CertificatesSection />
       <ProjectsSection />
       <TestimonialsSection />
       <ExperienceSection />
+      <CertificatesSection />
       <FAQSection />
       <ContactSection />
       <Footer />
