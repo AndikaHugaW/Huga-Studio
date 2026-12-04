@@ -9,8 +9,13 @@ export default function ContactSection() {
   const ref = useRef(null);
   useInView(ref, { once: true, margin: "-100px" });
 
-  const [formData, setFormData] = useState({ name: "", email: "" });
+  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const isComplete =
+    formData.name.trim() !== "" &&
+    /^\S+@\S+\.\S+$/.test(formData.email.trim()) &&
+    formData.message.trim() !== "";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,14 +27,14 @@ export default function ContactSection() {
         body: JSON.stringify({
           name: formData.name,
           email: formData.email,
-          message: "Inquiry from contact form.",
+          message: formData.message,
           projectType: "General Inquiry",
         }),
       });
       const data = await response.json();
       if (response.ok) {
         alert("Sent! Thank you.");
-        setFormData({ name: "", email: "" });
+        setFormData({ name: "", email: "", message: "" });
       } else {
         alert(data.error || "Failed to send. Please try again.");
       }
@@ -51,14 +56,11 @@ export default function ContactSection() {
         className="max-w-[1800px] mx-auto w-full border-x border-neutral-200 flex-grow flex flex-col"
       >
         {/* ═══════════════════════════════════════════════
-            MAIN CONTENT GRID — 4 cols × 4 rows (fills viewport)
-            Row proportions: header 2.5fr | name 1.2fr | email 1.2fr | cta 0.8fr
+            MAIN CONTENT GRID — 4 cols × 5 rows (fills viewport)
+            Row proportions: header 2.5fr | name 1.2fr | email 1.2fr | description auto | cta auto
         ════════════════════════════════════════════════ */}
         <div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 bg-neutral-200 gap-[1px] flex-grow"
-          style={{
-            gridTemplateRows: "2.5fr 1.2fr 1.2fr 0.8fr",
-          }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 grid-rows-[2.5fr_1.2fr_1.2fr_0.8fr] md:grid-rows-[2.5fr_1.2fr_auto_auto] lg:grid-rows-[2.5fr_1.2fr_1.2fr_auto_auto] bg-neutral-200 gap-[1px] flex-grow"
         >
           {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
               ROW 1  —  Badge  ·  GET IN TOUCH (×2)  ·  Nav
@@ -66,7 +68,7 @@ export default function ContactSection() {
 
           {/* [R1·C1] Badge */}
           <div className="bg-white px-6 xl:px-10 pt-10 pb-6 flex flex-col justify-start relative">
-            <span className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest flex items-center gap-1.5">
+            <span className="text-sm font-bold text-neutral-500 uppercase tracking-widest flex items-center gap-1.5">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-neutral-900" />
               13&nbsp;&nbsp;Ready to start?
             </span>
@@ -79,7 +81,7 @@ export default function ContactSection() {
             <h2 className="font-nippo text-[clamp(2.8rem,6.5vw,5.5rem)] font-extrabold leading-[0.88] tracking-tighter text-black uppercase mt-8">
               Contact Me
             </h2>
-            <p className="font-satoshi text-[13px] text-neutral-500 leading-relaxed max-w-[320px]">
+            <p className="font-satoshi text-base text-neutral-500 leading-relaxed max-w-[400px]">
               Whether you have questions or just want
               to explore options, we&apos;re here.
             </p>
@@ -98,7 +100,7 @@ export default function ContactSection() {
               <Link
                 key={item.label}
                 href={item.href}
-                className={`text-[9px] tracking-widest uppercase transition-colors duration-200 ${
+                className={`text-sm tracking-widest uppercase transition-colors duration-200 ${
                   item.label === "CONTACT"
                     ? "text-black font-black"
                     : "text-neutral-500 hover:text-black font-bold"
@@ -120,10 +122,14 @@ export default function ContactSection() {
           {/* [R2·C2] NAME input */}
           <div className="bg-white px-6 xl:px-10 pt-6 pb-8 flex flex-col justify-end relative">
             <div className="flex flex-col gap-1.5">
-              <label className="text-[8px] font-black tracking-[0.18em] uppercase text-neutral-500">
+              <label
+                htmlFor="contact-name"
+                className="text-sm font-black tracking-[0.18em] uppercase text-neutral-500"
+              >
                 Name
               </label>
               <input
+                id="contact-name"
                 type="text"
                 required
                 value={formData.name}
@@ -131,7 +137,7 @@ export default function ContactSection() {
                   setFormData({ ...formData, name: e.target.value })
                 }
                 placeholder="YOUR NAME"
-                className="bg-transparent outline-none border-none text-neutral-900 font-satoshi text-[15px] font-medium placeholder:text-neutral-350 uppercase tracking-wide w-full"
+                className="bg-transparent outline-none border-none text-neutral-900 font-satoshi text-lg lg:text-base xl:text-lg font-medium placeholder:text-neutral-350 uppercase tracking-wide w-full"
               />
             </div>
             {/* intersection markers */}
@@ -167,10 +173,14 @@ export default function ContactSection() {
           {/* [R3·C3] EMAIL input */}
           <div className="bg-white px-6 xl:px-10 pt-6 pb-8 flex flex-col justify-start relative">
             <div className="flex flex-col gap-1.5">
-              <label className="text-[8px] font-black tracking-[0.18em] uppercase text-neutral-500">
+              <label
+                htmlFor="contact-email"
+                className="text-sm font-black tracking-[0.18em] uppercase text-neutral-500"
+              >
                 Email Address
               </label>
               <input
+                id="contact-email"
                 type="email"
                 required
                 value={formData.email}
@@ -178,7 +188,7 @@ export default function ContactSection() {
                   setFormData({ ...formData, email: e.target.value })
                 }
                 placeholder="EMAIL@ADDRESS.COM"
-                className="bg-transparent outline-none border-none text-neutral-900 font-satoshi text-[15px] font-medium placeholder:text-neutral-350 uppercase tracking-wide w-full"
+                className="bg-transparent outline-none border-none text-neutral-900 font-satoshi text-lg lg:text-base xl:text-lg font-medium placeholder:text-neutral-350 uppercase tracking-wide w-full"
               />
             </div>
             <span className="absolute bottom-[-1px] left-[-1px] text-neutral-400 text-[11px] leading-none select-none z-10">
@@ -193,7 +203,7 @@ export default function ContactSection() {
           <div className="bg-white relative hidden lg:block" />
 
           {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-              ROW 4  —  ∅  ·  ∅  ·  Terms+Location  ·  LET'S TALK
+              ROW 4  —  ∅  ·  ∅  ·  DESCRIPTION field  ·  ∅
           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
 
           {/* [R4·C1] Negative space */}
@@ -202,9 +212,52 @@ export default function ContactSection() {
           {/* [R4·C2] Negative space */}
           <div className="bg-white relative hidden lg:block" />
 
-          {/* [R4·C3] Terms left + Location right */}
+          {/* [R4·C3] DESCRIPTION textarea */}
+          <div className="bg-white px-6 xl:px-10 pt-6 pb-8 flex flex-col justify-start relative">
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="contact-message"
+                className="text-sm font-black tracking-[0.18em] uppercase text-neutral-500"
+              >
+                Description
+              </label>
+              <textarea
+                id="contact-message"
+                required
+                rows={4}
+                data-lenis-prevent
+                value={formData.message}
+                onChange={(e) =>
+                  setFormData({ ...formData, message: e.target.value })
+                }
+                placeholder="TELL ME ABOUT YOUR PROJECT"
+                className="bg-transparent outline-none border-none text-neutral-900 font-satoshi text-lg lg:text-base xl:text-lg font-medium uppercase tracking-wide w-full resize-none"
+              />
+            </div>
+            <span className="absolute bottom-[-1px] left-[-1px] text-neutral-400 text-[11px] leading-none select-none z-10">
+              +
+            </span>
+            <span className="absolute bottom-5 right-5 text-[10px] select-none">
+              ::
+            </span>
+          </div>
+
+          {/* [R4·C4] Negative space */}
+          <div className="bg-white relative hidden lg:block" />
+
+          {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+              ROW 5  —  ∅  ·  ∅  ·  Terms+Location  ·  LET'S TALK
+          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
+
+          {/* [R5·C1] Negative space */}
+          <div className="bg-white relative hidden lg:block" />
+
+          {/* [R5·C2] Negative space */}
+          <div className="bg-white relative hidden lg:block" />
+
+          {/* [R5·C3] Terms left + Location right */}
           <div className="bg-white px-6 xl:px-10 py-5 flex items-start justify-between gap-4 relative">
-            <p className="text-[8px] leading-[1.6] text-neutral-500 uppercase tracking-wider max-w-[160px]">
+            <p className="text-xs leading-[1.6] text-neutral-500 uppercase tracking-wider max-w-[240px]">
               By submitting, you agree to our{" "}
               <span className="text-neutral-800 font-black">Terms</span> and{" "}
               <span className="text-neutral-800 font-black">
@@ -212,7 +265,7 @@ export default function ContactSection() {
               </span>
               .
             </p>
-            <p className="text-[8px] text-neutral-500 uppercase tracking-wider text-right whitespace-nowrap">
+            <p className="text-xs leading-[1.6] text-neutral-500 uppercase tracking-wider text-right whitespace-nowrap lg:whitespace-normal lg:w-min 2xl:w-auto 2xl:whitespace-nowrap shrink-0">
               We are based
               <br />
               in{" "}
@@ -222,17 +275,23 @@ export default function ContactSection() {
             </p>
           </div>
 
-          {/* [R4·C4] LET'S TALK CTA button — full height of cell */}
+          {/* [R5·C4] LET'S TALK CTA button — full height of cell */}
           <div className="bg-white p-0 flex relative">
             <button
               type="submit"
               disabled={isSubmitting}
-              className="group w-full h-full flex items-center justify-between px-6 xl:px-10 border-none bg-transparent hover:bg-neutral-50 transition-colors duration-300 cursor-pointer"
+              className={`group w-full h-full min-h-[96px] lg:min-h-[120px] flex items-center justify-between px-6 xl:px-10 border-none transition-colors duration-300 cursor-pointer ${
+                isComplete
+                  ? "bg-black text-white"
+                  : "bg-transparent text-black hover:bg-black hover:text-white"
+              }`}
             >
-              <span className="text-[11px] font-black tracking-[0.18em] uppercase text-black">
+              <span className="text-xl xl:text-2xl font-black tracking-[0.18em] uppercase whitespace-nowrap">
                 {isSubmitting ? "Sending…" : "Let's Talk"}
               </span>
-              <span className="text-lg font-light text-neutral-400 group-hover:translate-x-1 transition-transform duration-300">
+              <span className={`text-2xl xl:text-3xl font-light group-hover:translate-x-1 group-hover:text-white transition duration-300 ${
+                  isComplete ? "text-white" : "text-neutral-400"
+                }`}>
                 →
               </span>
             </button>
@@ -257,12 +316,12 @@ export default function ContactSection() {
 
           {/* Phone + Email (2 lines) */}
           <div className="bg-white px-6 xl:px-10 py-5 flex flex-col items-center justify-center gap-1">
-            <span className="text-[10px] font-bold tracking-widest text-neutral-700">
+            <span className="text-sm lg:text-xs xl:text-sm font-bold tracking-widest text-neutral-700">
               (62) 878-2193-0072
             </span>
             <a
               href="mailto:andikahuga34@gmail.com"
-              className="text-[10px] font-bold tracking-widest text-neutral-900 uppercase hover:text-blue-600 transition-colors"
+              className="text-sm lg:text-xs xl:text-sm font-bold tracking-widest text-neutral-900 uppercase hover:text-blue-600 transition-colors"
             >
               andikahuga34@gmail.com
             </a>
@@ -281,7 +340,7 @@ export default function ContactSection() {
                 href={s.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[10px] font-bold tracking-widest text-neutral-700 hover:text-black transition-colors"
+                className="text-sm lg:text-xs xl:text-sm font-bold tracking-widest text-neutral-700 hover:text-black transition-colors"
               >
                 {s.label}
               </a>
@@ -290,7 +349,7 @@ export default function ContactSection() {
 
           {/* Copyright */}
           <div className="bg-white px-6 xl:px-10 py-5 flex items-center justify-end">
-            <span className="text-[10px] font-bold tracking-widest text-neutral-400">
+            <span className="text-sm lg:text-xs xl:text-sm font-bold tracking-widest text-neutral-400">
               &copy; 2026 HUGA STUDIO
             </span>
           </div>
