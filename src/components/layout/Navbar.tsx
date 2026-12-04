@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { ArrowRight, ArrowUpRight, X } from "lucide-react";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import MagneticButton from "@/components/ui/MagneticButton";
@@ -14,6 +15,14 @@ const navItems = [
   { name: "Contact", href: "#contact" },
 ];
 
+const socialLinks = [
+  { name: "Instagram", href: "https://www.instagram.com/huga_studio/" },
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/andika-huga-widyatama-737413246" },
+  { name: "GitHub", href: "https://github.com/andikahuga" },
+];
+
+const menuEase = [0.16, 1, 0.3, 1] as const;
+
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -21,6 +30,9 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const menuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const reduceMotion = useReducedMotion();
 
   // Detect if we're on a subpage (not landing page)
   const isSubPage = pathname !== "/";
@@ -59,24 +71,54 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [pathname]);
 
-  // Close mobile menu when clicking outside
+  // While the full-screen mobile menu is open: lock page scroll, keep focus
+  // inside, and close on Escape or when the viewport grows to desktop size
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+    if (!isMobileMenuOpen) return;
+
+    const menuButton = menuButtonRef.current;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus({ preventScroll: true });
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
         setIsMobileMenuOpen(false);
+        return;
+      }
+      if (event.key !== "Tab" || !menuRef.current) return;
+
+      const focusable = menuRef.current.querySelectorAll<HTMLElement>("button, a[href]");
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
-    if (isMobileMenuOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
+
+    const desktopQuery = window.matchMedia("(min-width: 768px)");
+    const handleDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setIsMobileMenuOpen(false);
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    desktopQuery.addEventListener("change", handleDesktop);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", handleKeyDown);
+      desktopQuery.removeEventListener("change", handleDesktop);
+      menuButton?.focus({ preventScroll: true });
     };
   }, [isMobileMenuOpen]);
 
   const handleNavClick = (href: string) => {
     setIsMobileMenuOpen(false);
-    
+    // Release the menu scroll lock before starting the smooth scroll
+    document.body.style.overflow = "";
+
     if (pathname === "/") {
       const element = document.querySelector(href);
       if (element) {
@@ -85,15 +127,6 @@ export default function Navbar() {
     } else {
       router.push(`/${href}`);
     }
-  };
-
-  // Mobile Menu Blue Card Style (when active/pressed)
-  const mobileMenuBg: React.CSSProperties = {
-    background: "linear-gradient(135deg, rgba(26, 52, 255, 0.98) 0%, rgba(15, 30, 200, 0.98) 100%)",
-    backdropFilter: "blur(24px)",
-    WebkitBackdropFilter: "blur(24px)",
-    border: "1px solid rgba(255, 255, 255, 0.18)",
-    boxShadow: "0 30px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2)",
   };
 
   // Mobile Top Bar Scrolled State: Elegant Solid Blue Floating Capsule
@@ -112,16 +145,8 @@ export default function Navbar() {
     WebkitBackdropFilter: "blur(20px)",
   };
 
-  // Active / Hover item glow style in mobile dropdown
-  const mobileActiveGlow: React.CSSProperties = {
-    background: "linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%)",
-    border: "1px solid rgba(255, 255, 255, 0.15)",
-    boxShadow: "0 0 25px rgba(255, 255, 255, 0.1)",
-    backdropFilter: "blur(12px)",
-  };
-
   return (
-    <div ref={menuRef} className="z-50 w-full">
+    <div className="z-50 w-full">
       
       {/* 1. DESKTOP VERSION OF NAVBAR (UNTOUCHED / RESTORED TO ORIGINAL STATE) */}
       <div className={`fixed left-0 right-0 z-50 transition-all duration-500 hidden md:block ${
@@ -286,6 +311,7 @@ export default function Navbar() {
 
             {/* Custom Premium 3-Line Menu Icon */}
             <button
+              ref={menuButtonRef}
               onClick={() => setIsMobileMenuOpen(true)}
               className={`w-10 h-10 rounded-full flex items-center justify-center relative focus:outline-none transition-all duration-300 active:scale-95 border
                 ${isSubPage
@@ -297,6 +323,8 @@ export default function Navbar() {
                     : "bg-white/5 border-white/10 hover:bg-white/10"
                 }`}
               aria-label="Open menu"
+              aria-haspopup="dialog"
+              aria-expanded={isMobileMenuOpen}
             >
               <div className="flex flex-col gap-[3.5px] items-end justify-center">
                 <span className={`w-[18px] h-[1.5px] rounded-full transition-all duration-300 ${isSubPage ? 'bg-black' : 'bg-white'}`} />
@@ -308,150 +336,165 @@ export default function Navbar() {
         </motion.nav>
       </div>
 
-      {/* Awwwards Premium Mobile Floating Menu Overlay (Perfectly Centered & Highly Responsive) */}
+      {/* 3. MOBILE FULL-SCREEN MENU */}
       <AnimatePresence>
         {isMobileMenuOpen && (
-          <div className="fixed inset-0 z-[60] md:hidden bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-            {/* Clickable backdrop overlay to close menu */}
-            <div 
-              className="absolute inset-0 w-full h-full" 
-              onClick={() => setIsMobileMenuOpen(false)}
-            />
-            
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, filter: "blur(10px)" }}
-              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-              exit={{ opacity: 0, scale: 0.95, filter: "blur(10px)" }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full max-w-[360px] xs:max-w-[400px] rounded-[28px] p-6 flex flex-col relative overflow-hidden z-10"
-              style={mobileMenuBg}
-            >
-              {/* Atmospheric Ambient Glow Circles */}
-              <div className="absolute -top-16 -right-16 w-48 h-48 bg-white/10 rounded-full blur-[70px] pointer-events-none" />
-              <div className="absolute -bottom-20 -left-10 w-40 h-40 bg-white/5 rounded-full blur-[60px] pointer-events-none" />
-
-              {/* Floating Menu Header */}
-              <div className="flex items-center justify-between w-full relative z-10">
+          <motion.div
+            ref={menuRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            data-lenis-prevent
+            initial={reduceMotion ? { opacity: 0 } : { clipPath: "inset(0% 0% 100% 0%)" }}
+            animate={reduceMotion ? { opacity: 1 } : { clipPath: "inset(0% 0% 0% 0%)" }}
+            exit={
+              reduceMotion
+                ? { opacity: 0 }
+                : {
+                    clipPath: "inset(0% 0% 100% 0%)",
+                    // Slow start so the pressed row's fill is seen on touch before the panel leaves
+                    transition: { duration: 0.6, ease: [0.76, 0, 0.24, 1] },
+                  }
+            }
+            transition={{ duration: reduceMotion ? 0.15 : 0.55, ease: menuEase }}
+            className="fixed inset-0 z-[60] md:hidden flex flex-col overflow-y-auto overscroll-contain bg-[#0066ff] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] font-sf-pro text-white selection:bg-white selection:text-[#0066ff]"
+          >
+            {/* Header: same height as the closed navbar. Negative margin offsets the logo file's transparent padding */}
+            <div className="flex h-[72px] shrink-0 items-center justify-between">
+              <button
+                onClick={() => handleNavClick("#home")}
+                className="-ml-[7px] outline-none focus-visible:ring-2 focus-visible:ring-white"
+                aria-label="Back to home"
+              >
                 <Image
                   src="/images/logo/Logo.png"
                   alt="Huga Logo"
                   width={300}
                   height={100}
-                  className="w-auto h-8 object-contain"
+                  className="h-9 w-auto object-contain"
                   priority
                 />
+              </button>
 
-                {/* Circle Glass Close Button with Rotation */}
-                <motion.button
-                  whileHover={{ scale: 1.05, rotate: 90 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-10 h-10 rounded-full bg-white/10 border border-white/10 flex items-center justify-center relative focus:outline-none transition-all duration-300"
-                  aria-label="Close menu"
-                >
-                  <div className="relative w-4 h-4 flex items-center justify-center">
-                    <span className="absolute w-4 h-[1.5px] bg-white rounded-full rotate-45" />
-                    <span className="absolute w-4 h-[1.5px] bg-white rounded-full -rotate-45" />
-                  </div>
-                </motion.button>
-              </div>
+              <button
+                ref={closeButtonRef}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="group flex h-11 w-11 items-center justify-center bg-white text-[#0066ff] outline-none transition-transform duration-200 active:scale-90 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0066ff]"
+                aria-label="Close menu"
+              >
+                <X
+                  size={20}
+                  strokeWidth={2.5}
+                  aria-hidden="true"
+                  className="transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-90"
+                />
+              </button>
+            </div>
 
-              {/* Thin Premium Line Divider */}
-              <div className="w-full h-[1px] bg-white/[0.08] my-4 relative z-10" />
-
-              {/* Navigation Items - Staggered Vertical Entrance (White text on blue bg) */}
-              <div className="flex flex-col gap-1.5 w-full relative z-10">
+            {/* Navigation rows */}
+            <nav aria-label="Mobile" className="mt-[clamp(0.5rem,5svh,4rem)] shrink-0">
+              <ul className="list-none">
                 {navItems.map((item, index) => {
                   const isActive = activeSection === item.href.substring(1);
+                  const delay = 0.12 + index * 0.05;
                   return (
-                    <motion.button
-                      key={index}
-                      initial={{ opacity: 0, x: -16, filter: "blur(3px)" }}
-                      animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1], delay: index * 0.05 + 0.08 }}
-                      onClick={() => handleNavClick(item.href)}
-                      className="group relative rounded-xl w-full py-2.5 px-4 text-left transition-all duration-300 flex items-center"
-                    >
-                      <span className="text-[10px] font-mono text-white/35 mr-4 tracking-wider">0{index + 1}</span>
-                      
-                      <span className={`text-[14px] font-medium tracking-tight transition-colors duration-300 ${
-                        isActive 
-                          ? "text-white" 
-                          : "text-white/60 group-hover:text-white"
-                      }`}>
-                        {item.name}
-                      </span>
-
-                      {/* Active item highlight glow */}
-                      {isActive && (
-                        <motion.div
-                          layoutId="mobile-glow-active"
-                          className="absolute inset-0 rounded-xl z-[-1]"
-                          style={mobileActiveGlow}
-                          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    <li key={item.href} className="relative -mx-4 overflow-hidden [&:not(:first-child)]:-mt-px">
+                      <motion.button
+                        initial={reduceMotion ? false : { y: "100%" }}
+                        animate={{ y: 0 }}
+                        transition={{ duration: 0.6, ease: menuEase, delay }}
+                        onClick={() => handleNavClick(item.href)}
+                        aria-current={isActive ? "location" : undefined}
+                        className="group relative flex h-[clamp(52px,8.6svh,76px)] w-full items-center justify-between px-4 text-left outline-none"
+                      >
+                        {/* Hover / press fill: wipes up from the rule */}
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-0 origin-bottom scale-y-0 bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100 group-focus-visible:scale-y-100 group-active:scale-y-100"
                         />
-                      )}
-                      
-                      {/* Hover highlights */}
-                      {!isActive && (
-                        <div
-                          className="absolute inset-0 rounded-xl z-[-1] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                          style={mobileActiveGlow}
-                        />
-                      )}
-                    </motion.button>
+                        <span className="relative text-[17px] uppercase leading-none tracking-[0.04em] transition duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2 group-focus-visible:translate-x-2 group-active:translate-x-2 group-hover:text-[#0066ff] group-focus-visible:text-[#0066ff] group-active:text-[#0066ff]">
+                          {item.name}
+                        </span>
+                        {isActive ? (
+                          /* Solid square marks the section you're in */
+                          <span className="relative h-2.5 w-2.5 bg-white transition-colors duration-300 group-hover:bg-[#0066ff] group-focus-visible:bg-[#0066ff] group-active:bg-[#0066ff]" aria-hidden="true" />
+                        ) : (
+                          /* Two arrows: one leaves right as the other enters from the left */
+                          <span
+                            aria-hidden="true"
+                            className="relative -mr-0.5 h-[18px] w-[18px] overflow-hidden transition-colors duration-300 group-hover:text-[#0066ff] group-focus-visible:text-[#0066ff] group-active:text-[#0066ff]"
+                          >
+                            <span className="absolute right-0 top-0 flex w-[36px] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1/2 group-focus-visible:translate-x-1/2 group-active:translate-x-1/2">
+                              <ArrowRight size={18} strokeWidth={2.25} className="shrink-0" />
+                              <ArrowRight size={18} strokeWidth={2.25} className="shrink-0" />
+                            </span>
+                          </span>
+                        )}
+                      </motion.button>
+                      <motion.span
+                        aria-hidden="true"
+                        initial={reduceMotion ? false : { scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: 0.7, ease: menuEase, delay }}
+                        className="pointer-events-none absolute inset-x-4 bottom-0 h-px origin-left bg-white"
+                      />
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
+            </nav>
 
-              {/* Thin Premium Line Divider */}
-              <div className="w-full h-[1px] bg-white/[0.08] my-4 relative z-10" />
+            {/* Closing statement + call to action */}
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, ease: "easeOut", delay: 0.4 }}
+              className="flex grow flex-col"
+            >
+              <p className="mt-[clamp(1.75rem,6svh,4rem)] text-[clamp(1.5rem,7vw,2.25rem)] leading-[1.15] tracking-[-0.01em]">
+                Have an idea in mind?
+                <br />
+                Let&apos;s build it together.
+              </p>
 
-              {/* Footer Section: Social Links */}
-              <div className="flex flex-col gap-1.5 relative z-10">
-                <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest px-4">Socials</span>
-                <div className="flex items-center gap-4 px-4 py-1">
+              <button
+                onClick={() => handleNavClick("#contact")}
+                className="group relative mt-[clamp(1.25rem,3.5svh,2.25rem)] flex h-12 w-[58%] min-w-[200px] max-w-[280px] shrink-0 items-center justify-between overflow-hidden border border-white px-4 text-left outline-none"
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 origin-bottom scale-y-0 bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100 group-focus-visible:scale-y-100 group-active:scale-y-100"
+                />
+                <span className="relative text-[15px] uppercase leading-none tracking-[0.04em] transition-colors duration-300 group-hover:text-[#0066ff] group-focus-visible:text-[#0066ff] group-active:text-[#0066ff]">
+                  Contact me
+                </span>
+                <ArrowUpRight
+                  size={18}
+                  strokeWidth={2.25}
+                  aria-hidden="true"
+                  className="relative transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#0066ff] group-focus-visible:text-[#0066ff] group-active:text-[#0066ff]"
+                />
+              </button>
+
+              <div className="mt-auto flex gap-6 pt-6">
+                {socialLinks.map((social) => (
                   <a
-                    href="https://www.instagram.com/huga_studio/"
+                    key={social.name}
+                    href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-white/50 hover:text-white transition-colors duration-300"
+                    className="group relative py-2 text-sm outline-none"
                   >
-                    Instagram
+                    {social.name}
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-1.5 h-px origin-right scale-x-0 bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:origin-left group-hover:scale-x-100 group-focus-visible:origin-left group-focus-visible:scale-x-100"
+                    />
                   </a>
-                  <span className="text-white/20 text-xs">•</span>
-                  <a
-                    href="https://www.linkedin.com/in/andika-huga-widyatama-737413246"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-white/50 hover:text-white transition-colors duration-300"
-                  >
-                    LinkedIn
-                  </a>
-                  <span className="text-white/20 text-xs">•</span>
-                  <a
-                    href="https://github.com/andikahuga"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-white/50 hover:text-white transition-colors duration-300"
-                  >
-                    GitHub
-                  </a>
-                </div>
+                ))}
               </div>
-
-              {/* Thin Premium Line Divider */}
-              <div className="w-full h-[1px] bg-white/[0.08] my-4 relative z-10" />
-
-              {/* Tagline */}
-              <div className="px-4 pb-2 relative z-10">
-                <p className="text-[10px] font-mono text-white/30 uppercase tracking-widest leading-relaxed">
-                  Creative Developer based in Indonesia
-                </p>
-              </div>
-
             </motion.div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
