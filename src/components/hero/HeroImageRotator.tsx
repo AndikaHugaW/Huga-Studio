@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { m } from "framer-motion";
 import Image from "next/image";
 
@@ -34,8 +34,10 @@ export default function HeroImageRotator({ alt }: { alt: string }) {
   const ref = useRef<HTMLDivElement>(null);
   // seen: bit i is set once photo i has been on screen
   const [{ current, previous, seen }, setRotation] = useState({ current: 0, previous: -1, seen: 1 });
-  // Photos 2 and 3 mount once the first has loaded, so they never compete with it
+  // Photos 2 and 3 mount once the first has loaded (or at the first rotation, if it failed),
+  // so they never compete with it
   const [restMounted, setRestMounted] = useState(false);
+  const mountRest = useCallback(() => setRestMounted(true), []);
   const [inView, setInView] = useState(true);
   const [pageVisible, setPageVisible] = useState(true);
 
@@ -106,8 +108,9 @@ export default function HeroImageRotator({ alt }: { alt: string }) {
               style={{
                 filter: "drop-shadow(0 25px 50px rgba(0,0,0,0.4))",
               }}
-              onLoad={i === 0 ? () => setRestMounted(true) : undefined}
-              onError={i === 0 ? () => setRestMounted(true) : undefined}
+              // No onError here: next/image re-assigns img.src whenever onError changes, which
+              // reloads the photo and makes Chrome count it as a new LCP candidate
+              onLoad={i === 0 ? mountRest : undefined}
             />
           </m.div>
         );
