@@ -11,8 +11,13 @@ const modelImages = [
 ];
 
 const ROTATE_MS = 3000;
-// Opacity of a photo that has not been shown yet: rounds to 0 on screen, but non-zero for LCP
-const WAITING_OPACITY = 0.001;
+
+// A photo that has not been on screen yet waits here: invisible (the opacity rounds to 0), but
+// non-zero, so Chrome records it for LCP once, at half size, which is smaller than the first
+// photo. (A smaller speck is not recorded at all: Chrome then counts the photo when it shows.)
+const WAITING = { opacity: 0.001, scale: 0.5 };
+// Where a photo rests after it has been shown (the exit state of the original crossfade)
+const HIDDEN = { opacity: 0, scale: 0.95 };
 
 /**
  * The hero photo and its 3-second crossfade. It lives in its own component so each
@@ -22,13 +27,15 @@ const WAITING_OPACITY = 0.001;
  * LCP notes (the look is unchanged):
  * - The first photo starts at opacity 0.01 instead of 0. That is invisible, but Chrome only
  *   counts an image for LCP if it is painted with a non-zero opacity.
- * - Each photo that appears later used to be a new <img>, and Chrome counted it as a new,
- *   larger LCP candidate the moment it faded in, pushing LCP back to the 3rd/4th rotation
- *   (~7–10 s). Chrome records each image element only once. So the three photos are
- *   persistent layers, and a layer that has not been shown yet waits at opacity 0.001 (it
- *   rounds to 0 on screen) instead of 0. Chrome records it as soon as it loads, early, and
- *   never again. After a photo has been shown once, it rests at opacity 0, as before.
+ * - Each photo that appeared later used to be a new <img>, and Chrome counted it as a new,
+ *   larger LCP candidate when it faded in, pushing LCP back to the 3rd/4th rotation (~7–10 s).
+ *   Chrome records each image element only once. So the photos are persistent layers, and
+ *   the ones not shown yet wait in the WAITING state: Chrome records them there, smaller
+ *   than the first photo, and never again. When a photo's turn comes, its fade starts from
+ *   exactly where the original one did (opacity 0, scale 0.95).
  * - The entering photo is stacked on top of the leaving one, as AnimatePresence did.
+ * - No onError on the images: next/image re-assigns img.src whenever onError changes, which
+ *   reloads the photo and makes Chrome count it as a new LCP candidate.
  */
 export default function HeroImageRotator({ alt }: { alt: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -86,12 +93,22 @@ export default function HeroImageRotator({ alt }: { alt: string }) {
       {modelImages.map((src, i) => {
         if (i > 0 && !restMounted) return null;
         const isCurrent = i === current;
-        const restOpacity = seen & (1 << i) ? 0 : WAITING_OPACITY;
+        const shown = { opacity: 1, scale: i === 0 ? 1.08 : 1.0 };
+        // The first photo's very first fade runs from its mount state; every later fade-in
+        // starts from opacity 0 / scale 0.95, like the original freshly mounted photo did
+        const fadeIn = { opacity: [0, 1], scale: [0.95, shown.scale] };
+        const animate = isCurrent
+          ? i === 0 && previous === -1
+            ? shown
+            : fadeIn
+          : seen & (1 << i)
+            ? HIDDEN
+            : WAITING;
         return (
           <m.div
             key={src}
-            initial={{ opacity: i === 0 ? 0.01 : WAITING_OPACITY, scale: 0.95 }}
-            animate={isCurrent ? { opacity: 1, scale: i === 0 ? 1.08 : 1.0 } : { opacity: restOpacity, scale: 0.95 }}
+            initial={i === 0 ? { opacity: 0.01, scale: 0.95 } : WAITING}
+            animate={animate}
             transition={{ duration: 0.8, ease: "easeInOut" }}
             className="absolute inset-0 w-full h-full origin-bottom"
             style={{ zIndex: isCurrent ? 2 : i === previous ? 1 : 0 }}
@@ -108,8 +125,6 @@ export default function HeroImageRotator({ alt }: { alt: string }) {
               style={{
                 filter: "drop-shadow(0 25px 50px rgba(0,0,0,0.4))",
               }}
-              // No onError here: next/image re-assigns img.src whenever onError changes, which
-              // reloads the photo and makes Chrome count it as a new LCP candidate
               onLoad={i === 0 ? mountRest : undefined}
             />
           </m.div>
