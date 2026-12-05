@@ -166,22 +166,39 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
     return () => observer.disconnect();
   }, [reduced]);
 
-  // Mount the WebGL scene (and start fetching its chunk and textures) when the section is
-  // within ~1000px of the viewport. Once mounted it stays mounted.
+  // Mount the WebGL scene (and start fetching its chunk and textures) at whichever comes first:
+  // - the section is within ~1000px of the viewport, or
+  // - the page has finished loading and the browser is idle, so a visitor who jumps straight
+  //   here (nav link) finds the screenshots ready, as before, without them competing with the hero.
+  // Once mounted it stays mounted.
   useEffect(() => {
     const el = wrapperRef.current;
     if (!el || sceneMounted) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        import("./HelixScene").then((mod) => mod.preloadHelixTextures());
-        setSceneMounted(true);
-      },
-      { rootMargin: "1000px 0px" }
-    );
+    let idleId: number | undefined;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+    let started = false;
+    const mount = () => {
+      if (started) return;
+      started = true;
+      import("./HelixScene").then((mod) => mod.preloadHelixTextures());
+      setSceneMounted(true);
+    };
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && mount(), {
+      rootMargin: "1000px 0px",
+    });
     observer.observe(el);
-    return () => observer.disconnect();
+    const whenIdle = () => {
+      if ("requestIdleCallback" in window) idleId = window.requestIdleCallback(mount, { timeout: 4000 });
+      else timerId = setTimeout(mount, 2000);
+    };
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("load", whenIdle);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timerId !== undefined) clearTimeout(timerId);
+    };
   }, [reduced, sceneMounted]);
 
   const openProject = (index: number) => setSelected(HELIX_PROJECTS[index]);
