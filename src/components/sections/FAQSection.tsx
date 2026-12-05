@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useRef, useState } from "react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { m, useInView, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 
 const faqs = [
@@ -95,7 +95,7 @@ export default function FAQSection() {
           {/* [R2·C2+C3+C4] FAQ Accordion items */}
           <div className="bg-white lg:col-span-3">
             {items.map((faq, index) => (
-              <motion.div
+              <m.div
                 key={faq.id}
                 initial={{ opacity: 0, y: 16 }}
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -128,7 +128,7 @@ export default function FAQSection() {
 
                 <AnimatePresence>
                   {openIndex === index && (
-                    <motion.div
+                    <m.div
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
@@ -140,10 +140,10 @@ export default function FAQSection() {
                           {faq.answer}
                         </p>
                       </div>
-                    </motion.div>
+                    </m.div>
                   )}
                 </AnimatePresence>
-              </motion.div>
+              </m.div>
             ))}
           </div>
 

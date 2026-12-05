@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
-import { motion, useInView, useScroll, useTransform, useSpring } from "framer-motion";
+import { m, useInView, useScroll, useTransform, useSpring } from "framer-motion";
 import Image from "next/image";
 import { GridBackground } from "@/components/ui/GridBackground";
 import { CountUp } from "@/components/ui/CountUp";
@@ -100,26 +100,26 @@ export default function WelcomeSection() {
           <div className="max-w-full sm:max-w-[480px] md:max-w-[760px] text-center z-10 font-sf-pro select-none sm:px-2">
             <h2 className="text-[5.1vw] sm:text-3xl md:text-[40px] leading-[1.38] md:leading-[1.38] font-normal tracking-tight text-neutral-900">
               {t.welcome.before}
-              <motion.span
+              <m.span
                 style={{ color: peopleColor, borderColor: peopleBorderColor }}
                 className="border-b pb-0.5 transition-colors duration-300"
               >
                 {t.welcome.people}
-              </motion.span>
+              </m.span>
               ,{" "}
-              <motion.span
+              <m.span
                 style={{ color: tasksColor, borderColor: tasksBorderColor }}
                 className="border-b pb-0.5 transition-colors duration-300"
               >
                 {t.welcome.tasks}
-              </motion.span>{" "}
+              </m.span>{" "}
               {t.welcome.and}{" "}
-              <motion.span
+              <m.span
                 style={{ color: workflowsColor, borderColor: workflowsBorderColor }}
                 className="border-b pb-0.5 transition-colors duration-300"
               >
                 {t.welcome.workflows}
-              </motion.span>
+              </m.span>
               {t.welcome.after}
             </h2>
           </div>
@@ -127,7 +127,7 @@ export default function WelcomeSection() {
           {/* ========================================================
               STATE 1: PEOPLE CARD SET (Scroll Progress: 0% -> ~30%)
              ======================================================== */}
-          <motion.div 
+          <m.div 
             style={{ 
               opacity: opacityA, 
               scale: scaleA, 
@@ -291,13 +291,13 @@ export default function WelcomeSection() {
                 </svg>
               </div>
             </div>
-          </motion.div>
+          </m.div>
 
 
           {/* ========================================================
               STATE 2: TASKS CARD SET (Scroll Progress: ~35% -> ~60%)
              ======================================================== */}
-          <motion.div 
+          <m.div 
             style={{ 
               opacity: opacityB, 
               scale: scaleB, 
@@ -484,13 +484,13 @@ export default function WelcomeSection() {
 
               </div>
             </div>
-          </motion.div>
+          </m.div>
 
 
           {/* ========================================================
               STATE 3: WORKFLOWS CARD SET (Scroll Progress: ~65% -> 100%)
              ======================================================== */}
-          <motion.div 
+          <m.div 
             style={{ 
               opacity: opacityC, 
               scale: scaleC, 
@@ -658,7 +658,7 @@ export default function WelcomeSection() {
                 <span className="text-[10px] sm:text-[12px] font-bold leading-none">+</span>
               </div>
             </div>
-          </motion.div>
+          </m.div>
 
         </div>
       </div>

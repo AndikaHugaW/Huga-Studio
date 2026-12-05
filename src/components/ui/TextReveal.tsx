@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useAnimation } from "framer-motion";
+import { m, useInView, useAnimation } from "framer-motion";
 
 interface TextRevealProps {
   text: string;
@@ -36,7 +36,7 @@ export default function TextReveal({
   if (variant === "letter") {
     const letters = text.split("");
     return (
-      <motion.div
+      <m.div
         ref={ref}
         className={`flex flex-wrap ${className}`}
         initial="hidden"
@@ -47,7 +47,7 @@ export default function TextReveal({
             key={index}
             style={{ overflow: "hidden", paddingBottom: "0.15em", lineHeight: "1.2" }}
           >
-            <motion.span
+            <m.span
               style={{ display: "inline-block" }}
               variants={{
                 hidden: { opacity: 0, y: 20 },
@@ -62,10 +62,10 @@ export default function TextReveal({
               }}
             >
               {letter === " " ? "\u00A0" : letter}
-            </motion.span>
+            </m.span>
           </span>
         ))}
-      </motion.div>
+      </m.div>
     );
   }
 
@@ -73,14 +73,14 @@ export default function TextReveal({
   if (variant === "word") {
     const words = text.split(" ");
     return (
-      <motion.div
+      <m.div
         ref={ref}
         className={`flex flex-wrap ${className}`}
         initial="hidden"
         animate={controls}
       >
         {words.map((word, index) => (
-          <motion.span
+          <m.span
             key={index}
             className="mr-2"
             variants={{
@@ -97,16 +97,16 @@ export default function TextReveal({
             }}
           >
             {word}
-          </motion.span>
+          </m.span>
         ))}
-      </motion.div>
+      </m.div>
     );
   }
 
   // Glitch effect
   if (variant === "glitch") {
     return (
-      <motion.div
+      <m.div
         ref={ref}
         className={`glitch ${className}`}
         data-text={text}
@@ -129,13 +129,13 @@ export default function TextReveal({
         }}
       >
         {text}
-      </motion.div>
+      </m.div>
     );
   }
 
   // Default fade animation
   return (
-    <motion.div
+    <m.div
       ref={ref}
       className={className}
       initial="hidden"
@@ -154,7 +154,7 @@ export default function TextReveal({
       }}
     >
       {text}
-    </motion.div>
+    </m.div>
   );
 }
 

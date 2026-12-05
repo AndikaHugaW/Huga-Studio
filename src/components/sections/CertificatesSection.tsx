@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useRef, useState, useEffect, useCallback } from "react";
-import { motion, useInView, useMotionValue, useSpring, animate, AnimatePresence } from "framer-motion";
+import { m, useInView, useMotionValue, useSpring, animate, AnimatePresence } from "framer-motion";
 import { GridBackground } from "@/components/ui/GridBackground";
 import Image from "next/image";
 
@@ -163,7 +163,7 @@ function CinematicCarousel({ setSelectedCert }: CinematicCarouselProps) {
       onMouseLeave={() => setIsPaused(false)}
     >
       {/* Scrolling track */}
-      <motion.div
+      <m.div
         className="absolute top-0 left-0 flex items-center cursor-grab active:cursor-grabbing"
         style={{ x: springX, gap: cardGap, height: cardH + 40, paddingBlock: 20 }}
         onPointerDown={onPointerDown}
@@ -198,7 +198,7 @@ function CinematicCarousel({ setSelectedCert }: CinematicCarouselProps) {
           const blurVal = absDiff <= 1 ? "blur(0px)" : `blur(${Math.min((absDiff - 1) * 3.5, 7)}px)`;
 
           return (
-            <motion.div
+            <m.div
               key={`${cert.id}-${abs}`}
               className="relative flex-shrink-0 cursor-pointer"
               style={{ width: cardW, height: cardH, zIndex: 50 - absDiff }}
@@ -217,10 +217,10 @@ function CinematicCarousel({ setSelectedCert }: CinematicCarouselProps) {
                   draggable={false}
                 />
               </div>
-            </motion.div>
+            </m.div>
           );
         })}
-      </motion.div>
+      </m.div>
     </div>
   );
 }
@@ -251,7 +251,7 @@ export default function CertificatesSection() {
         {/* ── Header (stays aligned with page layout grids) ── */}
         <div className="mb-8 sm:mb-14 max-w-[1800px] mx-auto px-4 sm:px-6 md:px-12 lg:px-24">
           {/* Eyebrow badge */}
-          <motion.div
+          <m.div
             className="inline-flex items-center gap-1.5 px-3 py-1 border border-neutral-200 bg-white rounded-full text-[11px] font-medium text-neutral-800 shadow-sm font-mono uppercase tracking-wider mb-5"
             {...fadeUp(0.05)}
           >
@@ -260,25 +260,25 @@ export default function CertificatesSection() {
               <path d="M12 2v20M17 5L7 19M22 12H2M17 19L7 5" />
             </svg>
             {t.certificates.badge}
-          </motion.div>
+          </m.div>
 
           {/* Title */}
-          <motion.h2
+          <m.h2
             className="font-satoshi font-bold leading-[1.1] mb-5 tracking-tighter text-black"
             style={{ fontSize: "clamp(1.9rem, 5vw, 3.5rem)" }}
             {...fadeUp(0.12)}
           >
             {t.certificates.titleLine1} <br className="hidden md:inline" />
             {t.certificates.titleLine2}
-          </motion.h2>
+          </m.h2>
 
           {/* Description */}
-          <motion.p
+          <m.p
             className="text-[15px] text-neutral-500 max-w-[620px] leading-relaxed font-satoshi"
             {...fadeUp(0.2)}
           >
             {t.certificates.description}
-          </motion.p>
+          </m.p>
         </div>
 
         {/* ── Carousel stretching full screen width (no bounds) ── */}
@@ -290,14 +290,14 @@ export default function CertificatesSection() {
       {/* Lightbox / Preview Modal */}
       <AnimatePresence>
         {selectedCert && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 cursor-zoom-out"
             onClick={() => setSelectedCert(null)}
           >
-            <motion.div
+            <m.div
               initial={{ scale: 0.95, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 20 }}
@@ -324,8 +324,8 @@ export default function CertificatesSection() {
                 <span className="text-xs text-neutral-400 font-mono uppercase tracking-wider">{selectedCert.issuer}</span>
                 <h4 className="text-xl font-bold font-satoshi mt-1">{selectedCert.title}</h4>
               </div>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
     </section>

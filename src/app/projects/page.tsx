@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence, LazyMotion, domMax } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/constants/projects";
@@ -44,7 +44,7 @@ const formatTag = (tag: string) => {
 
 function FeaturedCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
@@ -82,7 +82,7 @@ function FeaturedCard({ project, onOpen }: { project: Project; onOpen: () => voi
       {/* Content */}
       <div className="absolute inset-0 h-full p-6 sm:p-10 md:p-12 lg:p-16 flex flex-col justify-end z-10">
         {/* Project Details */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
@@ -107,9 +107,9 @@ function FeaturedCard({ project, onOpen }: { project: Project; onOpen: () => voi
           <div className="text-white text-lg sm:text-xl md:text-2xl font-normal font-nippo self-start md:self-auto drop-shadow-md">
             {project.title}
           </div>
-        </motion.div>
+        </m.div>
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -118,7 +118,7 @@ function FeaturedCard({ project, onOpen }: { project: Project; onOpen: () => voi
 function GridCard({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
   const { t } = useLanguage();
   return (
-    <motion.div
+    <m.div
       layout
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
@@ -166,7 +166,7 @@ function GridCard({ project, index, onOpen }: { project: Project; index: number;
           {project.tags.slice(0, 3).map(formatTag).join(" · ")}
         </p>
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -271,159 +271,162 @@ export default function ProjectsPage() {
     ? filteredProjects.filter((p) => p.id !== featuredProject.id)
     : filteredProjects;
 
+  // domMax (not just domAnimation): the grid cards use `layout` and also animate on mount
   return (
-    <main className="bg-white min-h-screen flex flex-col">
-      <Navbar />
+    <LazyMotion features={domMax}>
+      <main className="bg-white min-h-screen flex flex-col">
+        <Navbar />
 
-      <section className="relative pt-32 pb-24 overflow-hidden flex-grow">
-        {/* Ambient */}
-        <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[500px] pointer-events-none"
-          style={{
-            background: "radial-gradient(ellipse at top, rgba(0,102,255,0.08) 0%, transparent 65%)",
-            filter: "blur(60px)",
-          }}
-        />
+        <section className="relative pt-32 pb-24 overflow-hidden flex-grow">
+          {/* Ambient */}
+          <div
+            className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[500px] pointer-events-none"
+            style={{
+              background: "radial-gradient(ellipse at top, rgba(0,102,255,0.08) 0%, transparent 65%)",
+              filter: "blur(60px)",
+            }}
+          />
 
-        <div className="relative z-10 max-w-[1800px] mx-auto px-6 md:px-12 lg:px-24">
+          <div className="relative z-10 max-w-[1800px] mx-auto px-6 md:px-12 lg:px-24">
 
-          {/* ── Page header ── */}
-          <div className="mb-16">
-            <div className="flex justify-center mb-6">
-              <Link
-                href="/"
-                className="inline-flex items-center gap-2 text-black/30 hover:text-black/60 transition-colors duration-200 font-sf-pro text-xs uppercase tracking-[0.25em]"
+            {/* ── Page header ── */}
+            <div className="mb-16">
+              <div className="flex justify-center mb-6">
+                <Link
+                  href="/"
+                  className="inline-flex items-center gap-2 text-black/30 hover:text-black/60 transition-colors duration-200 font-sf-pro text-xs uppercase tracking-[0.25em]"
+                >
+                  {t.projectsPage.breadcrumb}
+                </Link>
+              </div>
+
+              {/* Centered Big Title */}
+              <m.h1
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.07, ease: [0.25, 0.46, 0.45, 0.94] }}
+                className="text-center font-nippo text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-medium tracking-tight text-black mb-10 uppercase"
               >
-                {t.projectsPage.breadcrumb}
-              </Link>
+                {t.projectsPage.title}
+              </m.h1>
+
+              {/* Centered Search Bar */}
+              <m.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.15 }}
+                className="relative max-w-3xl mx-auto mb-8 z-20 flex justify-center"
+              >
+                <div className="relative w-full max-w-2xl">
+                  <SearchComponent
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                    onFilterClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                    selectedCategory={t.projectsPage.categories[selectedCategory] ?? selectedCategory}
+                    placeholder={t.projectsPage.searchPlaceholder}
+                    filterLabel={t.projectsPage.filter}
+                  />
+
+                  {/* Dropdown */}
+                  <FilterDropdown
+                    categories={categories}
+                    selectedCategory={selectedCategory}
+                    onSelect={setSelectedCategory}
+                    isOpen={isDropdownOpen}
+                    onClose={() => setIsDropdownOpen(false)}
+                  />
+                </div>
+              </m.div>
+
+              {/* Centered Category Pills */}
+              <m.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.22 }}
+                className="flex flex-wrap items-center justify-center gap-3 max-w-4xl mx-auto"
+              >
+                {categories.map((cat) => {
+                  const isActive = selectedCategory === cat;
+                  return (
+                    <button
+                      key={cat}
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`px-5 py-2.5 rounded-full text-xs font-bold font-sf-pro tracking-wider transition-all duration-300 border ${
+                        isActive
+                          ? "bg-[#0066ff] text-white border-[#0066ff] shadow-lg shadow-[#0066ff]/20"
+                          : "bg-transparent text-black/50 border-black/[0.08] hover:border-[#0066ff]/40 hover:text-[#0066ff] hover:bg-[#0066ff]/5"
+                      }`}
+                    >
+                      {t.projectsPage.categories[cat] ?? cat}
+                    </button>
+                  );
+                })}
+              </m.div>
             </div>
 
-            {/* Centered Big Title */}
-            <motion.h1
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.07, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="text-center font-nippo text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-medium tracking-tight text-black mb-10 uppercase"
-            >
-              {t.projectsPage.title}
-            </motion.h1>
+            {/* ── Content ── */}
+            {filteredProjects.length > 0 ? (
+              <>
+                {/* Featured Project */}
+                {featuredProject && (
+                  <FeaturedCard
+                    project={featuredProject}
+                    onOpen={() => setSelectedProject(featuredProject)}
+                  />
+                )}
 
-            {/* Centered Search Bar */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.15 }}
-              className="relative max-w-3xl mx-auto mb-8 z-20 flex justify-center"
-            >
-              <div className="relative w-full max-w-2xl">
-                <SearchComponent
-                  value={searchQuery}
-                  onChange={setSearchQuery}
-                  onFilterClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  selectedCategory={t.projectsPage.categories[selectedCategory] ?? selectedCategory}
-                  placeholder={t.projectsPage.searchPlaceholder}
-                  filterLabel={t.projectsPage.filter}
-                />
+                {/* Divider / Section Header (Tous les projets style) */}
+                {gridProjects.length > 0 && (
+                  <div className="flex items-center justify-between mb-12 pt-8">
+                    <h3 className="font-nippo text-lg sm:text-2xl md:text-3xl lg:text-4xl font-normal text-black uppercase tracking-wide">
+                      {t.projectsPage.allProjects}
+                    </h3>
 
-                {/* Dropdown */}
-                <FilterDropdown
-                  categories={categories}
-                  selectedCategory={selectedCategory}
-                  onSelect={setSelectedCategory}
-                  isOpen={isDropdownOpen}
-                  onClose={() => setIsDropdownOpen(false)}
-                />
-              </div>
-            </motion.div>
-
-            {/* Centered Category Pills */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.22 }}
-              className="flex flex-wrap items-center justify-center gap-3 max-w-4xl mx-auto"
-            >
-              {categories.map((cat) => {
-                const isActive = selectedCategory === cat;
-                return (
-                  <button
-                    key={cat}
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`px-5 py-2.5 rounded-full text-xs font-bold font-sf-pro tracking-wider transition-all duration-300 border ${
-                      isActive
-                        ? "bg-[#0066ff] text-white border-[#0066ff] shadow-lg shadow-[#0066ff]/20"
-                        : "bg-transparent text-black/50 border-black/[0.08] hover:border-[#0066ff]/40 hover:text-[#0066ff] hover:bg-[#0066ff]/5"
-                    }`}
-                  >
-                    {t.projectsPage.categories[cat] ?? cat}
-                  </button>
-                );
-              })}
-            </motion.div>
-          </div>
-
-          {/* ── Content ── */}
-          {filteredProjects.length > 0 ? (
-            <>
-              {/* Featured Project */}
-              {featuredProject && (
-                <FeaturedCard
-                  project={featuredProject}
-                  onOpen={() => setSelectedProject(featuredProject)}
-                />
-              )}
-
-              {/* Divider / Section Header (Tous les projets style) */}
-              {gridProjects.length > 0 && (
-                <div className="flex items-center justify-between mb-12 pt-8">
-                  <h3 className="font-nippo text-lg sm:text-2xl md:text-3xl lg:text-4xl font-normal text-black uppercase tracking-wide">
-                    {t.projectsPage.allProjects}
-                  </h3>
-
-                  <div className="relative flex items-center justify-end cursor-pointer group">
-                    {/* Pill */}
-                    <div className="px-5 py-2.5 bg-[#0066ff]/5 backdrop-blur-md border border-[#0066ff]/15 group-hover:border-[#0066ff]/35 rounded-full text-black/80 group-hover:text-black text-xs font-semibold font-sf-pro tracking-wider transition-all duration-300 shadow-[0_4px_20px_rgba(0,102,255,0.04)]">
-                      {t.projectsPage.galleryView}
+                    <div className="relative flex items-center justify-end cursor-pointer group">
+                      {/* Pill */}
+                      <div className="px-5 py-2.5 bg-[#0066ff]/5 backdrop-blur-md border border-[#0066ff]/15 group-hover:border-[#0066ff]/35 rounded-full text-black/80 group-hover:text-black text-xs font-semibold font-sf-pro tracking-wider transition-all duration-300 shadow-[0_4px_20px_rgba(0,102,255,0.04)]">
+                        {t.projectsPage.galleryView}
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {/* Grid — all other projects */}
-              {gridProjects.length > 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
-                  {gridProjects.map((project, i) => (
-                    <GridCard
-                      key={project.id}
-                      project={project}
-                      index={i}
-                      onOpen={() => setSelectedProject(project)}
-                    />
-                  ))}
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="py-32 text-center border border-white/[0.05] rounded-3xl">
-              <p className="text-black/30 text-lg mb-4 font-sf-pro">{t.projectsPage.noResults}</p>
-              <button
-                onClick={() => { setSearchQuery(""); setSelectedCategory("All Projects"); }}
-                className="text-[#0066ff] font-sf-pro text-sm hover:underline"
-              >
-                {t.projectsPage.clearFilters}
-              </button>
-            </div>
-          )}
-        </div>
-      </section>
+                {/* Grid — all other projects */}
+                {gridProjects.length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
+                    {gridProjects.map((project, i) => (
+                      <GridCard
+                        key={project.id}
+                        project={project}
+                        index={i}
+                        onOpen={() => setSelectedProject(project)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="py-32 text-center border border-white/[0.05] rounded-3xl">
+                <p className="text-black/30 text-lg mb-4 font-sf-pro">{t.projectsPage.noResults}</p>
+                <button
+                  onClick={() => { setSearchQuery(""); setSelectedCategory("All Projects"); }}
+                  className="text-[#0066ff] font-sf-pro text-sm hover:underline"
+                >
+                  {t.projectsPage.clearFilters}
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
 
-      <Footer />
+        <Footer />
 
-      <ProjectModal
-        project={selectedProject}
-        isOpen={selectedProject !== null}
-        onClose={() => setSelectedProject(null)}
-      />
-    </main>
+        <ProjectModal
+          project={selectedProject}
+          isOpen={selectedProject !== null}
+          onClose={() => setSelectedProject(null)}
+        />
+      </main>
+    </LazyMotion>
   );
 }

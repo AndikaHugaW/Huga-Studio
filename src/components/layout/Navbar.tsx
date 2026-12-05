@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { motion, AnimatePresence, useReducedMotion, useSpring, useTransform, useVelocity } from "framer-motion";
+import { m, AnimatePresence, useReducedMotion, useSpring, useTransform, useVelocity } from "framer-motion";
 import { GlassButton, useRefraction, type GlassShape } from "@zakisheriff/liquid-glass";
 import "@zakisheriff/liquid-glass/styles.css";
 import { ArrowRight, ArrowUpRight, X } from "lucide-react";
@@ -291,7 +291,7 @@ export default function Navbar() {
       <div className={`fixed left-0 right-0 z-50 transition-all duration-500 hidden md:block ${
         isScrolled ? 'top-0 md:top-4 px-0 md:px-6' : 'top-0 px-0'
       }`}>
-        <motion.nav
+        <m.nav
           initial={{ y: -100 }}
           animate={{ y: 0 }}
           transition={{ duration: 0.6 }}
@@ -313,7 +313,7 @@ export default function Navbar() {
             isScrolled ? 'h-[60px]' : 'h-20'
           }`}>
             {/* Logo */}
-            <motion.div
+            <m.div
               whileHover={{ scale: 1.05 }}
               className="z-10 -ml-2 cursor-pointer"
               onClick={() => handleNavClick("#home")}
@@ -328,7 +328,7 @@ export default function Navbar() {
                 }`}
                 loading="eager"
               />
-            </motion.div>
+            </m.div>
 
             {/* Desktop Navigation - Centered */}
             <div
@@ -344,7 +344,7 @@ export default function Navbar() {
               onBlur={() => setIsLensVisible(false)}
             >
               {/* Active pill: liquid glass, behind the labels */}
-              <motion.div
+              <m.div
                 ref={pillRef}
                 aria-hidden="true"
                 className="lg-glass pointer-events-none left-0 inset-y-0 rounded-full"
@@ -405,7 +405,7 @@ export default function Navbar() {
                 );
               })}
               {/* Liquid glass hover lens: lies over the labels and bends them */}
-              <motion.div
+              <m.div
                 ref={lensRef}
                 aria-hidden="true"
                 className="lg-glass pointer-events-none left-0 -inset-y-1 z-20 rounded-full"
@@ -452,7 +452,7 @@ export default function Navbar() {
               </GlassButton>
             </div>
           </div>
-        </motion.nav>
+        </m.nav>
       </div>
 
       {/* 2. MOBILE VERSION OF NAVBAR */}
@@ -461,7 +461,7 @@ export default function Navbar() {
           ? "fixed top-4 left-4 right-4" 
           : "fixed top-0 left-0 right-0 w-full"
       }`}>
-        <motion.nav
+        <m.nav
           initial={{ y: -100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
@@ -483,7 +483,7 @@ export default function Navbar() {
             isScrolled ? 'h-[46px]' : 'h-[72px]'
           }`}>
             {/* Logo */}
-            <motion.div
+            <m.div
               whileHover={{ scale: 1.03 }}
               className="z-10 cursor-pointer shrink-0"
               onClick={() => handleNavClick("#home")}
@@ -498,7 +498,7 @@ export default function Navbar() {
                 }`}
                 loading="eager"
               />
-            </motion.div>
+            </m.div>
 
             <div className="flex items-center gap-2">
             <LanguageToggle tone={isScrolled || isSubPage ? "onLight" : "onHero"} size="sm" />
@@ -526,13 +526,13 @@ export default function Navbar() {
             </button>
             </div>
           </div>
-        </motion.nav>
+        </m.nav>
       </div>
 
       {/* 3. MOBILE FULL-SCREEN MENU */}
       <AnimatePresence>
         {isMobileMenuOpen && (
-          <motion.div
+          <m.div
             ref={menuRef}
             role="dialog"
             aria-modal="true"
@@ -592,7 +592,7 @@ export default function Navbar() {
                   const delay = 0.12 + index * 0.05;
                   return (
                     <li key={item.href} className="relative -mx-4 overflow-hidden [&:not(:first-child)]:-mt-px">
-                      <motion.button
+                      <m.button
                         initial={reduceMotion ? false : { y: "100%" }}
                         animate={{ y: 0 }}
                         transition={{ duration: 0.6, ease: menuEase, delay }}
@@ -623,8 +623,8 @@ export default function Navbar() {
                             </span>
                           </span>
                         )}
-                      </motion.button>
-                      <motion.span
+                      </m.button>
+                      <m.span
                         aria-hidden="true"
                         initial={reduceMotion ? false : { scaleX: 0 }}
                         animate={{ scaleX: 1 }}
@@ -638,7 +638,7 @@ export default function Navbar() {
             </nav>
 
             {/* Closing statement + call to action */}
-            <motion.div
+            <m.div
               initial={reduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.5, ease: "easeOut", delay: 0.4 }}
@@ -687,8 +687,8 @@ export default function Navbar() {
                 ))}
                 <LanguageToggle tone="onBlue" size="sm" className="ml-auto" />
               </div>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

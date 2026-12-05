@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { m, useScroll, useTransform } from "framer-motion";
 import { CountUp } from "@/components/ui/CountUp";
 import KineticGrid from "@/components/ui/kinetic-grid";
 import HeroImageRotator from "./HeroImageRotator";
@@ -111,14 +111,14 @@ export default function HeroSection() {
       <div className="absolute inset-0 z-[1] pointer-events-none opacity-[0.04] bg-[url('/noise.png')]" />
 
       {/* LAYER 3: Content Container */}
-      <motion.div
+      <m.div
         style={{ opacity }}
         className="relative z-10 w-full h-full flex flex-col"
       >
         {/* ========== TOP SECTION: Typography (behind photo on mobile) ========== */}
         <div className="absolute inset-0 w-full flex flex-col items-center justify-start pt-[25vh] sm:pt-[25vh] lg:pt-[18vh] px-4 z-[5] lg:z-10 pointer-events-none">
           {/* Line 1: HI I'M HUGA */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.2, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
@@ -132,10 +132,10 @@ export default function HeroSection() {
             >
               HI I&apos;M HUGA
             </h2>
-          </motion.div>
+          </m.div>
 
           {/* Line 2: FULL STACK DEV */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.2, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
@@ -158,7 +158,7 @@ export default function HeroSection() {
             <span className="text-[clamp(2rem,10vw,115px)] sm:text-[clamp(20px,7vw,115px)] font-black uppercase leading-[0.85] lg:leading-[0.9] tracking-[-0.02em] font-display shiny-text select-none">
               DEV
             </span>
-          </motion.div>
+          </m.div>
         </div>
 
         {/* ========== MIDDLE: MODEL IMAGE ========== */}
@@ -167,7 +167,7 @@ export default function HeroSection() {
         </div>
 
         {/* ========== LEFT SIDE: Description (Desktop only) ========== */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 1.2 }}
@@ -184,10 +184,10 @@ export default function HeroSection() {
             <br />
             {t.hero.descLines[2]}
           </p>
-        </motion.div>
+        </m.div>
 
         {/* ========== RIGHT SIDE: Services List (Desktop only) ========== */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, x: 30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 1.3 }}
@@ -195,7 +195,7 @@ export default function HeroSection() {
           style={{ top: '48%' }}
         >
           {services.map((service, idx) => (
-            <motion.div
+            <m.div
               key={idx}
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -208,9 +208,9 @@ export default function HeroSection() {
               <span className="text-white font-medium tracking-[0.06em] font-body group-hover:text-white/80 transition-colors" style={{ fontSize: '22px', textShadow: '0 2px 10px rgba(0,0,0,0.25)' }}>
                 {t.hero.services[idx]}
               </span>
-            </motion.div>
+            </m.div>
           ))}
-        </motion.div>
+        </m.div>
 
         {/* ========== BOTTOM SECTION ========== */}
         <div className="relative z-30 w-full px-4 sm:px-6 lg:px-16 pb-6 sm:pb-8 lg:pb-12 mt-auto">
@@ -218,7 +218,7 @@ export default function HeroSection() {
           {/* Mobile Services Pills - visible on mobile/tablet */}
           <div className="flex lg:hidden justify-start sm:justify-center gap-2 sm:gap-3 mb-6 sm:mb-8 overflow-x-auto pb-3 w-full scrollbar-hide snap-x">
             {services.map((service, idx) => (
-              <motion.div
+              <m.div
                 key={idx}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -231,21 +231,21 @@ export default function HeroSection() {
                 <span className="text-white text-sm font-medium font-body">
                   {t.hero.services[idx]}
                 </span>
-              </motion.div>
+              </m.div>
             ))}
           </div>
 
           {/* Desktop: Stats + CTA | Mobile: CTA only */}
           <div className="flex items-end justify-center lg:justify-between gap-4 w-full">
             {/* Stats - visible on md+ */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 1.3 }}
               className="hidden lg:grid grid-cols-2 gap-x-12 lg:gap-x-16 gap-y-6 lg:gap-y-8 relative"
             >
               {/* Vertical Divider Line */}
-              <motion.div
+              <m.div
                 initial={{ scaleY: 0 }}
                 animate={{ scaleY: 1 }}
                 transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 1.5 }}
@@ -253,7 +253,7 @@ export default function HeroSection() {
               />
 
               {/* Horizontal Divider Line */}
-              <motion.div
+              <m.div
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 1.5 }}
@@ -261,7 +261,7 @@ export default function HeroSection() {
               />
 
               {stats.map((stat, idx) => (
-                <motion.div
+                <m.div
                   key={idx}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -281,12 +281,12 @@ export default function HeroSection() {
                   <span className="text-white/70 group-hover:text-white/95 text-sm lg:text-[14px] tracking-[0.06em] font-body font-medium mt-2 transition-all duration-300 group-hover:translate-x-1">
                     {t.hero.stats[idx]}
                   </span>
-                </motion.div>
+                </m.div>
               ))}
-            </motion.div>
+            </m.div>
 
             {/* CTA: Tagline + Get Started - Desktop */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 1.5 }}
@@ -320,10 +320,10 @@ export default function HeroSection() {
                   </svg>
                 </span>
               </button>
-            </motion.div>
+            </m.div>
 
             {/* Mobile/Tablet: Get Started Button */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 1.2 }}
@@ -347,10 +347,10 @@ export default function HeroSection() {
                   </svg>
                 </span>
               </button>
-            </motion.div>
+            </m.div>
           </div>
         </div>
-      </motion.div>
+      </m.div>
     </section>
   );
 }

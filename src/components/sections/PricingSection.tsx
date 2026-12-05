@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { CountUp } from "@/components/ui/CountUp";
 import Image from "next/image";
 
@@ -58,7 +58,7 @@ export default function PricingSection() {
         
         {/* Section Header */}
         <div className="text-center max-w-[720px] mb-14 lg:mb-20 flex flex-col items-center">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -69,9 +69,9 @@ export default function PricingSection() {
             <span className="text-[11px] font-semibold font-body tracking-[0.18em] text-neutral-400 uppercase">
               {t.pricing.label}
             </span>
-          </motion.div>
+          </m.div>
 
-          <motion.h2
+          <m.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -81,9 +81,9 @@ export default function PricingSection() {
             {t.pricing.titleLine1}
             <br />
             {t.pricing.titleLine2}
-          </motion.h2>
+          </m.h2>
 
-          <motion.p
+          <m.p
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -91,10 +91,10 @@ export default function PricingSection() {
             className="text-neutral-500 text-[14px] sm:text-[15px] lg:text-[16px] max-w-[620px] leading-[1.7] mb-8 font-body"
           >
             {t.pricing.description}
-          </motion.p>
+          </m.p>
 
           {/* Main CTA Link */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
@@ -113,13 +113,13 @@ export default function PricingSection() {
                 </svg>
               </div>
             </a>
-          </motion.div>
+          </m.div>
         </div>
 
         {/* Pricing Cards Grid */}
         <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
           {cards.map((card, index) => (
-            <motion.div
+            <m.div
               key={index}
               initial={{ opacity: 0, y: 35 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -199,7 +199,7 @@ export default function PricingSection() {
               >
                 {t.pricing.getStarted}
               </a>
-            </motion.div>
+            </m.div>
           ))}
         </div>
 

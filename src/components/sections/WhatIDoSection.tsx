@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { m, useInView } from "framer-motion";
 import { GridBackground } from "@/components/ui/GridBackground";
 
 const services = [
@@ -60,7 +60,7 @@ export default function WhatIDoSection() {
       <div className="relative z-10 max-w-[1800px] mx-auto py-32 px-6 md:px-12 lg:px-24">
         <div className="grid md:grid-cols-2 gap-12 lg:gap-16">
           {/* Left: Services List */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, x: -50 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.2 }}
@@ -81,10 +81,10 @@ export default function WhatIDoSection() {
                 </button>
               ))}
             </div>
-          </motion.div>
+          </m.div>
 
           {/* Right: Content Details */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, x: 50 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.4 }}
@@ -92,7 +92,7 @@ export default function WhatIDoSection() {
           >
             {/* Image */}
             {activeService.image && (
-              <motion.div
+              <m.div
                 key={activeService.id}
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -108,12 +108,12 @@ export default function WhatIDoSection() {
                     (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1555774698-0b77e0d5fac6?w=800&q=80";
                   }}
                 />
-              </motion.div>
+              </m.div>
             )}
 
             {/* About Section */}
             {activeService.about && (
-              <motion.div
+              <m.div
                 key={`about-${activeService.id}`}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -121,12 +121,12 @@ export default function WhatIDoSection() {
               >
                 <div className="text-gray-400 text-sm mb-4 font-normal font-sf-pro">ABOUT</div>
                 <p className="text-gray-300 leading-relaxed font-normal font-sf-pro">{activeService.about}</p>
-              </motion.div>
+              </m.div>
             )}
 
             {/* Tags Section */}
             {activeService.tags && (
-              <motion.div
+              <m.div
                 key={`tags-${activeService.id}`}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -153,9 +153,9 @@ export default function WhatIDoSection() {
                     );
                   })}
                 </div>
-              </motion.div>
+              </m.div>
             )}
-          </motion.div>
+          </m.div>
         </div>
       </div>
     </section>

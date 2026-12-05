@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { m, useInView, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import TextReveal from "@/components/ui/TextReveal";
 import MagneticButton from "@/components/ui/MagneticButton";
@@ -86,7 +86,7 @@ export default function RecentProjectsSection() {
 
       <div className="relative z-10 max-w-[1800px] mx-auto pb-32 px-6 md:px-12 lg:px-24">
         {/* Header */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.2 }}
@@ -94,14 +94,14 @@ export default function RecentProjectsSection() {
         >
           {/* Left: Title with Icon */}
           <div className="flex items-center gap-4 mb-6 md:mb-0">
-            <motion.div
+            <m.div
               initial={{ scale: 0, rotate: -180 }}
               animate={isInView ? { scale: 1, rotate: 0 } : {}}
               transition={{ duration: 0.5, delay: 0.3, type: "spring" }}
               className="text-blue-600 text-2xl font-bold"
             >
               *
-            </motion.div>
+            </m.div>
             <TextReveal
               text="Recent Projects"
               variant="word"
@@ -116,7 +116,7 @@ export default function RecentProjectsSection() {
             magneticStrength={0.3}
           >
             <span className="font-normal font-nippo">Explore Work</span>
-            <motion.svg
+            <m.svg
               width="20"
               height="20"
               viewBox="0 0 24 24"
@@ -129,14 +129,14 @@ export default function RecentProjectsSection() {
               transition={{ duration: 1.5, repeat: Infinity }}
             >
               <path d="M5 12h14M12 5l7 7-7 7" />
-            </motion.svg>
+            </m.svg>
           </MagneticButton>
-        </motion.div>
+        </m.div>
 
         {/* Featured Project Card */}
         <div className="relative rounded-3xl overflow-hidden border border-gray-200 hover:border-blue-600/30 transition-all duration-500 min-h-[380px] sm:min-h-[480px] md:min-h-[600px] lg:min-h-[650px]">
           <AnimatePresence mode="wait">
-            <motion.div
+            <m.div
               key={currentIndex}
               initial={{ opacity: 0, scale: 1.05 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -167,7 +167,7 @@ export default function RecentProjectsSection() {
               {/* Content */}
               <div className="absolute inset-0 h-full min-h-[380px] sm:min-h-[480px] md:min-h-[600px] lg:min-h-[650px] p-6 sm:p-10 md:p-12 lg:p-16 flex flex-col justify-end z-10">
                 {/* Project Details */}
-                <motion.div
+                <m.div
                   key={`details-${currentIndex}`}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -190,9 +190,9 @@ export default function RecentProjectsSection() {
                   <div className="text-white text-lg sm:text-xl md:text-2xl font-normal font-nippo self-start md:self-auto drop-shadow-md">
                     {currentProject.brand}
                   </div>
-                </motion.div>
+                </m.div>
               </div>
-            </motion.div>
+            </m.div>
           </AnimatePresence>
         </div>
       </div>

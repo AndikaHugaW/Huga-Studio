@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
@@ -55,7 +55,7 @@ export default function Wordmark({ text, show }: { text: string; show: boolean }
       >
         {letters.map((ch, i) => (
           <span key={i} aria-hidden className="inline-block align-bottom">
-            <motion.span
+            <m.span
               className="inline-block will-change-transform"
               initial={false}
               animate={show ? { y: "0%", opacity: 1 } : reduced ? { y: "0%", opacity: 0 } : { y: "100%", opacity: 1 }}
@@ -65,14 +65,14 @@ export default function Wordmark({ text, show }: { text: string; show: boolean }
                 delay: reduced ? 0 : i * 0.04,
               }}
             >
-              <motion.span
+              <m.span
                 className="inline-block cursor-default"
                 whileHover={reduced || ch === " " ? undefined : { y: "-8%", color: "#0066ff" }}
                 transition={HOVER_SPRING}
               >
                 {ch === " " ? " " : ch}
-              </motion.span>
-            </motion.span>
+              </m.span>
+            </m.span>
           </span>
         ))}
       </p>

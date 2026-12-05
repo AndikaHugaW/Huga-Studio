@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useLenis } from "@/components/providers/SmoothScrollProvider";
@@ -108,7 +108,7 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
       {isOpen && (
         <div className="fixed inset-0 z-[9999] flex items-start justify-center overflow-hidden">
           {/* Backdrop */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -126,7 +126,7 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
             }}
           >
             {/* Inner Content Container */}
-            <motion.div
+            <m.div
               key={project.id}
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
@@ -156,7 +156,7 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
                 </div>
 
                 <div className="flex items-center gap-1.5 md:gap-4">
-                  <motion.button
+                  <m.button
                     whileTap={{ scale: 0.9 }}
                     onClick={() => setIsSaved(!isSaved)}
                     className={`h-9 md:h-10 px-3 md:px-5 rounded-xl text-[13px] md:text-sm font-bold transition-all duration-200 border ${
@@ -166,9 +166,9 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
                     }`}
                   >
                     {isSaved ? t.modal.saved : t.modal.save}
-                  </motion.button>
+                  </m.button>
                   
-                  <motion.button
+                  <m.button
                     whileTap={{ scale: 0.8 }}
                     onClick={() => setIsLiked(!isLiked)}
                     className={`h-9 md:h-10 px-3 md:px-5 rounded-xl text-[13px] md:text-sm font-bold flex items-center gap-2 transition-all duration-300 ${
@@ -177,16 +177,16 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
                         : "bg-black/5 text-black hover:bg-black/10 border border-black/10"
                     }`}
                   >
-                    <motion.svg 
+                    <m.svg 
                       animate={isLiked ? { scale: [1, 1.4, 1] } : {}}
                       width="16" height="16" viewBox="0 0 24 24" 
                       fill={isLiked ? "currentColor" : "none"} 
                       stroke="currentColor" strokeWidth="2"
                     >
                       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                    </motion.svg>
+                    </m.svg>
                     <span className="hidden sm:inline">{isLiked ? t.modal.liked : t.modal.like}</span>
-                  </motion.button>
+                  </m.button>
 
                   <button
                     onClick={onClose}
@@ -366,7 +366,7 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
                   ))}
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           </div>
         </div>
       )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { m, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 
 const PULL = 0.35; // share of the cursor offset the button follows
 const SPRING = { stiffness: 180, damping: 14, mass: 0.6 };
@@ -74,7 +74,7 @@ export default function MagneticButton({
         onPointerMove={handleZoneMove}
         onPointerLeave={handleZoneLeave}
       >
-        <motion.a
+        <m.a
           ref={buttonRef}
           href={href}
           onClick={onClick}
@@ -89,7 +89,7 @@ export default function MagneticButton({
           className="group relative flex h-[140px] w-[140px] xl:h-[160px] xl:w-[160px] items-center justify-center overflow-hidden rounded-full bg-[#0066ff] text-[15px] xl:text-base tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--footer-bg)]"
         >
           {/* Fill grows from the entry point */}
-          <motion.span
+          <m.span
             aria-hidden
             className="pointer-events-none absolute h-[300%] w-[300%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--footer-fg)]"
             style={{ left: `${origin.x}%`, top: `${origin.y}%` }}
@@ -104,7 +104,7 @@ export default function MagneticButton({
           >
             {label_}
           </span>
-        </motion.a>
+        </m.a>
       </div>
     </>
   );

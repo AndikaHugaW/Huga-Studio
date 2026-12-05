@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 
 interface Testimonial {
   text: string;
@@ -16,7 +16,7 @@ export const TestimonialsColumn = (props: {
 }) => {
   return (
     <div className={`${props.className} flex justify-center`}>
-      <motion.div
+      <m.div
         animate={{
           translateY: "-50%",
         }}
@@ -56,7 +56,7 @@ export const TestimonialsColumn = (props: {
             </React.Fragment>
           )),
         ]}
-      </motion.div>
+      </m.div>
     </div>
   );
 };

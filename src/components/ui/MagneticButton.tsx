@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import React from "react";
 
 interface MagneticButtonProps {
@@ -41,7 +41,7 @@ export default function MagneticButton({
   };
 
   return (
-    <motion.button
+    <m.button
       ref={ref}
       type={type}
       disabled={disabled}
@@ -61,7 +61,7 @@ export default function MagneticButton({
       whileTap={{ scale: 0.95 }}
     >
       {children}
-    </motion.button>
+    </m.button>
   );
 }
 

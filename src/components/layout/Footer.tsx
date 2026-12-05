@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   AnimatePresence,
-  motion,
+  m,
   useInView,
   useReducedMotion,
   useScroll,
@@ -164,7 +164,7 @@ export default function Footer({ theme = "dark" }: { theme?: "dark" | "light" })
           style={reveal ? { height: `calc(${viewport.h}px + ${height}px)`, top: -viewport.h } : undefined}
         >
           <div className={reveal ? "sticky" : undefined} style={reveal ? { top: viewport.h - height, height } : undefined}>
-            <motion.div ref={contentRef} style={parallax ? { y, opacity } : undefined} className="relative">
+            <m.div ref={contentRef} style={parallax ? { y, opacity } : undefined} className="relative">
               {/* Grain */}
               <div
                 aria-hidden
@@ -207,7 +207,7 @@ export default function Footer({ theme = "dark" }: { theme?: "dark" | "light" })
                         <div role="status" aria-live="polite" className="absolute left-0 top-full mt-3">
                           <AnimatePresence>
                             {copied && (
-                              <motion.span
+                              <m.span
                                 initial={{ opacity: 0, y: reduced ? 0 : 6 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0 }}
@@ -215,7 +215,7 @@ export default function Footer({ theme = "dark" }: { theme?: "dark" | "light" })
                                 className="inline-block rounded-full bg-[#0066ff] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white"
                               >
                                 {t.footer.copied}
-                              </motion.span>
+                              </m.span>
                             )}
                           </AnimatePresence>
                         </div>
@@ -333,7 +333,7 @@ export default function Footer({ theme = "dark" }: { theme?: "dark" | "light" })
                   </Cell>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           </div>
         </div>
       </div>

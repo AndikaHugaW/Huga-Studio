@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useRef, useState } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useInView, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
@@ -48,19 +48,19 @@ export default function TestimonialsSection() {
     >
       <div className="max-w-[1600px] mx-auto">
         {/* Label + divider */}
-        <motion.div
+        <m.div
           initial={false}
           animate={{ opacity: show ? 1 : 0, y: show ? 0 : 10 }}
           transition={{ duration: reduced ? 0 : 0.6, ease: EASE_OUT }}
           className="border-b border-neutral-200 px-4 pb-4"
         >
           <h2 className="text-base text-neutral-600">{t.testimonials.heading}</h2>
-        </motion.div>
+        </m.div>
 
         {/* Quote */}
         <div className="px-4 md:px-8 pt-20 md:pt-28" aria-live="polite">
           <AnimatePresence mode="wait" initial={false} custom={direction}>
-            <motion.figure
+            <m.figure
               key={index}
               custom={direction}
               initial={{ opacity: 0, x: direction * offset }}
@@ -76,7 +76,7 @@ export default function TestimonialsSection() {
                 <span className="block text-lg text-neutral-900">{current.name}</span>
                 <span className="block text-sm text-neutral-500 mt-1">{current.role}</span>
               </figcaption>
-            </motion.figure>
+            </m.figure>
           </AnimatePresence>
 
           {/* Controls */}

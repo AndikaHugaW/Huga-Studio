@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
 import { Syne, DM_Mono } from "next/font/google";
-import { AnimatePresence, motion, useInView, useReducedMotion, useScroll } from "framer-motion";
+import { AnimatePresence, m, useInView, useReducedMotion, useScroll } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import ProjectModal from "@/components/ui/ProjectModal";
 import { type Project } from "@/constants/projects";
@@ -225,14 +225,14 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
             >
               {[t.projects.headlineLine1, t.projects.headlineLine2].map((line, i) => (
                 <span key={i} className="block overflow-hidden pb-[0.06em]">
-                  <motion.span
+                  <m.span
                     className="block"
                     initial={{ y: "105%" }}
                     animate={{ y: headlineInView ? "0%" : "105%" }}
                     transition={{ duration: 1.1, ease: EASE, delay: 0.1 + i * 0.12 }}
                   >
                     {line}
-                  </motion.span>
+                  </m.span>
                 </span>
               ))}
             </h2>
@@ -262,7 +262,7 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
               </span>
               <div className="relative h-11 md:h-12 w-[55vw] max-w-md min-w-0">
                 <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.div
+                  <m.div
                     key={active}
                     initial={{ y: 8, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
@@ -276,7 +276,7 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
                     <span className={`truncate text-[10px] md:text-[11px] tracking-[0.18em] ${c.muted}`}>
                       {current.category} · {projectYear(current)}
                     </span>
-                  </motion.div>
+                  </m.div>
                 </AnimatePresence>
               </div>
             </div>
@@ -285,7 +285,7 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
             <div className={`hidden sm:flex items-center gap-3 text-[10px] tracking-[0.2em] shrink-0 pb-1 ${c.muted}`}>
               {t.projects.scroll}
               <span className={`relative block h-px w-24 md:w-32 overflow-hidden ${c.track}`}>
-                <motion.span
+                <m.span
                   className={`absolute inset-0 origin-left ${c.accent}`}
                   style={{ scaleX: scrollYProgress }}
                 />

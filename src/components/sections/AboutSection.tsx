@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useInView, useReducedMotion } from "framer-motion";
+import { m, useInView, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { projectShimmerBlur } from "@/lib/image-placeholder";
@@ -41,14 +41,14 @@ function MaskedWords({
         <span key={i}>
           {/* indent reset: inline-blocks inherit the heading's text-indent */}
           <span className="inline-block overflow-hidden align-top pb-[0.12em] -mb-[0.12em] [text-indent:0]">
-            <motion.span
+            <m.span
               className="inline-block will-change-transform [text-indent:0]"
               initial={false}
               animate={show ? { y: "0%" } : { y: "110%" }}
               transition={{ duration, ease: EASE_OUT, delay: delay + i * stagger }}
             >
               {word}
-            </motion.span>
+            </m.span>
           </span>
           {i < words.length - 1 ? " " : null}
         </span>
@@ -71,14 +71,14 @@ function MaskedLine({
 }) {
   return (
     <span className={`block overflow-hidden pb-[0.1em] -mb-[0.1em] ${className}`}>
-      <motion.span
+      <m.span
         className="block will-change-transform"
         initial={false}
         animate={show ? { y: "0%" } : { y: "110%" }}
         transition={{ duration: 0.8, ease: EASE_OUT, delay }}
       >
         {children}
-      </motion.span>
+      </m.span>
     </span>
   );
 }
@@ -118,7 +118,7 @@ function ServiceRow({
   return (
     <div ref={ref} className="relative">
       {/* Top divider draws from the centre */}
-      <motion.div
+      <m.div
         aria-hidden
         className="absolute left-0 right-0 top-0 h-px bg-neutral-200 origin-center"
         initial={false}
@@ -134,13 +134,13 @@ function ServiceRow({
             imageLeft ? "md:order-1" : "md:order-2"
           }`}
         >
-          <motion.div
+          <m.div
             className="absolute inset-0 will-change-[clip-path]"
             initial={false}
             animate={{ clipPath: show ? "inset(0% 0% 0% 0%)" : hiddenClip }}
             transition={{ duration: reduced ? 0 : 1.3, ease: EASE, delay: reduced ? 0 : imageDelay }}
           >
-            <motion.div
+            <m.div
               className="absolute inset-0"
               initial={false}
               animate={{ scale: show ? 1 : 1.25 }}
@@ -156,8 +156,8 @@ function ServiceRow({
                 placeholder="blur"
                 blurDataURL={projectShimmerBlur}
               />
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         </div>
 
         {/* TEXT */}
@@ -214,7 +214,7 @@ export default function AboutSection() {
 
         <div className="px-6 md:px-6 md:pr-12 lg:pr-24">
           {/* Label */}
-          <motion.div
+          <m.div
             className="flex items-center gap-3 mb-16 md:mb-36"
             initial={false}
             animate={{ opacity: showIntro ? 1 : 0, y: showIntro ? 0 : 10 }}
@@ -224,7 +224,7 @@ export default function AboutSection() {
               .
             </span>
             <span className="text-base text-neutral-900">{t.about.label}</span>
-          </motion.div>
+          </m.div>
 
           {/* Heading */}
           <h2 className="text-[clamp(2rem,3.2vw,3.75rem)] leading-[1.08] tracking-[-0.03em] font-normal text-neutral-950 max-w-[16em] [text-indent:0] md:[text-indent:3.6em]">

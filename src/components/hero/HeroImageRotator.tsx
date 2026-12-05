@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import Image from "next/image";
 
 const modelImages = [
@@ -67,7 +67,7 @@ export default function HeroImageRotator({ alt }: { alt: string }) {
   }, [inView, pageVisible]);
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       initial={{ opacity: 0.01, scale: 0.9, y: 100 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -86,7 +86,7 @@ export default function HeroImageRotator({ alt }: { alt: string }) {
         const isCurrent = i === current;
         const restOpacity = seen & (1 << i) ? 0 : WAITING_OPACITY;
         return (
-          <motion.div
+          <m.div
             key={src}
             initial={{ opacity: i === 0 ? 0.01 : WAITING_OPACITY, scale: 0.95 }}
             animate={isCurrent ? { opacity: 1, scale: i === 0 ? 1.08 : 1.0 } : { opacity: restOpacity, scale: 0.95 }}
@@ -109,9 +109,9 @@ export default function HeroImageRotator({ alt }: { alt: string }) {
               onLoad={i === 0 ? () => setRestMounted(true) : undefined}
               onError={i === 0 ? () => setRestMounted(true) : undefined}
             />
-          </motion.div>
+          </m.div>
         );
       })}
-    </motion.div>
+    </m.div>
   );
 }

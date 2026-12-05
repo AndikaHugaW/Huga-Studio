@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useRef, useState } from "react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { m, useInView, AnimatePresence } from "framer-motion";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -71,7 +71,7 @@ function ExperienceRow({
   onToggle: () => void;
 }) {
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 24 }}
       animate={isInView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.7, delay: 0.1 + index * 0.12, ease: [0.25, 0.46, 0.45, 0.94] }}
@@ -109,13 +109,13 @@ function ExperienceRow({
 
           {/* Toggle icon */}
           <div className="relative w-7 h-7 shrink-0">
-            <motion.span
+            <m.span
               animate={{ rotate: isOpen ? 45 : 0, opacity: isOpen ? 0.7 : 0.3 }}
               transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
               className="absolute inset-0 flex items-center justify-center text-black text-xl font-light leading-none select-none"
             >
               +
-            </motion.span>
+            </m.span>
           </div>
         </div>
       </button>
@@ -123,7 +123,7 @@ function ExperienceRow({
       {/* ── Expandable body ── */}
       <AnimatePresence initial={false}>
         {isOpen && (
-          <motion.div
+          <m.div
             key="body"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
@@ -149,10 +149,10 @@ function ExperienceRow({
                 ))}
               </div>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -193,7 +193,7 @@ export default function ExperienceSection() {
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-10 mb-20">
           {/* Left: label + title */}
           <div className="flex flex-col gap-6">
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               animate={isInView ? { opacity: 1 } : {}}
               transition={{ duration: 0.6 }}
@@ -203,20 +203,20 @@ export default function ExperienceSection() {
               <span className="text-[10px] font-sf-pro uppercase tracking-[0.3em] text-blue-600">
                 {t.experience.label}
               </span>
-            </motion.div>
+            </m.div>
 
-            <motion.h2
+            <m.h2
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.8, delay: 0.08, ease: [0.25, 0.46, 0.45, 0.94] }}
               className="font-nippo text-5xl md:text-6xl lg:text-[4.5rem] font-medium leading-[1.05] tracking-tight text-black"
             >
               {t.experience.title}
-            </motion.h2>
+            </m.h2>
           </div>
 
           {/* Right: intro copy */}
-          <motion.p
+          <m.p
             initial={{ opacity: 0, y: 16 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.18, ease: [0.25, 0.46, 0.45, 0.94] }}
@@ -227,13 +227,13 @@ export default function ExperienceSection() {
             {t.experience.introAnd}
             <span className="text-black font-semibold">{t.experience.introDesign}</span>
             {t.experience.introAfter}
-          </motion.p>
+          </m.p>
         </div>
 
 
 
         {/* ── Experience accordion ────────────────────────────────────────────── */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={isInView ? { opacity: 1 } : {}}
           transition={{ duration: 0.5, delay: 0.3 }}
@@ -248,7 +248,7 @@ export default function ExperienceSection() {
               {experiences.length.toString().padStart(2, "0")}
             </span>
           </div>
-        </motion.div>
+        </m.div>
 
         <div>
           {experiences.map((exp, i) => (
@@ -262,7 +262,7 @@ export default function ExperienceSection() {
             />
           ))}
           {/* Final bottom border */}
-          <motion.div
+          <m.div
             initial={{ scaleX: 0 }}
             animate={isInView ? { scaleX: 1 } : {}}
             transition={{ duration: 0.6, delay: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
