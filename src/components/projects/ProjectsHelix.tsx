@@ -139,6 +139,8 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
   const [active, setActive] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const [running, setRunning] = useState(false);
+  // three.js + R3F + the screenshots load only once the section is about to be reached
+  const [sceneMounted, setSceneMounted] = useState(false);
 
   // Scroll progress 0 → 1 across the tall wrapper. Lenis drives the real scroll position,
   // so this stays in sync with it.
@@ -163,6 +165,24 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
     observer.observe(el);
     return () => observer.disconnect();
   }, [reduced]);
+
+  // Mount the WebGL scene (and start fetching its chunk and textures) when the section is
+  // within ~1000px of the viewport. Once mounted it stays mounted.
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el || sceneMounted) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        import("./HelixScene").then((mod) => mod.preloadHelixTextures());
+        setSceneMounted(true);
+      },
+      { rootMargin: "1000px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [reduced, sceneMounted]);
 
   const openProject = (index: number) => setSelected(HELIX_PROJECTS[index]);
   const modal = (
@@ -218,16 +238,18 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
             </h2>
           </div>
 
-          {/* WebGL helix */}
+          {/* WebGL helix. Until it mounts, this full-size layer stays empty, so nothing shifts. */}
           <div className="absolute inset-0 z-10">
-            <HelixScene
-              progress={scrollYProgress}
-              hazeColor={c.haze}
-              isMobile={isMobile}
-              running={running}
-              onActiveChange={setActive}
-              onSelect={openProject}
-            />
+            {sceneMounted && (
+              <HelixScene
+                progress={scrollYProgress}
+                hazeColor={c.haze}
+                isMobile={isMobile}
+                running={running}
+                onActiveChange={setActive}
+                onSelect={openProject}
+              />
+            )}
           </div>
 
           {/* Active project label */}

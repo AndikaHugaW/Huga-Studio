@@ -43,8 +43,11 @@ export const CONFIG = {
   minScale: 0.97, // card scale at full speed
 };
 
-// Start fetching screenshots as soon as this chunk loads
-HELIX_PROJECTS.forEach((p) => useTexture.preload(textureUrl(p.image)));
+// Start fetching the screenshots. ProjectsHelix calls this when the section comes within
+// ~1000px of the viewport, so they never compete with the hero on first load.
+export function preloadHelixTextures() {
+  HELIX_PROJECTS.forEach((p) => useTexture.preload(textureUrl(p.image)));
+}
 
 function Rig({
   progress,
