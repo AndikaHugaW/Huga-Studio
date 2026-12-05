@@ -135,6 +135,29 @@ export default function Navbar() {
     return () => observer.disconnect();
   }, [activeIndex, isScrolled, reduceMotion, pillX, pillWidth]);
 
+  // SF Pro is not preloaded (see layout.tsx). Fetch it once the page has loaded and the
+  // browser is idle, so the mobile menu and /projects open with it already in place.
+  useEffect(() => {
+    const family = getComputedStyle(document.body).getPropertyValue("--font-sf-pro").trim();
+    if (!family || !document.fonts) return;
+    let idleId: number | undefined;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+    const fetchFont = () => {
+      document.fonts.load(`1em ${family}`).catch(() => {});
+    };
+    const schedule = () => {
+      if ("requestIdleCallback" in window) idleId = window.requestIdleCallback(fetchFont, { timeout: 3000 });
+      else timerId = setTimeout(fetchFont, 1000);
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      window.removeEventListener("load", schedule);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timerId !== undefined) clearTimeout(timerId);
+    };
+  }, []);
+
   useEffect(() => {
     // Once the page stops moving, drop the hold and show where it actually landed
     const releaseWhenSettled = () => {

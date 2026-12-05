@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Orbitron, DM_Sans } from "next/font/google";
+import { Orbitron, DM_Sans } from "next/font/google";
 import "./globals.css";
 import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
 import LanguageProvider from "@/components/providers/LanguageProvider";
@@ -8,14 +8,8 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import localFont from "next/font/local";
 
-// OPTIMASI: Font dengan display swap dan preload
-const inter = Inter({ 
-  subsets: ["latin"],
-  display: 'swap',
-  variable: '--font-inter',
-  preload: true,
-});
-
+// Fonts the hero needs on first paint (Orbitron, DM Sans, Nippo) are preloaded.
+// Inter was removed: its variable was never applied, and the body uses Nippo.
 const orbitron = Orbitron({
   subsets: ["latin"],
   display: 'swap',
@@ -31,15 +25,19 @@ const dmSans = DM_Sans({
 });
 
 const nippo = localFont({
-  src: "../fonts/NIPPO/Nippo-Regular.otf",
+  src: "../fonts/NIPPO/Nippo-Regular.woff2",
   variable: "--font-nippo",
   display: "swap",
 });
 
+// Only the mobile menu and /projects use SF Pro, so it is not preloaded. Navbar fetches it
+// once the page has loaded, so the mobile menu, and /projects reached from the home page,
+// open with it already in place.
 const sfPro = localFont({
-  src: "../fonts/SF-PRO-DISPLAY/sf-regular.otf",
+  src: "../fonts/SF-PRO-DISPLAY/sf-regular.woff2",
   variable: "--font-sf-pro",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
