@@ -8,6 +8,7 @@ import Link from "next/link";
 import type { Project } from "@/constants/projects";
 import { ALL_PROJECTS as allProjectsData } from "@/constants/allProjects";
 import ProjectModal from "@/components/ui/ProjectModal";
+import ProjectCoverPlaceholder from "@/components/ui/ProjectCoverPlaceholder";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SearchComponent from "@/components/ui/animated-glowing-search-bar";
@@ -51,6 +52,9 @@ function FeaturedCard({ project, onOpen }: { project: Project; onOpen: () => voi
       className="relative rounded-3xl overflow-hidden transition-all duration-500 min-h-[600px] sm:min-h-[800px] md:min-h-[1000px] lg:min-h-[1150px] cursor-pointer group mb-16"
     >
       {/* Background Image */}
+      {project.awaitingImage ? (
+        <ProjectCoverPlaceholder project={project} className="absolute inset-0" />
+      ) : (
       <Image
         src={project.image}
         alt={project.title}
@@ -62,6 +66,7 @@ function FeaturedCard({ project, onOpen }: { project: Project; onOpen: () => voi
         blurDataURL={projectShimmerBlur}
         priority
       />
+      )}
 
       {/* Overlay */}
       <div className="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors duration-500" />
@@ -123,6 +128,9 @@ function GridCard({ project, index, onOpen }: { project: Project; index: number;
     >
       {/* Image */}
       <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#111114] mb-5">
+        {project.awaitingImage ? (
+          <ProjectCoverPlaceholder project={project} className="absolute inset-0" />
+        ) : (
         <Image
           src={project.image}
           alt={project.title}
@@ -134,6 +142,7 @@ function GridCard({ project, index, onOpen }: { project: Project; index: number;
           blurDataURL={projectShimmerBlur}
           loading="lazy"
         />
+        )}
         {/* Hover overlay */}
         <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity duration-400 flex items-center justify-center backdrop-blur-[2px]">
           <span className="px-5 py-2.5 bg-white text-black text-[11px] font-sf-pro font-semibold tracking-wide rounded-full translate-y-3 group-hover:translate-y-0 transition-transform duration-300 shadow-xl">
@@ -224,7 +233,7 @@ export default function ProjectsPage() {
       (selectedCategory === "Website" && project.category.toLowerCase().includes("web")) ||
       (selectedCategory === "Mobile App" && (project.category.toLowerCase().includes("mobile") || project.category.toLowerCase().includes("app"))) ||
       (selectedCategory === "Machine Learning" && project.tags.some((t) => t.toLowerCase().includes("scikit-learn"))) ||
-      (selectedCategory === "AI" && (project.title.toLowerCase().includes("ai") || project.description.toLowerCase().includes("ai") || project.category.toLowerCase() === "ai")) ||
+      (selectedCategory === "AI" && (/ai/i.test(project.title) || /ai/i.test(project.description) || project.category.toLowerCase() === "ai")) ||
       (selectedCategory === "Logo Design" && project.category.toLowerCase().includes("logo")) ||
       (selectedCategory === "UI / UX Design" && (project.category.includes("Design") || project.tags.some((t) => t.toLowerCase().includes("ui"))));
 

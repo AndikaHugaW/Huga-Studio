@@ -8,6 +8,7 @@ import { useLenis } from "@/components/providers/SmoothScrollProvider";
 import Image from "next/image";
 import { projects, type Project } from "@/constants/projects";
 import { projectShimmerBlur } from "@/lib/image-placeholder";
+import ProjectCoverPlaceholder from "@/components/ui/ProjectCoverPlaceholder";
 
 const formatTag = (tag: string) => {
   const tagMap: Record<string, string> = {
@@ -99,7 +100,7 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
 
   // Filter recommendations (other projects)
   const recommendations = projects
-    .filter((p) => p.id !== project.id)
+    .filter((p) => p.id !== project.id && !p.awaitingImage)
     .slice(0, 3);
 
   const modalContent = (
@@ -200,6 +201,9 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
               {/* ── HERO IMAGE ── */}
               <div className="w-full px-6 md:px-10 pt-8">
                 <div className="w-full overflow-hidden rounded-2xl bg-[#f4f4f5] ring-1 ring-black/[0.06]">
+                  {project.awaitingImage ? (
+                    <ProjectCoverPlaceholder project={project} className="w-full aspect-video" />
+                  ) : (
                   <Image
                     src={project.image}
                     alt={project.title}
@@ -212,6 +216,7 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
                     blurDataURL={projectShimmerBlur}
                     priority
                   />
+                  )}
                 </div>
               </div>
 

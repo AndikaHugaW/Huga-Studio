@@ -3,6 +3,8 @@ export interface Project {
   title: string;
   category: string;
   image: string;
+  /** The cover file is not in /public yet: show a placeholder panel instead. */
+  awaitingImage?: boolean;
   description: string;
   tags: string[];
   link?: string;
