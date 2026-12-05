@@ -57,3 +57,15 @@ public/images/projects/_backup_originals/
 # yarn.lock
 # pnpm-lock.yaml
 
+
+# AI assistant files and notes (kept locally, not published)
+.agent/
+.agents/
+.claude/
+.enola/
+.cursor/
+.gemini/
+.windsurf/
+.codex/
+*.md
+!README.md

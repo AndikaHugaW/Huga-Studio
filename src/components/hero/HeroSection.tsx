@@ -5,6 +5,7 @@ import { useRef, useState, useEffect } from "react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { CountUp } from "@/components/ui/CountUp";
+import KineticGrid from "@/components/ui/kinetic-grid";
 import { usePress, useRefraction, type GlassShape } from "@zakisheriff/liquid-glass";
 import "@zakisheriff/liquid-glass/styles.css";
 
@@ -61,7 +62,6 @@ export default function HeroSection() {
     offset: ["start start", "end start"],
   });
 
-  const y = useTransform(scrollYProgress, [0, 1], [0, 150]);
   const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
 
   const handleScrollToContact = () => {
@@ -75,7 +75,7 @@ export default function HeroSection() {
     <section
       ref={containerRef}
       id="home"
-      className="relative w-full h-[100dvh] lg:h-screen lg:min-h-[900px] overflow-hidden bg-[#0a1428]"
+      className="relative w-full h-[100dvh] lg:h-screen lg:min-h-[900px] overflow-hidden bg-black"
     >
       <style dangerouslySetInnerHTML={{__html: `
         @keyframes textShine {
@@ -118,21 +118,8 @@ export default function HeroSection() {
         }
       `}} />
 
-      {/* LAYER 1: Background Image */}
-      <motion.div
-        style={{ y }}
-        className="absolute inset-0 z-0"
-      >
-        <Image
-          src="/images/hero/background hero.webp"
-          alt="Hero Background"
-          fill
-          priority
-          quality={80}
-          sizes="100vw"
-          className="object-cover object-center"
-        />
-      </motion.div>
+      {/* LAYER 1: Kinetic grid background (warps toward the cursor, ripples on click) */}
+      <KineticGrid globalColor="brand" className="!absolute inset-0 z-0 !min-h-0 h-full" />
 
       {/* LAYER 2: Grain Texture Overlay */}
       <div className="absolute inset-0 z-[1] pointer-events-none opacity-[0.04] bg-[url('/noise.png')]" />
@@ -378,11 +365,11 @@ export default function HeroSection() {
                 {t.hero.getStarted}
                 <span
                   aria-hidden="true"
-                  className="rounded-full bg-white flex items-center justify-center group-hover:bg-white/90 transition-all duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.1)]"
+                  className="rounded-full bg-[#0066ff] flex items-center justify-center group-hover:bg-[#0055dd] transition-all duration-300 shadow-[0_4px_20px_rgba(0,102,255,0.35)]"
                   style={{ width: '70px', height: '70px', textShadow: 'none' }}
                 >
                   <svg width="22" height="22" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M3 11L11 3M11 3H4.5M11 3V9.5" stroke="#0066ff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M3 11L11 3M11 3H4.5M11 3V9.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </span>
               </button>
@@ -405,11 +392,11 @@ export default function HeroSection() {
                 {t.hero.getStarted}
                 <span
                   aria-hidden="true"
-                  className="rounded-full bg-white flex items-center justify-center group-hover:bg-white/90 transition-all duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.1)]"
+                  className="rounded-full bg-[#0066ff] flex items-center justify-center group-hover:bg-[#0055dd] transition-all duration-300 shadow-[0_4px_20px_rgba(0,102,255,0.35)]"
                   style={{ width: '46px', height: '46px', textShadow: 'none' }}
                 >
                   <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M3 11L11 3M11 3H4.5M11 3V9.5" stroke="#0066ff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M3 11L11 3M11 3H4.5M11 3V9.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </span>
               </button>

@@ -10,6 +10,7 @@ import { ArrowUpRight } from "lucide-react";
 import ProjectModal from "@/components/ui/ProjectModal";
 import { type Project } from "@/constants/projects";
 import { HELIX_PROJECTS } from "./projectsData";
+import { projectYear } from "@/constants/allProjects";
 import { projectShimmerBlur } from "@/lib/image-placeholder";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
@@ -119,7 +120,7 @@ function ReducedList({ theme, onSelect }: { theme: Theme; onSelect: (index: numb
                 <span className={c.text}>
                   {pad(i + 1)} · {project.title}
                 </span>
-                <span className={c.muted}>{t.projects.items[i].category}</span>
+                <span className={c.muted}>{project.category}</span>
               </div>
             </button>
           </li>
@@ -184,8 +185,15 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
       <section
         id="projects"
         ref={wrapperRef}
-        className="relative h-[420vh] md:h-[550vh]"
-        style={{ backgroundColor: c.background.backgroundColor }}
+        className="relative h-[var(--helix-h)] md:h-[var(--helix-h-md)]"
+        style={
+          {
+            backgroundColor: c.background.backgroundColor,
+            // Scroll length grows with the number of cards (~85vh per card on mobile, ~110vh on desktop)
+            "--helix-h": `${Math.max(HELIX_PROJECTS.length, 2) * 85}vh`,
+            "--helix-h-md": `${Math.max(HELIX_PROJECTS.length, 2) * 110}vh`,
+          } as React.CSSProperties
+        }
       >
         <div className="sticky top-0 h-screen overflow-hidden" style={c.background}>
           <Header theme={theme} />
@@ -244,7 +252,7 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
                       {current.title}
                     </span>
                     <span className={`truncate text-[10px] md:text-[11px] tracking-[0.18em] ${c.muted}`}>
-                      {t.projects.items[active].category} · {t.projects.items[active].year}
+                      {current.category} · {projectYear(current)}
                     </span>
                   </motion.div>
                 </AnimatePresence>

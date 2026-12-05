@@ -109,14 +109,6 @@ const en = {
     allProjects: "All projects",
     scroll: "Scroll",
     open: "Open project",
-    // Same order as HELIX_PROJECTS
-    items: [
-      { category: "Branding, Streetwear", year: "2025" },
-      { category: "Website, AI SaaS", year: "2025" },
-      { category: "Website, E-commerce", year: "2025" },
-      { category: "Mobile App, UI/UX", year: "2025" },
-      { category: "Web App, AI", year: "2025" },
-    ],
   },
 
   testimonials: {
@@ -253,17 +245,24 @@ const en = {
   },
 
   footer: {
-    description:
-      "We craft stunning websites, intuitive UI/UX, and powerful mobile apps that elevate brands and drive real results.",
-    services: "Services",
-    company: "Company",
-    resources: "Resources",
-    serviceLinks: ["Web Design", "Web Development", "UI/UX Design", "Mobile App"],
-    companyLinks: ["About", "Projects", "Experience", "Contact"],
-    resourceLinks: ["Blog", "Case Studies", "Portfolio", "Testimonials"],
-    rights: "All rights reserved.",
+    badge: "Got a project?",
+    headlineLine1: "Let's build",
+    headlineLine2: "something great.",
+    cta: "Contact Me",
+    copyEmail: "Copy email address",
+    copied: "Copied",
+    navigation: "Navigation",
+    social: "Social",
+    location: "Location",
+    more: "More",
+    city: "Solo, Indonesia",
+    localTime: "Local time",
+    available: "Available for new projects",
+    language: "Language",
+    backToTop: "Back to top",
+    newTab: "(opens in a new tab)",
+    credit: "Designed & built by Andika Huga",
     privacy: "Privacy Policy",
-    terms: "Terms of Service",
   },
 
   modal: {
@@ -421,13 +420,6 @@ const id: Dictionary = {
     allProjects: "Semua proyek",
     scroll: "Gulir",
     open: "Buka proyek",
-    items: [
-      { category: "Branding, Streetwear", year: "2025" },
-      { category: "Website, AI SaaS", year: "2025" },
-      { category: "Website, E-commerce", year: "2025" },
-      { category: "Aplikasi Mobile, UI/UX", year: "2025" },
-      { category: "Aplikasi Web, AI", year: "2025" },
-    ],
   },
 
   testimonials: {
@@ -564,17 +556,24 @@ const id: Dictionary = {
   },
 
   footer: {
-    description:
-      "Kami membuat website yang memukau, UI/UX yang intuitif, dan aplikasi mobile yang tangguh untuk mengangkat brand dan memberi hasil nyata.",
-    services: "Layanan",
-    company: "Perusahaan",
-    resources: "Sumber Daya",
-    serviceLinks: ["Desain Web", "Pengembangan Web", "Desain UI/UX", "Aplikasi Mobile"],
-    companyLinks: ["Tentang", "Proyek", "Pengalaman", "Kontak"],
-    resourceLinks: ["Blog", "Studi Kasus", "Portofolio", "Testimoni"],
-    rights: "Hak cipta dilindungi.",
+    badge: "Punya proyek?",
+    headlineLine1: "Mari bangun",
+    headlineLine2: "sesuatu yang hebat.",
+    cta: "Hubungi Saya",
+    copyEmail: "Salin alamat email",
+    copied: "Tersalin",
+    navigation: "Navigasi",
+    social: "Sosial",
+    location: "Lokasi",
+    more: "Lainnya",
+    city: "Solo, Indonesia",
+    localTime: "Waktu lokal",
+    available: "Tersedia untuk proyek baru",
+    language: "Bahasa",
+    backToTop: "Kembali ke atas",
+    newTab: "(buka di tab baru)",
+    credit: "Dirancang & dibangun oleh Andika Huga",
     privacy: "Kebijakan Privasi",
-    terms: "Ketentuan Layanan",
   },
 
   modal: {

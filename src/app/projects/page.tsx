@@ -5,7 +5,8 @@ import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { projects as originalProjects, Project } from "@/constants/projects";
+import type { Project } from "@/constants/projects";
+import { ALL_PROJECTS as allProjectsData } from "@/constants/allProjects";
 import ProjectModal from "@/components/ui/ProjectModal";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -23,88 +24,6 @@ const categories = [
   "Machine Learning",
   "AI",
 ];
-
-// ─── Projects Data ─────────────────────────────────────────────────────────────
-
-const allProjectsData: Project[] = Array.from({ length: 20 }, (_, i) => {
-  const original = originalProjects[i % originalProjects.length];
-  const isOriginal = i < originalProjects.length;
-  let title = isOriginal ? original.title : (i + 1).toString().padStart(2, "0");
-
-  let category = original.category;
-  let description = original.description;
-  let tags = original.tags;
-  let previewImages = original.previewImages;
-
-  if (i === 6) {
-    title = "Oxen Ai";
-    category = "AI";
-    description =
-      "Oxen Ai is a next-generation SaaS platform engineered to democratize artificial intelligence. Built for scale and speed, it transforms complex data pipelines into intuitive, visual workflows.";
-    tags = ["AI SAAS", "MACHINE LEARNING", "UX/UI DESIGN"];
-    previewImages = [
-      {
-        src: "/images/projects/oxen-preview-1.webp",
-        title: "Visual Identity & Branding",
-        description:
-          "Forging trust through design. The Oxen Ai visual identity strips away the complexity of artificial intelligence.",
-      },
-      {
-        src: "/images/projects/oxen-preview-2.webp",
-        title: "Intelligent Interface",
-        description:
-          "A command center built for clarity. Managing complex ML models has never felt this effortless.",
-      },
-    ];
-  }
-  if (i === 7) {
-    title = "Vivet";
-    category = "Logo Design";
-    description =
-      "Vivet is an unapologetic, high-octane streetwear brand born in Indonesia. Fusing urban grit with premium aesthetics, Vivet redefines modern street culture.";
-    tags = ["BRANDING", "STREETWEAR", "LOGO DESIGN"];
-    previewImages = [
-      {
-        src: "/images/projects/vivet-preview-1.webp",
-        title: "Digital Ecosystem",
-        description: "A seamless and premium shopping experience built across both web and mobile platforms.",
-      },
-      {
-        src: "/images/projects/apparel.webp",
-        title: "Signature Apparel",
-        description: "Every piece is engineered for the streets, combining raw utilitarian aesthetics with premium heavyweight fabrics.",
-      },
-      {
-        src: "/images/projects/label.webp",
-        title: "The Flagship Experience",
-        description: "A brutalist yet refined space designed to disrupt the traditional retail experience.",
-      },
-    ];
-  }
-  if (i === 8) {
-    title = "Islamy Academy AI";
-    category = "AI";
-    description =
-      "An intelligent e-learning ecosystem designed to modernize Islamic education with personalized AI pathing and smart interactive tools.";
-    tags = ["EdTech", "AI", "Website"];
-  }
-  if (i === 9) { title = "Veraflora"; category = "Logo Design"; tags = ["Branding", "Logo Design", "UI/UX"]; }
-  if (i === 10) { title = "Nexa"; category = "Logo Design"; tags = ["Branding", "Logo Design", "UI/UX"]; }
-
-  let image = original.image;
-  if (i === 6) image = "/images/projects/oxen-ai.webp";
-  else if (i === 7) image = "/images/projects/vivet-v2.webp";
-  else if (i === 8) image = "/images/projects/islamy-web.webp";
-  else if (i >= 9) image = "https://placehold.co/800x500/111111/111111/png";
-
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const year = 2024 + (i % 3);
-  const month = months[i % months.length];
-  const day = ((i * 7) % 28) + 1;
-  const date = `${day} ${month} ${year}`;
-
-  return { ...original, id: i + 1, title, category, description, tags, image, date, previewImages };
-});
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 

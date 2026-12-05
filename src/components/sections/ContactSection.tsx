@@ -3,7 +3,6 @@
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useRef, useState } from "react";
 import { useInView } from "framer-motion";
-import Image from "next/image";
 import Link from "next/link";
 
 export default function ContactSection() {
@@ -51,7 +50,7 @@ export default function ContactSection() {
     <section
       id="contact"
       ref={ref}
-      className="relative min-h-screen bg-white text-black border-t border-b border-neutral-200 font-mono select-none flex flex-col"
+      className="relative z-10 min-h-screen bg-white text-black border-t border-b border-neutral-200 font-mono select-none flex flex-col rounded-b-[2.5rem] overflow-hidden shadow-[0_40px_80px_-30px_rgba(0,0,0,0.35)]"
     >
       <form
         onSubmit={handleSubmit}
@@ -113,15 +112,20 @@ export default function ContactSection() {
           </div>
 
           {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-              ROW 2  —  ∅  ·  NAME field  ·  ∅  ·  ∅
-              (input is in col 2 only — diagonal stagger step 1)
+              ROW 2  —  NAME field  ·  ∅  ·  ∅  ·  ∅
+              (lg: name sits in col 1, swapped with the empty cell via
+              explicit placement so DOM/tab order stays Name → Email)
           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
 
-          {/* [R2·C1] Negative space */}
-          <div className="bg-white relative hidden lg:block" />
+          {/* [R2·C2 on lg] Negative space — keeps the "+" where the field used to end */}
+          <div className="bg-white relative hidden lg:block lg:col-start-2 lg:row-start-2">
+            <span className="absolute bottom-[-1px] left-[-1px] text-neutral-400 text-[11px] leading-none select-none z-10">
+              +
+            </span>
+          </div>
 
-          {/* [R2·C2] NAME input */}
-          <div className="bg-white px-6 xl:px-10 pt-6 pb-8 flex flex-col justify-end relative">
+          {/* [R2·C1 on lg] NAME input */}
+          <div className="bg-white px-6 xl:px-10 pt-6 pb-8 flex flex-col justify-end relative lg:col-start-1 lg:row-start-2">
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="contact-name"
@@ -141,8 +145,8 @@ export default function ContactSection() {
                 className="bg-transparent outline-none border-none text-neutral-900 font-satoshi text-lg lg:text-base xl:text-lg font-medium placeholder:text-neutral-350 uppercase tracking-wide w-full"
               />
             </div>
-            {/* intersection markers */}
-            <span className="absolute bottom-[-1px] left-[-1px] text-neutral-400 text-[11px] leading-none select-none z-10">
+            {/* intersection markers (lg: drawn by the empty cell in col 2 instead) */}
+            <span className="absolute bottom-[-1px] left-[-1px] text-neutral-400 text-[11px] leading-none select-none z-10 lg:hidden">
               +
             </span>
             <span className="absolute bottom-5 right-5 text-neutral-350 text-[10px] select-none">
@@ -157,22 +161,23 @@ export default function ContactSection() {
           <div className="bg-white relative hidden lg:block" />
 
           {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-              ROW 3  —  ∅  ·  ∅  ·  EMAIL field  ·  ∅
-              (input is in col 3 only — diagonal stagger step 2)
+              ROW 3  —  ∅  ·  EMAIL field  ·  ∅  ·  ∅
+              (lg: email sits in col 2, swapped with the empty cell via
+              explicit placement so DOM/tab order stays Name → Email)
           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
 
           {/* [R3·C1] Negative space */}
           <div className="bg-white relative hidden lg:block" />
 
-          {/* [R3·C2] Negative space */}
-          <div className="bg-white relative hidden lg:block">
+          {/* [R3·C3 on lg] Negative space */}
+          <div className="bg-white relative hidden lg:block lg:col-start-3 lg:row-start-3">
             <span className="absolute bottom-[-1px] left-[-1px] text-neutral-400 text-[11px] leading-none select-none z-10">
               +
             </span>
           </div>
 
-          {/* [R3·C3] EMAIL input */}
-          <div className="bg-white px-6 xl:px-10 pt-6 pb-8 flex flex-col justify-start relative">
+          {/* [R3·C2 on lg] EMAIL input */}
+          <div className="bg-white px-6 xl:px-10 pt-6 pb-8 flex flex-col justify-start relative lg:col-start-2 lg:row-start-3">
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="contact-email"
@@ -301,61 +306,6 @@ export default function ContactSection() {
         </div>
         {/* end main grid */}
 
-        {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-            FOOTER BAR  —  Logo · Phone+Email · Socials · ©
-        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 bg-neutral-200 gap-[1px] border-t border-neutral-200">
-          {/* Logo */}
-          <div className="bg-white px-6 xl:px-10 py-5 flex items-center">
-            <Image
-              src="/images/logo/Logo2.png"
-              alt="Huga Studio"
-              width={72}
-              height={24}
-              className="h-5 w-auto object-contain"
-            />
-          </div>
-
-          {/* Phone + Email (2 lines) */}
-          <div className="bg-white px-6 xl:px-10 py-5 flex flex-col items-center justify-center gap-1">
-            <span className="text-sm lg:text-xs xl:text-sm font-bold tracking-widest text-neutral-700">
-              (62) 878-2193-0072
-            </span>
-            <a
-              href="mailto:andikahuga34@gmail.com"
-              className="text-sm lg:text-xs xl:text-sm font-bold tracking-widest text-neutral-900 uppercase hover:text-blue-600 transition-colors"
-            >
-              andikahuga34@gmail.com
-            </a>
-          </div>
-
-          {/* Social Links */}
-          <div className="bg-white px-6 xl:px-10 py-5 flex items-center justify-center gap-5">
-            {[
-              { label: "GH", url: "https://github.com/andikahuga" },
-              { label: "LI", url: "https://www.linkedin.com/in/andika-huga-widyatama-737413246" },
-              { label: "IG", url: "https://www.instagram.com/huga_studio/" },
-              { label: "WA", url: "https://wa.me/6287821930072" },
-            ].map((s) => (
-              <a
-                key={s.label}
-                href={s.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm lg:text-xs xl:text-sm font-bold tracking-widest text-neutral-700 hover:text-black transition-colors"
-              >
-                {s.label}
-              </a>
-            ))}
-          </div>
-
-          {/* Copyright */}
-          <div className="bg-white px-6 xl:px-10 py-5 flex items-center justify-end">
-            <span className="text-sm lg:text-xs xl:text-sm font-bold tracking-widest text-neutral-400">
-              &copy; 2026 HUGA STUDIO
-            </span>
-          </div>
-        </div>
       </form>
     </section>
   );
