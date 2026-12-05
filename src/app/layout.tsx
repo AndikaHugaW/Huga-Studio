@@ -69,13 +69,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning style={{ backgroundColor: '#0a0a0a' }}>
-      <head>
-        {/* Preconnect untuk load gambar lebih cepat */}
-        <link rel="preconnect" href="https://images.unsplash.com" />
-        <link rel="dns-prefetch" href="https://images.unsplash.com" />
-        <link rel="preconnect" href="https://randomuser.me" />
-        <link rel="dns-prefetch" href="https://randomuser.me" />
-      </head>
       <body className={`${nippo.className} ${nippo.variable} ${sfPro.variable} ${orbitron.variable} ${dmSans.variable} antialiased`}>
         <LanguageProvider>
           <MotionProvider>
