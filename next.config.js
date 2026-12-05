@@ -1,3 +1,9 @@
+// Bundle report: run the build with ANALYZE=true, then open .next/analyze/client.html
+const withBundleAnalyzer = require('@next/bundle-analyzer')({
+  enabled: process.env.ANALYZE === 'true',
+  openAnalyzer: false,
+});
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
@@ -77,5 +83,4 @@ const nextConfig = {
   },
 }
 
-module.exports = nextConfig
-
+module.exports = withBundleAnalyzer(nextConfig)

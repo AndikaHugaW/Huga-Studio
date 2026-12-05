@@ -32,6 +32,7 @@
     "three-mesh-bvh": "^0.9.2"
   },
   "devDependencies": {
+    "@next/bundle-analyzer": "^14.2.35",
     "@types/node": "^20.14.12",
     "@types/nodemailer": "^7.0.9",
     "@types/react": "^18.3.27",
