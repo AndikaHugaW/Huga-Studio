@@ -215,7 +215,6 @@ function CinematicCarousel({ setSelectedCert }: CinematicCarouselProps) {
                   className="object-contain transition-transform duration-500 ease-out hover:scale-[1.02] z-0"
                   sizes="(max-width:767px) 36vw, (max-width:1200px) 35vw, 320px"
                   draggable={false}
-                  priority={absDiff <= 1}
                 />
               </div>
             </motion.div>

@@ -18,7 +18,6 @@ export default function PricingSection() {
           width={72}
           height={24}
           className="h-6 w-auto object-contain"
-          priority
         />
       ),
       highlighted: false,
@@ -33,7 +32,6 @@ export default function PricingSection() {
           width={72}
           height={24}
           className="h-6 w-auto object-contain"
-          priority
         />
       ),
       highlighted: true,
@@ -48,7 +46,6 @@ export default function PricingSection() {
           width={72}
           height={24}
           className="h-6 w-auto object-contain"
-          priority
         />
       ),
       highlighted: false,

@@ -214,7 +214,7 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
                     quality={85}
                     placeholder="blur"
                     blurDataURL={projectShimmerBlur}
-                    priority
+                    loading="eager"
                   />
                   )}
                 </div>

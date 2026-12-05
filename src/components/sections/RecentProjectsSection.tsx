@@ -152,7 +152,6 @@ export default function RecentProjectsSection() {
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1800px"
                 className="object-cover transition-transform duration-700 ease-out"
                 quality={85}
-                priority={currentIndex === 0}
                 placeholder="blur"
                 blurDataURL={projectShimmerBlur}
               />

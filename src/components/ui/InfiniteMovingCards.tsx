@@ -104,6 +104,7 @@ export const InfiniteMovingCards = ({
                   <img
                     src={`/images/companies/${item.logo}.${item.ext || 'webp'}`}
                     alt={item.name}
+                    fetchPriority="low"
                     className={`${item.sizeClass || 'w-32 h-32 md:w-36 md:h-36 lg:w-44 lg:h-44'} object-contain transition-all duration-300 group-hover:brightness-0 group-hover:invert`}
                   />
                 </div>
@@ -122,6 +123,7 @@ export const InfiniteMovingCards = ({
                   <img
                     src={`/images/companies/${item.logo}.${item.ext || 'webp'}`}
                     alt={item.name}
+                    fetchPriority="low"
                     className={`${item.sizeClass || 'w-32 h-32 md:w-36 md:h-36 lg:w-44 lg:h-44'} object-contain transition-all duration-300 group-hover:brightness-0 group-hover:invert`}
                   />
                 </div>

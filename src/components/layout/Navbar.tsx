@@ -326,7 +326,7 @@ export default function Navbar() {
                 className={`w-auto object-contain transition-all duration-500 ${
                   isScrolled ? 'h-6 md:h-7' : 'h-10 md:h-12'
                 }`}
-                priority
+                loading="eager"
               />
             </motion.div>
 
@@ -496,7 +496,7 @@ export default function Navbar() {
                 className={`w-auto object-contain transition-all duration-500 ${
                   isScrolled ? 'h-7' : 'h-9'
                 }`}
-                priority
+                loading="eager"
               />
             </motion.div>
 
@@ -565,7 +565,7 @@ export default function Navbar() {
                   width={300}
                   height={100}
                   className="h-9 w-auto object-contain"
-                  priority
+                  loading="eager"
                 />
               </button>
 
