@@ -139,7 +139,7 @@ export default function WelcomeSection() {
             {/* Top-Left: Coworker Workspace Image */}
             <div className="absolute top-[8%] left-[3vw] sm:top-[18%] sm:left-[4%] lg:top-[6%] lg:left-[8%] w-[calc(91vw-max(52vw,180px))] h-[26vw] sm:w-[170px] sm:h-[120px] lg:w-[230px] lg:h-[160px] rounded-2xl lg:rounded-3xl overflow-hidden shadow-md border border-neutral-200/50 bg-neutral-100">
               <Image
-                src="/images/hero/tech-office-worker.png"
+                src="/images/hero/tech-office-worker.webp"
                 alt="Workspace preview 1"
                 fill
                 className="object-cover grayscale"
@@ -256,7 +256,7 @@ export default function WelcomeSection() {
             {/* Bottom-Right: Image with Channels/Announcements overlay */}
             <div className="absolute bottom-[7%] sm:bottom-[21%] right-[3vw] sm:right-[4%] lg:bottom-[4%] lg:right-[6%] w-[29vw] sm:w-[170px] lg:w-[220px] h-[32vw] sm:h-[170px] lg:h-[220px] rounded-[20px] sm:rounded-[24px] lg:rounded-[32px] overflow-hidden shadow-md border border-neutral-200/50 bg-neutral-50">
               <Image
-                src="/images/hero/coworkers_talking.png"
+                src="/images/hero/coworkers_talking.webp"
                 alt="Workspace preview A2"
                 fill
                 className="object-cover"
