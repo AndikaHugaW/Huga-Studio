@@ -1,19 +1,13 @@
 "use client";
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { useRef, useState, useEffect } from "react";
-import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
-import Image from "next/image";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { CountUp } from "@/components/ui/CountUp";
 import KineticGrid from "@/components/ui/kinetic-grid";
+import HeroImageRotator from "./HeroImageRotator";
 import { usePress, useRefraction, type GlassShape } from "@zakisheriff/liquid-glass";
 import "@zakisheriff/liquid-glass/styles.css";
-
-const modelImages = [
-  "/images/hero/Huga.webp",
-  "/images/hero/Huga 2.webp",
-  "/images/hero/Huga 3.webp",
-];
 
 const services = [
   { num: "01", label: "Branding" },
@@ -47,15 +41,7 @@ export default function HeroSection() {
   useRefraction(ctaMobileRef, ctaShape);
   usePress(ctaDesktopRef);
   usePress(ctaMobileRef);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const { t } = useLanguage();
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % modelImages.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -177,46 +163,7 @@ export default function HeroSection() {
 
         {/* ========== MIDDLE: MODEL IMAGE ========== */}
         <div className="absolute inset-0 pointer-events-none flex items-end justify-center lg:block z-20 overflow-hidden">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 100 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 1.5, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className={`relative lg:absolute lg:bottom-0 lg:left-[38%]
-              w-[100vw] sm:w-[80vw] h-[65vh] sm:h-[70vh] md:h-[75vh] lg:w-[min(520px,42vw)] lg:h-[82vh]
-              ${currentImageIndex === 0 ? "z-20" : "z-40"} pointer-events-none`}
-          >
-            {/* Glow behind model */}
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none -z-10">
-              <div className="w-[220px] h-[220px] sm:w-[280px] sm:h-[280px] md:w-[350px] md:h-[350px] lg:w-[450px] lg:h-[450px] rounded-full bg-white/[0.03] blur-[60px] sm:blur-[80px] lg:blur-[150px]" />
-            </div>
-
-            <AnimatePresence>
-              <motion.div
-                key={currentImageIndex}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{
-                  opacity: 1,
-                  scale: currentImageIndex === 0 ? 1.08 : 1.0,
-                }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.8, ease: "easeInOut" }}
-                className="absolute inset-0 w-full h-full origin-bottom"
-              >
-                <Image
-                  src={modelImages[currentImageIndex]}
-                  alt={t.hero.photoAlt}
-                  fill
-                  priority={currentImageIndex === 0}
-                  quality={85}
-                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 80vw, 520px"
-                  className="object-contain object-bottom"
-                  style={{
-                    filter: "drop-shadow(0 25px 50px rgba(0,0,0,0.4))",
-                  }}
-                />
-              </motion.div>
-            </AnimatePresence>
-          </motion.div>
+          <HeroImageRotator alt={t.hero.photoAlt} />
         </div>
 
         {/* ========== LEFT SIDE: Description (Desktop only) ========== */}
