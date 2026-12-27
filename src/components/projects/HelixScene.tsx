@@ -8,7 +8,7 @@ import { CardTextureLoader } from "./CardTextureLoader";
 import CurvedCard, { type HelixLayout, type HelixState } from "./CurvedCard";
 import { HELIX_PROJECTS, textureUrl } from "./projectsData";
 
-const { damp, degToRad, lerp, clamp } = THREE.MathUtils;
+const { damp, degToRad, clamp } = THREE.MathUtils;
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // CONFIG: every number that shapes the helix. Tune here to match the reference.
@@ -35,8 +35,8 @@ export const CONFIG = {
     parallax: 0,
   },
   fov: 35,
-  damping: 5, // how fast the helix follows the scroll (higher = snappier, lower = floatier)
-  snapStrength: 0.35, // 0 = free, 1 = hard snap; in between, cards "berth" briefly at the centre
+  damping: 8, // how fast the helix follows the scroll (higher = snappier, lower = floatier)
+  snapStrength: 0.35, // 0 = free, below 1; higher = cards slow down more at the centre
   hoverLift: 0.3, // active card moves this far toward the camera on hover
   velocityTilt: 0.02, // lean per card/second of scroll speed
   maxTilt: 0.06, // radians
@@ -169,9 +169,10 @@ function Rig({
     const s = state.current;
 
     // Scroll → card position. A soft snap pulls the target toward the nearest whole card,
-    // so each card lingers at the centre without the scroll ever being locked.
+    // so each card lingers at the centre without the scroll ever being locked. A sine, not
+    // rounding: rounding jumps to the next card halfway between two.
     const raw = progress.get() * last;
-    const target = lerp(raw, Math.round(raw), CONFIG.snapStrength);
+    const target = raw - (CONFIG.snapStrength * Math.sin(2 * Math.PI * raw)) / (2 * Math.PI);
 
     // Never jump to the target: ease toward it every frame (frame-rate independent damping)
     if (!placed.current) {
