@@ -107,7 +107,8 @@ function Rig({
   }, []);
 
   useFrame((frame, delta) => {
-    const dt = Math.min(delta, 1 / 20);
+    // The clock's first delta is 0, which would turn the velocity below into NaN and hide every card for good
+    const dt = clamp(delta, 1e-4, 1 / 20);
     const s = state.current;
 
     // Scroll → card position. A soft snap pulls the target toward the nearest whole card,
@@ -181,6 +182,9 @@ export default function HelixScene({
       frameloop={running ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       camera={{ fov: CONFIG.fov, position: [0, 0, 12], near: 0.1, far: 100 }}
+      // Measure on resize only. By default every scroll event postpones the first measurement,
+      // so a scene mounted while the page is scrolling stays blank until the scroll stops.
+      resize={{ scroll: false, debounce: 0 }}
       style={{ position: "absolute", inset: 0 }}
     >
       <Suspense fallback={null}>

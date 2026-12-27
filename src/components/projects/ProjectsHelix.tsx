@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
 import { Syne, DM_Mono } from "next/font/google";
@@ -14,9 +13,6 @@ import { prefetchHelix } from "./prefetchHelix";
 import { projectYear } from "@/constants/allProjects";
 import { projectShimmerBlur } from "@/lib/image-placeholder";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-
-// WebGL scene: client only, in its own chunk
-const HelixScene = dynamic(() => import("./HelixScene"), { ssr: false });
 
 const syne = Syne({ subsets: ["latin"], weight: ["600", "700"], display: "swap", preload: false });
 const dmMono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], display: "swap", preload: false });
@@ -141,7 +137,7 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
   const [isMobile, setIsMobile] = useState(false);
   const [running, setRunning] = useState(false);
   // three.js + R3F + the screenshots load only once the section is about to be reached
-  const [sceneMounted, setSceneMounted] = useState(false);
+  const [HelixScene, setHelixScene] = useState<typeof import("./HelixScene").default | null>(null);
 
   // Scroll progress 0 → 1 across the tall wrapper. Lenis drives the real scroll position,
   // so this stays in sync with it.
@@ -167,23 +163,23 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
     return () => observer.disconnect();
   }, [reduced]);
 
-  // Mount the WebGL scene once the section is within ~2500px of the viewport: far enough out
+  // Mount the WebGL scene once the section is within ~5000px of the viewport: far enough out
   // that a visitor who jumps here finds it ready, and never on a page that was just opened.
-  // Once mounted it stays mounted.
+  // Once mounted it stays mounted. The component is kept in state rather than next/dynamic,
+  // whose Suspense fallback would hold the canvas back a few hundred ms more.
   useEffect(() => {
     const el = wrapperRef.current;
-    if (!el || sceneMounted) return;
+    if (!el || HelixScene) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
-        prefetchHelix();
-        setSceneMounted(true);
+        prefetchHelix().then((mod) => mod && setHelixScene(() => mod.default));
       },
-      { rootMargin: "2500px 0px" }
+      { rootMargin: "5000px 0px" }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [reduced, sceneMounted]);
+  }, [reduced, HelixScene]);
 
   // The first scroll is a sign the visitor is heading down: fetch the scene (the Projects nav
   // item does the same on hover, focus, touch and click). Idle, so it stays out of the way
@@ -257,7 +253,7 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
 
           {/* WebGL helix. Until it mounts, this full-size layer stays empty, so nothing shifts. */}
           <div className="absolute inset-0 z-10">
-            {sceneMounted && (
+            {HelixScene && (
               <HelixScene
                 progress={scrollYProgress}
                 hazeColor={c.haze}
