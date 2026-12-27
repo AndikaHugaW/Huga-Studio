@@ -41,6 +41,20 @@ const sfPro = localFont({
   preload: false,
 });
 
+// Used only below the hero (pricing, certificates, FAQ, contact), so not preloaded. These are
+// Fontshare's own files, in the three weights the site uses.
+const satoshi = localFont({
+  src: [
+    { path: "../fonts/SATOSHI/Satoshi-Regular.woff2", weight: "400" },
+    { path: "../fonts/SATOSHI/Satoshi-Medium.woff2", weight: "500" },
+    { path: "../fonts/SATOSHI/Satoshi-Bold.woff2", weight: "700" },
+  ],
+  variable: "--font-satoshi",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+});
+
 export const metadata: Metadata = {
   title: "Andika Huga - Full Stack Developer Portfolio",
   description: "Full Stack Developer with expertise in Web Development and UI/UX Design. Creating modern, performant web applications.",
@@ -69,7 +83,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning style={{ backgroundColor: '#0a0a0a' }}>
-      <body className={`${nippo.className} ${nippo.variable} ${sfPro.variable} ${orbitron.variable} ${dmSans.variable} antialiased`}>
+      <body className={`${nippo.className} ${nippo.variable} ${sfPro.variable} ${satoshi.variable} ${orbitron.variable} ${dmSans.variable} antialiased`}>
         <LanguageProvider>
           <MotionProvider>
             <SmoothScrollProvider>
