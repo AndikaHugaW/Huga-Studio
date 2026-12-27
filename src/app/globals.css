@@ -190,7 +190,8 @@ html[data-defer-sections] main > :nth-child(n + 4) {
 /* Infinite Moving Cards Animation */
 @keyframes scroll {
   to {
-    transform: translate(calc(-50% - 0.5rem));
+    /* Half the list plus half a gap: exactly where the second half starts */
+    transform: translate(calc(-50% - var(--marquee-gap) / 2));
   }
 }
 
