@@ -75,21 +75,27 @@ export default function SmoothScrollProvider({
 
     lenisRef.current = lenis;
     // Mutate in place: consumers hold this object from the first render
-    controlsRef.current.stop = () => lenis.stop();
-    controlsRef.current.start = () => lenis.start();
+    const controls = controlsRef.current;
+    let stopped = false; // asked for by a consumer (an open modal), not by the hidden tab
+    controls.stop = () => {
+      stopped = true;
+      lenis.stop();
+    };
+    controls.start = () => {
+      stopped = false;
+      lenis.start();
+    };
 
-    function raf(time: number) {
+    let frame = requestAnimationFrame(function raf(time: number) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-
-    requestAnimationFrame(raf);
+      frame = requestAnimationFrame(raf);
+    });
 
     // OPTIMASI: Pause saat tab tidak aktif
     const handleVisibilityChange = () => {
       if (document.hidden) {
         lenis.stop();
-      } else {
+      } else if (!stopped) {
         lenis.start();
       }
     };
@@ -97,6 +103,9 @@ export default function SmoothScrollProvider({
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      cancelAnimationFrame(frame);
+      controls.stop = () => {};
+      controls.start = () => {};
       lenis.destroy();
       lenisRef.current = null;
     };
