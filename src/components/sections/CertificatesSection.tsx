@@ -73,14 +73,13 @@ function CinematicCarousel({ setSelectedCert }: CinematicCarouselProps) {
     [cw, step, cardW]
   );
 
-  // Measure container width
+  // Measure container width. The observer reports once right after layout, then on every resize.
   useEffect(() => {
-    const measure = () => {
-      if (containerRef.current) setCw(containerRef.current.offsetWidth);
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    const el = containerRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => setCw(el.offsetWidth));
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   // Snap on mount / resize — instant

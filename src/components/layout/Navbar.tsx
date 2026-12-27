@@ -129,7 +129,7 @@ export default function Navbar() {
         isPillPlacedRef.current = true;
       }
     };
-    place();
+    // Observing reports once before the next paint, so nothing has to force a layout here
     const observer = new ResizeObserver(place);
     observer.observe(container);
     container.querySelectorAll("button").forEach((button) => observer.observe(button));
@@ -139,12 +139,12 @@ export default function Navbar() {
   // SF Pro is not preloaded (see layout.tsx). Fetch it once the page has loaded and the
   // browser is idle, so the mobile menu and /projects open with it already in place.
   useEffect(() => {
-    const family = getComputedStyle(document.body).getPropertyValue("--font-sf-pro").trim();
-    if (!family || !document.fonts) return;
+    if (!document.fonts) return;
     let idleId: number | undefined;
     let timerId: ReturnType<typeof setTimeout> | undefined;
     const fetchFont = () => {
-      document.fonts.load(`1em ${family}`).catch(() => {});
+      const family = getComputedStyle(document.body).getPropertyValue("--font-sf-pro").trim();
+      if (family) document.fonts.load(`1em ${family}`).catch(() => {});
     };
     const schedule = () => {
       if ("requestIdleCallback" in window) idleId = window.requestIdleCallback(fetchFont, { timeout: 3000 });
@@ -209,14 +209,24 @@ export default function Navbar() {
       setActiveSection("projects");
     }
 
-    window.addEventListener("scroll", handleScroll);
+    // At most one measurement per frame
+    let frame: number | undefined;
+    const onScroll = () => {
+      frame ??= requestAnimationFrame(() => {
+        frame = undefined;
+        handleScroll();
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("wheel", releaseClickTarget, { passive: true });
     window.addEventListener("touchmove", releaseClickTarget, { passive: true });
     window.addEventListener("keydown", releaseClickTarget);
     // Initial check
     handleScroll();
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scroll", onScroll);
+      if (frame !== undefined) cancelAnimationFrame(frame);
       window.removeEventListener("wheel", releaseClickTarget);
       window.removeEventListener("touchmove", releaseClickTarget);
       window.removeEventListener("keydown", releaseClickTarget);

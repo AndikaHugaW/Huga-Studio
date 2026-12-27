@@ -26,7 +26,7 @@ export default function Wordmark({ text, show }: { text: string; show: boolean }
       const natural = probe.getBoundingClientRect().width; // width at 100px
       if (natural > 0) setFontSize((box.clientWidth / natural) * 100);
     };
-    fit();
+    // The first report comes before the first paint, without forcing a layout here
     const ro = new ResizeObserver(fit);
     ro.observe(box);
     // Re-fit once the display font has loaded and changed the glyph widths

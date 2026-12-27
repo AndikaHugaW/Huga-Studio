@@ -84,7 +84,7 @@ export default function Footer({ theme = "dark" }: { theme?: "dark" | "light" })
       setHeight(content.offsetHeight);
       setViewport({ w: window.innerWidth, h: window.innerHeight });
     };
-    measure();
+    // The observer reports once right after layout, so there is no need to force one here
     const ro = new ResizeObserver(measure);
     ro.observe(content);
     window.addEventListener("resize", measure);
