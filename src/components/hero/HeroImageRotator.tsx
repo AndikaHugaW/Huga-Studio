@@ -85,11 +85,6 @@ export default function HeroImageRotator({ alt }: { alt: string }) {
         w-[100vw] sm:w-[80vw] h-[65vh] sm:h-[70vh] md:h-[75vh] lg:w-[min(520px,42vw)] lg:h-[82vh]
         ${current === 0 ? "z-20" : "z-40"} pointer-events-none`}
     >
-      {/* Glow behind model */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none -z-10">
-        <div className="w-[220px] h-[220px] sm:w-[280px] sm:h-[280px] md:w-[350px] md:h-[350px] lg:w-[450px] lg:h-[450px] rounded-full bg-white/[0.03] blur-[60px] sm:blur-[80px] lg:blur-[150px]" />
-      </div>
-
       {modelImages.map((src, i) => {
         if (i > 0 && !restMounted) return null;
         const isCurrent = i === current;

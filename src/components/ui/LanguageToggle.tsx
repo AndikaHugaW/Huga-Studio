@@ -11,16 +11,10 @@ const OPTIONS: { value: Language; label: string }[] = [
   { value: "id", label: "ID" },
 ];
 
-// onHero: white text over the hero photo · onLight: on the white/glass navbar · onBlue: inside the blue mobile menu
-type Tone = "onHero" | "onLight" | "onBlue";
+// onLight: on the light/glass navbar · onBlue: inside the blue mobile menu
+type Tone = "onLight" | "onBlue";
 
 const toneStyles: Record<Tone, { track: string; thumb: string; active: string; idle: string }> = {
-  onHero: {
-    track: "border-white/30 bg-white/10 backdrop-blur-md",
-    thumb: "bg-white",
-    active: "text-black",
-    idle: "text-white/80 hover:text-white",
-  },
   onLight: {
     track: "border-black/10 bg-white/60",
     thumb: "bg-[#0066ff]",

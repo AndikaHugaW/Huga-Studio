@@ -109,7 +109,6 @@ export default function Navbar() {
 
   // Detect if we're on a subpage (not landing page)
   const isSubPage = pathname !== "/";
-  const isBlueNav = isScrolled || isSubPage;
   const activeIndex = navItems.findIndex((item) => item.href.substring(1) === activeSection);
 
   // The active pill slides under the active item, and follows it while the items resize
@@ -319,7 +318,7 @@ export default function Navbar() {
               onClick={() => handleNavClick("#home")}
             >
               <Image
-                src={isSubPage || isScrolled ? "/images/logo/Logo2.png" : "/images/logo/Logo.png"}
+                src="/images/logo/Logo2.png"
                 alt="Huga Logo"
                 width={300}
                 height={100}
@@ -368,11 +367,6 @@ export default function Navbar() {
                       isScrolled
                         ? "py-2 px-3 lg:px-5 text-[13px] lg:text-[15px]"
                         : "py-2.5 px-3 lg:px-6 text-[13px] lg:text-base"
-                    } ${
-                      isBlueNav
-                        ? ""
-                        : // Over the hero: white, black under the hover lens
-                          "text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.25)] hover:text-black hover:[text-shadow:none] focus-visible:text-black focus-visible:[text-shadow:none]"
                     }`}
                     magneticStrength={0.2}
                   >
@@ -384,21 +378,17 @@ export default function Navbar() {
                           ? "scale-[1.06] lg:scale-110"
                           : "group-hover:scale-[1.06] lg:group-hover:scale-110 group-focus-visible:scale-[1.06] lg:group-focus-visible:scale-110"
                       } ${
-                      isBlueNav
-                        ? isActive
-                          ? "text-white"
-                          : isScrolled
-                            ? "text-black/80 group-hover:text-black group-active:text-white"
-                            : "text-black/50 group-hover:text-black group-active:text-white"
-                        : isActive
-                          ? "text-white"
-                          : ""
+                      isActive
+                        ? "text-white"
+                        : isScrolled || !isSubPage
+                          ? "text-black/80 group-hover:text-black group-active:text-white"
+                          : "text-black/50 group-hover:text-black group-active:text-white"
                     }`}
                     >
                       {t.nav[item.key]}
                     </span>
                     {/* Pressed: blue right away, before the active pill arrives */}
-                    {isBlueNav && !isActive && (
+                    {!isActive && (
                       <div className="absolute inset-0 rounded-full z-0 opacity-0 group-active:opacity-100 transition-opacity duration-150 bg-[#0066ff]" />
                     )}
                   </MagneticButton>
@@ -419,15 +409,13 @@ export default function Navbar() {
                   scaleX: reduceMotion ? 1 : lensScaleX,
                   scaleY: reduceMotion ? 1 : lensScaleY,
                   ...lensVars,
-                  // Over the hero: a little whiter, so the black label reads through it
-                  ...(isBlueNav ? {} : { "--lg-glass-fill": "rgb(255 255 255 / 0.3)" }),
                 }}
               />
             </div>
 
             {/* Language switch + Contact Me: blue liquid glass button with a white label */}
             <div className="z-10 flex items-center gap-3">
-              <LanguageToggle tone={isBlueNav ? "onLight" : "onHero"} size={isScrolled ? "sm" : "md"} />
+              <LanguageToggle tone="onLight" size={isScrolled ? "sm" : "md"} />
               <GlassButton
                 onClick={() => handleNavClick("#contact")}
                 size={isScrolled ? "md" : "lg"}
@@ -489,7 +477,7 @@ export default function Navbar() {
               onClick={() => handleNavClick("#home")}
             >
               <Image
-                src={isSubPage || isScrolled ? "/images/logo/Logo2.png" : "/images/logo/Logo.png"}
+                src="/images/logo/Logo2.png"
                 alt="Huga Logo"
                 width={300}
                 height={100}
@@ -501,7 +489,7 @@ export default function Navbar() {
             </m.div>
 
             <div className="flex items-center gap-2">
-            <LanguageToggle tone={isScrolled || isSubPage ? "onLight" : "onHero"} size="sm" />
+            <LanguageToggle tone="onLight" size="sm" />
 
             {/* Custom Premium 3-Line Menu Icon */}
             <button
@@ -510,18 +498,16 @@ export default function Navbar() {
               className={`w-10 h-10 rounded-full flex items-center justify-center relative focus:outline-none transition-all duration-300 active:scale-95 border
                 ${isScrolled
                   ? "bg-[#0066ff] border-[#0066ff] hover:bg-[#0055dd]"
-                  : isSubPage
-                    ? "bg-black/5 border-black/10 hover:bg-black/10"
-                    : "bg-white/5 border-white/10 hover:bg-white/10"
+                  : "bg-black/5 border-black/10 hover:bg-black/10"
                 }`}
               aria-label={t.nav.openMenu}
               aria-haspopup="dialog"
               aria-expanded={isMobileMenuOpen}
             >
               <div className="flex flex-col gap-[3.5px] items-end justify-center">
-                <span className={`w-[18px] h-[1.5px] rounded-full transition-all duration-300 ${isSubPage && !isScrolled ? 'bg-black' : 'bg-white'}`} />
-                <span className={`w-[12px] h-[1.5px] rounded-full transition-all duration-300 ${isSubPage && !isScrolled ? 'bg-black' : 'bg-white'}`} />
-                <span className={`w-[16px] h-[1.5px] rounded-full transition-all duration-300 ${isSubPage && !isScrolled ? 'bg-black' : 'bg-white'}`} />
+                <span className={`w-[18px] h-[1.5px] rounded-full transition-all duration-300 ${isScrolled ? 'bg-white' : 'bg-black'}`} />
+                <span className={`w-[12px] h-[1.5px] rounded-full transition-all duration-300 ${isScrolled ? 'bg-white' : 'bg-black'}`} />
+                <span className={`w-[16px] h-[1.5px] rounded-full transition-all duration-300 ${isScrolled ? 'bg-white' : 'bg-black'}`} />
               </div>
             </button>
             </div>
