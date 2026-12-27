@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useInView } from "framer-motion";
 
 interface CountUpProps {
@@ -17,6 +17,13 @@ const easeOutExpo = (t: number): number => {
   return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
 };
 
+// "1262" → "1,262"
+const formatNumber = (val: string) => {
+  const parts = val.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return parts.join('.');
+};
+
 export function CountUp({
   children,
   startOnMount = false,
@@ -26,6 +33,7 @@ export function CountUp({
   trigger,
 }: CountUpProps) {
   const containerRef = useRef<HTMLSpanElement>(null);
+  const numberRef = useRef<HTMLSpanElement>(null);
   // once: false allows the viewport animation to re-trigger when scrolled back in
   const isInView = useInView(containerRef, { once: false, margin: "-50px 0px" });
 
@@ -40,18 +48,21 @@ export function CountUp({
   const decimalMatches = match ? match[1].match(/\.(\d+)/) : null;
   const decimalPlaces = decimalMatches ? decimalMatches[1].length : 0;
 
-  const [displayValue, setDisplayValue] = useState(
-    hasNumber ? (0).toFixed(decimalPlaces) : originalStr
-  );
-
   const isTriggered = trigger !== undefined ? trigger : (startOnMount || isInView);
 
   useEffect(() => {
-    if (!hasNumber) return;
+    const el = numberRef.current;
+    if (!hasNumber || !el) return;
+
+    // Written straight to the DOM: a React render per frame per number is what this avoids.
+    // React never touches the text again, because the zero it renders does not change.
+    const show = (value: number) => {
+      el.textContent = formatNumber(value.toFixed(decimalPlaces));
+    };
 
     if (!isTriggered) {
       // Reset back to 0 when out of view/inactive
-      setDisplayValue((0).toFixed(decimalPlaces));
+      show(0);
       return;
     }
 
@@ -67,7 +78,7 @@ export function CountUp({
         const easeProgress = easeOutExpo(progress);
         const currentValue = easeProgress * targetNumber;
 
-        setDisplayValue(currentValue.toFixed(decimalPlaces));
+        show(currentValue);
 
         if (progress < 1) {
           animationFrameId = requestAnimationFrame(updateCount);
@@ -87,17 +98,11 @@ export function CountUp({
     };
   }, [isTriggered, targetNumber, duration, delay, hasNumber, decimalPlaces]);
 
-  const formatNumber = (val: string) => {
-    const parts = val.split('.');
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    return parts.join('.');
-  };
-
   return (
     <span ref={containerRef} className={`inline-flex items-baseline ${className}`}>
       {hasNumber ? (
         <>
-          <span>{formatNumber(displayValue)}</span>
+          <span ref={numberRef}>{(0).toFixed(decimalPlaces)}</span>
           {suffix && <span className="select-none leading-none">{suffix}</span>}
         </>
       ) : (
