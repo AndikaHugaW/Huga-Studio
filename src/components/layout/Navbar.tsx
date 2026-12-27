@@ -10,6 +10,7 @@ import { usePathname, useRouter } from "next/navigation";
 import MagneticButton from "@/components/ui/MagneticButton";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { showAllSections } from "@/components/providers/DeferredSections";
 import { prefetchHelix } from "@/components/projects/prefetchHelix";
 
 const navItems = [
@@ -278,6 +279,7 @@ export default function Navbar() {
         const section = href.substring(1);
         clickTargetRef.current = section;
         setActiveSection(section);
+        showAllSections();
         element.scrollIntoView({ behavior: "smooth" });
       }
     } else {

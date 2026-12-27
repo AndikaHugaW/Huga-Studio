@@ -3,6 +3,7 @@ import HeroSection from "@/components/hero/HeroSection";
 import CompaniesSection from "@/components/sections/CompaniesSection";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import DeferredSections from "@/components/providers/DeferredSections";
 
 // OPTIMASI: Dynamic imports untuk section yang tidak terlihat saat pertama kali load
 // Ini mengurangi initial JS bundle secara signifikan
@@ -36,22 +37,25 @@ const ContactSection = dynamic(() => import("@/components/sections/ContactSectio
 
 export default function Home() {
   return (
-    <main className="relative">
-      <Navbar />
-      <div id="home">
-        <HeroSection />
-      </div>
-      <CompaniesSection />
-      <WelcomeSection />
-      <PricingSection />
-      <AboutSection />
-      <ProjectsSection />
-      <TestimonialsSection />
-      <ExperienceSection />
-      <CertificatesSection />
-      <FAQSection />
-      <ContactSection />
-      <Footer />
-    </main>
+    <>
+      <DeferredSections />
+      <main className="relative">
+        <Navbar />
+        <div id="home">
+          <HeroSection />
+        </div>
+        <CompaniesSection />
+        <WelcomeSection />
+        <PricingSection />
+        <AboutSection />
+        <ProjectsSection />
+        <TestimonialsSection />
+        <ExperienceSection />
+        <CertificatesSection />
+        <FAQSection />
+        <ContactSection />
+        <Footer />
+      </main>
+    </>
   );
 }

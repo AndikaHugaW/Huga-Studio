@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { m, useScroll, useTransform } from "framer-motion";
 import { CountUp } from "@/components/ui/CountUp";
 import HeroImageRotator from "./HeroImageRotator";
+import { showAllSections } from "@/components/providers/DeferredSections";
 import { usePress, useRefraction, type GlassShape } from "@zakisheriff/liquid-glass";
 import "@zakisheriff/liquid-glass/styles.css";
 
@@ -51,6 +52,7 @@ export default function HeroSection() {
   const handleScrollToContact = () => {
     const element = document.getElementById("contact");
     if (element) {
+      showAllSections();
       element.scrollIntoView({ behavior: "smooth" });
     }
   };
