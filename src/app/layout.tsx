@@ -31,9 +31,10 @@ const nippo = localFont({
   display: "swap",
 });
 
-// Only the mobile menu and /projects use SF Pro, so it is not preloaded. Navbar fetches it
-// once the page has loaded, so the mobile menu, and /projects reached from the home page,
-// open with it already in place.
+// Used by the sections below the hero (welcome, pricing, experience), the mobile menu, the
+// project modal and /projects, never by the hero itself, so it is not preloaded. The file is
+// a subset of sf-regular.otf: Latin, Latin Extended-A, punctuation, currency and arrows. Text
+// with other characters falls back to a system font, so re-subset if a new script is added.
 const sfPro = localFont({
   src: "../fonts/SF-PRO-DISPLAY/sf-regular.woff2",
   variable: "--font-sf-pro",
