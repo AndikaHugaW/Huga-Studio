@@ -126,7 +126,9 @@ export default function FAQSection() {
                   </span>
                 </button>
 
-                <AnimatePresence>
+                {/* Open at mount without animating: framer-motion resets the scroll while it measures
+                    a height, which stopped /#section links halfway */}
+                <AnimatePresence initial={false}>
                   {openIndex === index && (
                     <m.div
                       initial={{ height: 0, opacity: 0 }}
