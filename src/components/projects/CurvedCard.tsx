@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { useFrame, useLoader, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
 import { CardTextureLoader } from "./CardTextureLoader";
 import { textureUrl } from "./projectsData";
 
@@ -20,6 +20,8 @@ export interface HelixState {
   p: number; // damped scroll position in cards: 0 = card 1 centred, 4 = card 5 centred
   velocity: number; // cards per second, smoothed
   hovered: number; // hovered card index, -1 for none
+  dt: number; // seconds this frame advances
+  moving: boolean; // something has not come to rest yet, so another frame is needed
 }
 
 export interface CardTuning {
@@ -30,6 +32,12 @@ export interface CardTuning {
 }
 
 const { damp, clamp, smoothstep } = THREE.MathUtils;
+
+/** Like damp, but lands exactly on the target once closer than `within`, so motion can end. */
+export function dampTo(value: number, target: number, lambda: number, dt: number, within: number) {
+  const next = damp(value, target, lambda, dt);
+  return Math.abs(next - target) <= within ? target : next;
+}
 
 /**
  * Bends a flat plane onto the outside of a vertical cylinder of radius R.
@@ -77,6 +85,7 @@ const fragmentShader = /* glsl */ `
 
   // Cheap blur for out-of-focus cards: a softer mip level plus a ring of 8 taps
   vec3 sampleBlurred(vec2 uv, float amount) {
+    if (amount < 0.002) return texture2D(uMap, uv).rgb; // in focus: the ring would be 1/80 of a texel wide
     float bias = amount * 2.5;
     vec3 color = texture2D(uMap, uv, bias).rgb * 0.2;
     float radius = amount * 0.008;
@@ -153,6 +162,7 @@ export default function CurvedCard({
   onSelect: (index: number) => void;
 }) {
   const texture = useLoader(CardTextureLoader, textureUrl(image));
+  const invalidate = useThree((s) => s.invalidate);
   const groupRef = useRef<THREE.Group>(null);
   const lift = useRef(0);
 
@@ -199,10 +209,10 @@ export default function CurvedCard({
   // t = 0 centred · t > 0 still to come (left, lower) · t < 0 already passed (right, higher)
   const offset = () => index - state.current.p;
 
-  useFrame((_, delta) => {
+  useFrame(() => {
     const group = groupRef.current;
     if (!group) return;
-    const dt = Math.min(delta, 1 / 20);
+    const { dt } = state.current;
     const { R, angleStep, pitch } = layout;
     const t = offset();
 
@@ -211,7 +221,8 @@ export default function CurvedCard({
     // at (R·sin θ, R·cos θ − R) and climbs θ·pitch, so left is lower and right is higher.
     const theta = -t * angleStep;
     const hovered = state.current.hovered === index && Math.abs(t) < 0.5;
-    lift.current = damp(lift.current, hovered ? tuning.hoverLift : 0, 6, dt);
+    const targetLift = hovered ? tuning.hoverLift : 0;
+    lift.current = dampTo(lift.current, targetLift, 6, dt, 5e-4);
     const radial = R + lift.current; // hover pushes the card outward, toward the camera
     group.position.set(radial * Math.sin(theta), theta * pitch, radial * Math.cos(theta) - R);
     group.rotation.y = theta; // always facing out from the axis
@@ -228,9 +239,15 @@ export default function CurvedCard({
 
     // ── Velocity feel: lean and shrink slightly while scrolling fast, settle after ──
     const v = state.current.velocity;
-    group.rotation.z = damp(group.rotation.z, clamp(-v * tuning.velocityTilt, -tuning.maxTilt, tuning.maxTilt), 6, dt);
+    const targetTilt = clamp(-v * tuning.velocityTilt, -tuning.maxTilt, tuning.maxTilt);
+    group.rotation.z = dampTo(group.rotation.z, targetTilt, 6, dt, 1e-4);
     const targetScale = 1 - (1 - tuning.minScale) * Math.min(Math.abs(v) / 2, 1);
-    group.scale.setScalar(damp(group.scale.x, targetScale, 6, dt));
+    group.scale.setScalar(dampTo(group.scale.x, targetScale, 6, dt, 1e-4));
+
+    if (lift.current !== targetLift || group.rotation.z !== targetTilt || group.scale.x !== targetScale) {
+      state.current.moving = true;
+      invalidate();
+    }
   });
 
   const clickable = () => Math.abs(offset()) < 0.5;
@@ -239,10 +256,12 @@ export default function CurvedCard({
     e.stopPropagation();
     if (!clickable()) return;
     state.current.hovered = index;
+    invalidate();
     document.body.style.cursor = "pointer";
   };
   const handleOut = () => {
     if (state.current.hovered === index) state.current.hovered = -1;
+    invalidate();
     document.body.style.cursor = "";
   };
   const handleClick = (e: ThreeEvent<MouseEvent>) => {

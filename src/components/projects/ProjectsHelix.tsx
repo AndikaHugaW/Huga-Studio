@@ -1,10 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Syne, DM_Mono } from "next/font/google";
-import { AnimatePresence, m, useInView, useReducedMotion, useScroll } from "framer-motion";
+import {
+  AnimatePresence,
+  m,
+  useInView,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  type MotionValue,
+} from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import ProjectModal from "@/components/ui/ProjectModal";
 import { type Project } from "@/constants/projects";
@@ -127,15 +136,48 @@ function ReducedList({ theme, onSelect }: { theme: Theme; onSelect: (index: numb
   );
 }
 
+/** Number and title of the centred card. Its own component, so a new card re-renders only this. */
+function ActiveProject({ index, theme }: { index: MotionValue<number>; theme: Theme }) {
+  const c = THEMES[theme];
+  const [active, setActive] = useState(index.get());
+  useMotionValueEvent(index, "change", setActive);
+  const current = HELIX_PROJECTS[active];
+  return (
+    <div className="flex items-end gap-5 md:gap-8 min-w-0">
+      <span className={`text-[11px] md:text-xs tracking-[0.2em] tabular-nums shrink-0 pb-0.5 ${c.muted}`}>
+        {pad(active + 1)} / {pad(HELIX_PROJECTS.length)}
+      </span>
+      <div className="relative h-11 md:h-12 w-[55vw] max-w-md min-w-0">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <m.div
+            key={active}
+            initial={{ y: 8, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -8, opacity: 0 }}
+            transition={{ duration: 0.45, ease: EASE }}
+            className="absolute inset-0 flex flex-col justify-end"
+          >
+            <span className={`truncate text-sm md:text-base tracking-[0.08em] ${c.text}`}>
+              {current.title}
+            </span>
+            <span className={`truncate text-[10px] md:text-[11px] tracking-[0.18em] ${c.muted}`}>
+              {current.category} · {projectYear(current)}
+            </span>
+          </m.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
 export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
   const { t } = useLanguage();
   const c = THEMES[theme];
   const reduced = useReducedMotion();
   const wrapperRef = useRef<HTMLElement>(null);
   const [selected, setSelected] = useState<Project | null>(null);
-  const [active, setActive] = useState(0);
+  const active = useMotionValue(0);
   const [isMobile, setIsMobile] = useState(false);
-  const [running, setRunning] = useState(false);
   // three.js + R3F + the screenshots load only once the section is about to be reached
   const [HelixScene, setHelixScene] = useState<typeof import("./HelixScene").default | null>(null);
 
@@ -151,17 +193,6 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
-
-  // Render the WebGL loop only while the section is on (or near) the screen
-  useEffect(() => {
-    const el = wrapperRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(([entry]) => setRunning(entry.isIntersecting), {
-      rootMargin: "200px 0px",
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [reduced]);
 
   // Mount the WebGL scene once the section is within ~5000px of the viewport: far enough out
   // that a visitor who jumps here finds it ready, and never on a page that was just opened.
@@ -197,7 +228,8 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
     };
   }, []);
 
-  const openProject = (index: number) => setSelected(HELIX_PROJECTS[index]);
+  const openProject = useCallback((index: number) => setSelected(HELIX_PROJECTS[index]), []);
+  const onActiveChange = useCallback((index: number) => active.set(index), [active]);
   const modal = (
     <ProjectModal project={selected} isOpen={selected !== null} onClose={() => setSelected(null)} />
   );
@@ -210,8 +242,6 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
       </>
     );
   }
-
-  const current = HELIX_PROJECTS[active];
 
   return (
     <>
@@ -258,8 +288,7 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
                 progress={scrollYProgress}
                 hazeColor={c.haze}
                 isMobile={isMobile}
-                running={running}
-                onActiveChange={setActive}
+                onActiveChange={onActiveChange}
                 onSelect={openProject}
               />
             )}
@@ -269,30 +298,7 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
           <div
             className={`absolute inset-x-0 bottom-8 md:bottom-10 z-20 flex items-end justify-between gap-6 px-6 md:px-12 lg:px-16 uppercase pointer-events-none ${dmMono.className}`}
           >
-            <div className="flex items-end gap-5 md:gap-8 min-w-0">
-              <span className={`text-[11px] md:text-xs tracking-[0.2em] tabular-nums shrink-0 pb-0.5 ${c.muted}`}>
-                {pad(active + 1)} / {pad(HELIX_PROJECTS.length)}
-              </span>
-              <div className="relative h-11 md:h-12 w-[55vw] max-w-md min-w-0">
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <m.div
-                    key={active}
-                    initial={{ y: 8, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: -8, opacity: 0 }}
-                    transition={{ duration: 0.45, ease: EASE }}
-                    className="absolute inset-0 flex flex-col justify-end"
-                  >
-                    <span className={`truncate text-sm md:text-base tracking-[0.08em] ${c.text}`}>
-                      {current.title}
-                    </span>
-                    <span className={`truncate text-[10px] md:text-[11px] tracking-[0.18em] ${c.muted}`}>
-                      {current.category} · {projectYear(current)}
-                    </span>
-                  </m.div>
-                </AnimatePresence>
-              </div>
-            </div>
+            <ActiveProject index={active} theme={theme} />
 
             {/* Scroll progress */}
             <div className={`hidden sm:flex items-center gap-3 text-[10px] tracking-[0.2em] shrink-0 pb-1 ${c.muted}`}>

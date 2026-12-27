@@ -1,14 +1,14 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import type { MotionValue } from "framer-motion";
 import { CardTextureLoader } from "./CardTextureLoader";
-import CurvedCard, { type HelixLayout, type HelixState } from "./CurvedCard";
+import CurvedCard, { dampTo, type HelixLayout, type HelixState } from "./CurvedCard";
 import { HELIX_PROJECTS, textureUrl } from "./projectsData";
 
-const { damp, degToRad, clamp } = THREE.MathUtils;
+const { degToRad, clamp } = THREE.MathUtils;
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // CONFIG: every number that shapes the helix. Tune here to match the reference.
@@ -58,14 +58,26 @@ function WarmUp({ onReady }: { onReady: () => void }) {
 
   useEffect(() => {
     let left = false;
-    // Idle time is worth waiting for only while the section is still out of reach
-    const idle = () =>
-      new Promise<void>((resolve) => {
+    const context = gl.getContext() as WebGL2RenderingContext;
+    // Resolves once the GPU has finished the previous step and the browser is idle. Asking a
+    // busy GPU anything blocks the page until it answers, so poll a fence instead.
+    // Not worth waiting for when the section is about to be reached.
+    const idle = async () => {
+      const close = () => {
         const { top, bottom } = gl.domElement.getBoundingClientRect();
-        const close = top < window.innerHeight * 2 && bottom > -window.innerHeight;
-        if (close || !window.requestIdleCallback) setTimeout(resolve);
-        else window.requestIdleCallback(() => resolve(), { timeout: 200 });
-      });
+        return top < window.innerHeight * 2 && bottom > -window.innerHeight;
+      };
+      const fence = context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      context.flush();
+      while (fence && !left && !close() && context.getSyncParameter(fence, context.SYNC_STATUS) !== context.SIGNALED) {
+        if (context.isContextLost()) break;
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      context.deleteSync(fence);
+      if (!close() && window.requestIdleCallback) {
+        await new Promise((resolve) => window.requestIdleCallback(resolve, { timeout: 200 }));
+      }
+    };
 
     (async () => {
       await gl.compileAsync(scene, camera);
@@ -137,10 +149,10 @@ function Rig({
   };
 
   const group = useRef<THREE.Group>(null);
-  const state = useRef<HelixState>({ p: 0, velocity: 0, hovered: -1 });
+  const state = useRef<HelixState>({ p: 0, velocity: 0, hovered: -1, dt: 0, moving: false });
   const placed = useRef(false);
   const active = useRef(-1);
-  const { camera, size } = useThree();
+  const { camera, size, gl, invalidate } = useThree();
   const last = HELIX_PROJECTS.length - 1;
 
   // Camera distance so the active card spans cardScreenShare of the width (but never > 60% of the height),
@@ -163,10 +175,27 @@ function Rig({
     document.body.style.cursor = "";
   }, []);
 
+  // Frames are drawn on demand: these start the motion, and useFrame asks for the next
+  // frame until everything has come to rest
+  useEffect(() => {
+    invalidate();
+    const draw = () => invalidate();
+    const canvas = gl.domElement;
+    canvas.addEventListener("pointermove", draw, { passive: true });
+    const unsubscribe = progress.on("change", draw);
+    return () => {
+      canvas.removeEventListener("pointermove", draw);
+      unsubscribe();
+    };
+  }, [gl, invalidate, progress, framing]);
+
+  // Priority -1: runs before the cards, which read the position and dt from the shared state
   useFrame((frame, delta) => {
-    // The clock's first delta is 0, which would turn the velocity below into NaN and hide every card for good
-    const dt = clamp(delta, 1e-4, 1 / 20);
     const s = state.current;
+    // After a rest the clock's delta covers the whole pause, so start with one short step.
+    // Never 0: that would turn the velocity below into NaN and hide every card for good.
+    const dt = s.moving ? clamp(delta, 1e-4, 1 / 20) : 1 / 120;
+    s.dt = dt;
 
     // Scroll → card position. A soft snap pulls the target toward the nearest whole card,
     // so each card lingers at the centre without the scroll ever being locked. A sine, not
@@ -180,8 +209,8 @@ function Rig({
       placed.current = true;
     }
     const previous = s.p;
-    s.p = damp(s.p, target, CONFIG.damping, dt);
-    s.velocity = damp(s.velocity, (s.p - previous) / dt, 8, dt);
+    s.p = dampTo(s.p, target, CONFIG.damping, dt, 1e-4);
+    s.velocity = dampTo(s.velocity, (s.p - previous) / dt, 8, dt, 1e-3);
 
     const nearest = clamp(Math.round(s.p), 0, last);
     if (nearest !== active.current) {
@@ -194,11 +223,14 @@ function Rig({
     // Camera straight in front of the active card, drifting slightly with the mouse
     const px = frame.pointer.x * settings.parallax;
     const py = frame.pointer.y * settings.parallax;
-    camera.position.x = damp(camera.position.x, px, 3, dt);
-    camera.position.y = damp(camera.position.y, py, 3, dt);
+    camera.position.x = dampTo(camera.position.x, px, 3, dt, 5e-4);
+    camera.position.y = dampTo(camera.position.y, py, 3, dt, 5e-4);
     camera.position.z = framing.distance;
     camera.lookAt(0, 0, -settings.R);
-  });
+
+    s.moving = s.p !== target || s.velocity !== 0 || camera.position.x !== px || camera.position.y !== py;
+    if (s.moving) invalidate();
+  }, -1);
 
   return (
     <group ref={group}>
@@ -218,18 +250,17 @@ function Rig({
   );
 }
 
-export default function HelixScene({
+// memo: nothing that changes while scrolling may re-render the canvas
+export default memo(function HelixScene({
   progress,
   hazeColor,
   isMobile,
-  running,
   onActiveChange,
   onSelect,
 }: {
   progress: MotionValue<number>;
   hazeColor: string;
   isMobile: boolean;
-  running: boolean;
   onActiveChange: (index: number) => void;
   onSelect: (index: number) => void;
 }) {
@@ -238,8 +269,8 @@ export default function HelixScene({
   return (
     <Canvas
       dpr={[1, 1.75]}
-      // Paused until the GPU has everything, and while the section is off screen
-      frameloop={warm && running ? "always" : "never"}
+      // Nothing is drawn until the GPU has everything, and then only while something moves
+      frameloop={warm ? "demand" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       camera={{ fov: CONFIG.fov, position: [0, 0, 12], near: 0.1, far: 100 }}
       // Measure on resize only. By default every scroll event postpones the first measurement,
@@ -253,4 +284,4 @@ export default function HelixScene({
       </Suspense>
     </Canvas>
   );
-}
+});
