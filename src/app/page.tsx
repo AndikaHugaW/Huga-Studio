@@ -43,7 +43,7 @@ export default function Home() {
       <DeferredSections />
       <main className="relative">
         <Navbar />
-        <div id="home">
+        <div>
           <HeroSection />
         </div>
         <CompaniesSection />
