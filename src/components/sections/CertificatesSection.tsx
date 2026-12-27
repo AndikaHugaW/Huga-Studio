@@ -43,10 +43,12 @@ interface CinematicCarouselProps {
 }
 
 function CinematicCarousel({ setSelectedCert }: CinematicCarouselProps) {
-  const [activeIdx, setActiveIdx] = useState(0);
+  // The render reads absRef; this state only makes the cards re-render when it changes
+  const [, setActiveIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [cw, setCw] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
+  const isOnScreen = useInView(containerRef);
   const absRef = useRef(MID);
   const dragStartX = useRef(0);
   const dragStartMx = useRef(0);
@@ -91,26 +93,24 @@ function CinematicCarousel({ setSelectedCert }: CinematicCarouselProps) {
     }
   }, [cw]); // eslint-disable-line
 
-  // Auto-slide every 2 seconds
+  // Auto-slide every 2 seconds while the carousel is on screen
   useEffect(() => {
-    if (isPaused || cw === 0) return;
+    if (isPaused || !isOnScreen || cw === 0) return;
     const id = setInterval(() => {
-      setActiveIdx(prev => {
-        const nextLogical = (prev + 1) % certificates.length;
-        const nextAbs = absRef.current + 1;
+      const nextAbs = absRef.current + 1;
+      const nextLogical = nextAbs % certificates.length;
 
-        if (nextAbs >= ITEMS.length - certificates.length) {
-          absRef.current = MID + nextLogical;
-          mx.set(targetX(absRef.current));
-        } else {
-          absRef.current = nextAbs;
-          animate(mx, targetX(nextAbs), { type: "spring", stiffness: 200, damping: 30, mass: 0.7 });
-        }
-        return nextLogical;
-      });
+      if (nextAbs >= ITEMS.length - certificates.length) {
+        absRef.current = MID + nextLogical;
+        mx.set(targetX(absRef.current));
+      } else {
+        absRef.current = nextAbs;
+        animate(mx, targetX(nextAbs), { type: "spring", stiffness: 200, damping: 30, mass: 0.7 });
+      }
+      setActiveIdx(nextLogical);
     }, 2000);
     return () => clearInterval(id);
-  }, [isPaused, cw, targetX]); // eslint-disable-line
+  }, [isPaused, isOnScreen, cw, targetX]); // eslint-disable-line
 
   const clearResume = () => {
     if (resumeTimer.current) {
@@ -118,6 +118,8 @@ function CinematicCarousel({ setSelectedCert }: CinematicCarouselProps) {
       resumeTimer.current = null;
     }
   };
+
+  useEffect(() => clearResume, []);
 
   const scheduleResume = () => {
     clearResume();
