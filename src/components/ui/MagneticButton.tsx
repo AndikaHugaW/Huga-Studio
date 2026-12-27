@@ -9,6 +9,8 @@ interface MagneticButtonProps {
   className?: string;
   style?: React.CSSProperties;
   onClick?: () => void;
+  /** Hover, focus or touch: the visitor is about to use the button */
+  onIntent?: () => void;
   magneticStrength?: number;
   type?: "button" | "submit" | "reset";
   disabled?: boolean;
@@ -19,6 +21,7 @@ export default function MagneticButton({
   className = "",
   style,
   onClick,
+  onIntent,
   magneticStrength = 0.3,
   type = "button",
   disabled = false,
@@ -50,6 +53,8 @@ export default function MagneticButton({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onClick={onClick}
+      onPointerEnter={onIntent}
+      onFocus={onIntent}
       animate={{ x: position.x, y: position.y }}
       transition={{
         type: "spring",

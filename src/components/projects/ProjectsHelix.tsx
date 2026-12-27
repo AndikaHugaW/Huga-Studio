@@ -10,6 +10,7 @@ import { ArrowUpRight } from "lucide-react";
 import ProjectModal from "@/components/ui/ProjectModal";
 import { type Project } from "@/constants/projects";
 import { HELIX_PROJECTS } from "./projectsData";
+import { prefetchHelix } from "./prefetchHelix";
 import { projectYear } from "@/constants/allProjects";
 import { projectShimmerBlur } from "@/lib/image-placeholder";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -166,40 +167,39 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
     return () => observer.disconnect();
   }, [reduced]);
 
-  // Mount the WebGL scene (and start fetching its chunk and textures) at whichever comes first:
-  // - the section is within ~1000px of the viewport, or
-  // - the page has finished loading and the browser is idle, so a visitor who jumps straight
-  //   here (nav link) finds the screenshots ready, as before, without them competing with the hero.
+  // Mount the WebGL scene once the section is within ~2500px of the viewport: far enough out
+  // that a visitor who jumps here finds it ready, and never on a page that was just opened.
   // Once mounted it stays mounted.
   useEffect(() => {
     const el = wrapperRef.current;
     if (!el || sceneMounted) return;
-    let idleId: number | undefined;
-    let timerId: ReturnType<typeof setTimeout> | undefined;
-    let started = false;
-    const mount = () => {
-      if (started) return;
-      started = true;
-      import("./HelixScene").then((mod) => mod.preloadHelixTextures());
-      setSceneMounted(true);
-    };
-    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && mount(), {
-      rootMargin: "1000px 0px",
-    });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        prefetchHelix();
+        setSceneMounted(true);
+      },
+      { rootMargin: "2500px 0px" }
+    );
     observer.observe(el);
-    const whenIdle = () => {
-      if ("requestIdleCallback" in window) idleId = window.requestIdleCallback(mount, { timeout: 4000 });
-      else timerId = setTimeout(mount, 2000);
-    };
-    if (document.readyState === "complete") whenIdle();
-    else window.addEventListener("load", whenIdle, { once: true });
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("load", whenIdle);
-      if (idleId !== undefined) window.cancelIdleCallback(idleId);
-      if (timerId !== undefined) clearTimeout(timerId);
-    };
+    return () => observer.disconnect();
   }, [reduced, sceneMounted]);
+
+  // The first scroll is a sign the visitor is heading down: fetch the scene (the Projects nav
+  // item does the same on hover, focus, touch and click). Idle, so it stays out of the way
+  // of the scroll itself.
+  useEffect(() => {
+    let idleId: number | undefined;
+    const onScroll = () => {
+      if ("requestIdleCallback" in window) idleId = window.requestIdleCallback(prefetchHelix, { timeout: 1000 });
+      else prefetchHelix();
+    };
+    window.addEventListener("scroll", onScroll, { once: true, passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+    };
+  }, []);
 
   const openProject = (index: number) => setSelected(HELIX_PROJECTS[index]);
   const modal = (

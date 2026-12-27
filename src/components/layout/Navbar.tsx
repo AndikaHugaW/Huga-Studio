@@ -10,6 +10,7 @@ import { usePathname, useRouter } from "next/navigation";
 import MagneticButton from "@/components/ui/MagneticButton";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { prefetchHelix } from "@/components/projects/prefetchHelix";
 
 const navItems = [
   { key: "home", href: "#home" },
@@ -266,6 +267,7 @@ export default function Navbar() {
   }, [isMobileMenuOpen]);
 
   const handleNavClick = (href: string) => {
+    if (href === "#projects") prefetchHelix();
     setIsMobileMenuOpen(false);
     // Release the menu scroll lock before starting the smooth scroll
     document.body.style.overflow = "";
@@ -363,6 +365,7 @@ export default function Navbar() {
                   <MagneticButton
                     key={index}
                     onClick={() => handleNavClick(item.href)}
+                    onIntent={item.key === "projects" ? prefetchHelix : undefined}
                     className={`relative rounded-full font-nippo font-normal transition-all duration-300 ${
                       isScrolled
                         ? "py-2 px-3 lg:px-5 text-[13px] lg:text-[15px]"
@@ -583,6 +586,8 @@ export default function Navbar() {
                         animate={{ y: 0 }}
                         transition={{ duration: 0.6, ease: menuEase, delay }}
                         onClick={() => handleNavClick(item.href)}
+                        onPointerEnter={item.key === "projects" ? prefetchHelix : undefined}
+                        onFocus={item.key === "projects" ? prefetchHelix : undefined}
                         aria-current={isActive ? "location" : undefined}
                         className="group relative flex h-[clamp(52px,8.6svh,76px)] w-full items-center justify-between px-4 text-left outline-none"
                       >
