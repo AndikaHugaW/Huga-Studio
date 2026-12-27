@@ -2,7 +2,6 @@ import dynamic from "next/dynamic";
 import HeroSection from "@/components/hero/HeroSection";
 import CompaniesSection from "@/components/sections/CompaniesSection";
 import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import DeferredSections from "@/components/providers/DeferredSections";
 
 // OPTIMASI: Dynamic imports untuk section yang tidak terlihat saat pertama kali load
@@ -32,6 +31,9 @@ const FAQSection = dynamic(() => import("@/components/sections/FAQSection"), {
   loading: () => <div className="min-h-[400px]" />,
 });
 const ContactSection = dynamic(() => import("@/components/sections/ContactSection"), {
+  loading: () => <div className="min-h-[400px]" />,
+});
+const Footer = dynamic(() => import("@/components/layout/Footer"), {
   loading: () => <div className="min-h-[400px]" />,
 });
 

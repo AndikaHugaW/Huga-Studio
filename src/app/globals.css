@@ -69,8 +69,8 @@ html, body {
 }
 
 /* Until the first interaction, skip rendering the sections below the hero and the company
-   logos (all but the footer, which measures itself). See DeferredSections.tsx. */
-html[data-defer-sections] main > :nth-child(n + 4):not(footer) {
+   logos. See DeferredSections.tsx. */
+html[data-defer-sections] main > :nth-child(n + 4) {
   content-visibility: auto;
   contain-intrinsic-size: auto 1100px;
 }
