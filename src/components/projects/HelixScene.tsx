@@ -1,10 +1,10 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
+import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import type { MotionValue } from "framer-motion";
+import { CardTextureLoader } from "./CardTextureLoader";
 import CurvedCard, { type HelixLayout, type HelixState } from "./CurvedCard";
 import { HELIX_PROJECTS, textureUrl } from "./projectsData";
 
@@ -45,7 +45,64 @@ export const CONFIG = {
 
 // Start fetching the screenshots. See prefetchHelix.ts for when this runs.
 export function preloadHelixTextures() {
-  HELIX_PROJECTS.forEach((p) => useTexture.preload(textureUrl(p.image)));
+  HELIX_PROJECTS.forEach((p) => useLoader.preload(CardTextureLoader, textureUrl(p.image)));
+}
+
+/**
+ * Compiles the shaders and uploads every texture before the first frame is drawn, one step
+ * per idle moment, so none of it lands in the middle of a scroll. Rendered after the cards,
+ * inside their Suspense boundary: when its effect runs, all textures are loaded.
+ */
+function WarmUp({ onReady }: { onReady: () => void }) {
+  const { gl, scene, camera } = useThree();
+
+  useEffect(() => {
+    let left = false;
+    // Idle time is worth waiting for only while the section is still out of reach
+    const idle = () =>
+      new Promise<void>((resolve) => {
+        const { top, bottom } = gl.domElement.getBoundingClientRect();
+        const close = top < window.innerHeight * 2 && bottom > -window.innerHeight;
+        if (close || !window.requestIdleCallback) setTimeout(resolve);
+        else window.requestIdleCallback(() => resolve(), { timeout: 200 });
+      });
+
+    (async () => {
+      await gl.compileAsync(scene, camera);
+      const textures = new Set<THREE.Texture>();
+      scene.traverse((object) => {
+        const material = (object as THREE.Mesh).material as THREE.MeshBasicMaterial & THREE.ShaderMaterial;
+        const texture = material?.map ?? material?.uniforms?.uMap.value;
+        if (texture) textures.add(texture);
+      });
+      for (const texture of Array.from(textures)) {
+        await idle();
+        if (left) return;
+        gl.initTexture(texture);
+      }
+      await idle();
+      if (left) return;
+      // Drivers finish a shader on its first draw, so draw everything once, into a single pixel
+      const hidden: THREE.Object3D[] = [];
+      scene.traverse((object) => {
+        object.frustumCulled = false;
+        if (!object.visible) hidden.push(object);
+        object.visible = true;
+      });
+      gl.setScissor(0, 0, 1, 1);
+      gl.setScissorTest(true);
+      gl.render(scene, camera);
+      gl.setScissorTest(false);
+      hidden.forEach((object) => (object.visible = false));
+      scene.traverse((object) => (object.frustumCulled = true));
+      onReady();
+    })();
+    return () => {
+      left = true;
+    };
+  }, [gl, scene, camera, onReady]);
+
+  return null;
 }
 
 function Rig({
@@ -175,11 +232,13 @@ export default function HelixScene({
   onActiveChange: (index: number) => void;
   onSelect: (index: number) => void;
 }) {
+  const [warm, setWarm] = useState(false);
+  const onReady = useCallback(() => setWarm(true), []);
   return (
     <Canvas
       dpr={[1, 1.75]}
-      // Paused entirely while the section is off screen
-      frameloop={running ? "always" : "never"}
+      // Paused until the GPU has everything, and while the section is off screen
+      frameloop={warm && running ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       camera={{ fov: CONFIG.fov, position: [0, 0, 12], near: 0.1, far: 100 }}
       // Measure on resize only. By default every scroll event postpones the first measurement,
@@ -189,6 +248,7 @@ export default function HelixScene({
     >
       <Suspense fallback={null}>
         <Rig progress={progress} hazeColor={hazeColor} isMobile={isMobile} onActiveChange={onActiveChange} onSelect={onSelect} />
+        <WarmUp onReady={onReady} />
       </Suspense>
     </Canvas>
   );

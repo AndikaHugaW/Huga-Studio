@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
+import { useFrame, useLoader, type ThreeEvent } from "@react-three/fiber";
+import { CardTextureLoader } from "./CardTextureLoader";
 import { textureUrl } from "./projectsData";
 
 // Per-layout numbers the card needs (see CONFIG in HelixScene.tsx)
@@ -152,7 +152,7 @@ export default function CurvedCard({
   state: React.MutableRefObject<HelixState>;
   onSelect: (index: number) => void;
 }) {
-  const texture = useTexture(textureUrl(image));
+  const texture = useLoader(CardTextureLoader, textureUrl(image));
   const groupRef = useRef<THREE.Group>(null);
   const lift = useRef(0);
 
@@ -162,8 +162,6 @@ export default function CurvedCard({
   );
 
   const material = useMemo(() => {
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 8;
     const img = texture.image as { width: number; height: number };
     return new THREE.ShaderMaterial({
       uniforms: {
