@@ -10,8 +10,16 @@ const formatter = new Intl.DateTimeFormat("en-GB", {
   hour12: false,
 });
 
-/** Live local time in Solo (WIB, GMT+7), ticking every second. */
-export default function LocalClock({ label, className = "" }: { label: string; className?: string }) {
+/** Live local time in Solo (WIB, GMT+7), ticking every second. `pop` animates the digits that change. */
+export default function LocalClock({
+  label,
+  pop = false,
+  className = "",
+}: {
+  label: string;
+  pop?: boolean;
+  className?: string;
+}) {
   // Empty on the server so the first client render matches; filled after mount
   const [time, setTime] = useState<string | null>(null);
 
@@ -30,10 +38,11 @@ export default function LocalClock({ label, className = "" }: { label: string; c
     };
   }, []);
 
+  const shown = time ?? "--:--:--";
   return (
     <span className={`tabular-nums ${className}`}>
       <span className="sr-only">{label}: </span>
-      <time aria-live="off">{time ?? "--:--:--"}</time> WIB
+      <time aria-live="off">{pop ? [...shown].map((char, i) => <span key={i + char} className="digit">{char}</span>) : shown}</time> WIB
     </span>
   );
 }

@@ -39,6 +39,28 @@ const en = {
     and: "and",
     workflows: "workflows",
     after: " into one clear, flexible workspace.",
+    portraitAlt: "Andika Huga in a white hoodie",
+    role: "Full Stack Developer",
+    experience: ["3+ years of", "experience"],
+    // Short labels for phones and tablets
+    years: "3+ years",
+    checklist: ["Grid & spacing", "Colors & type", "Guidelines"],
+    channels: "Ways to reach Huga",
+    copy: "Copy",
+    message: "Hi Huga, let's work on my",
+    chooseService: "What do you need?",
+    send: "Continue in the contact form",
+    steps: ["Brief", "Design", "Build"],
+    boardColumns: ["To do", "Done"],
+    boardTasks: ["Write brief", "Design site", "Build site"],
+    boardTitle: "Every step on one board",
+    boardNote: "Watch each task move from to do to done.",
+    others: ["You", "Team"],
+    editing: "editing",
+    designTitle: "Design together, live",
+    designNote: "You see every change as it is made.",
+    flowTitle: "From brief to live site",
+    flowNote: "Design, code and database in one flow.",
   },
 
   pricing: {
@@ -181,12 +203,12 @@ const en = {
   },
 
   about: {
-    label: "About",
-    heading:
-      "Driven by a love for clean interfaces, I help brands and businesses stand out and turn their ideas into meaningful digital products.",
-    paragraphs: [
-      "Hi, I'm Huga, a freelance developer and designer with a passion for clean UI, user-centric thinking and thoughtful engineering.",
-      "With over 4 years of experience, I help startups and businesses turn ideas into meaningful visual stories, whether that's a digital product or a timeless brand identity.",
+    // One entry per line. The first line starts with the Huga Studio® wordmark
+    statement: [
+      "— a creative",
+      "studio cultivating bold brands,",
+      "beautiful websites, and ideas",
+      "that refuse to be ordinary.",
     ],
     view: "View",
     workAlt: "work",
@@ -341,7 +363,6 @@ const en = {
   },
 
   footer: {
-    badge: "Got a project?",
     headlineLine1: "Let's build",
     headlineLine2: "something great.",
     cta: "Contact Me",
@@ -446,6 +467,27 @@ const id: Dictionary = {
     and: "dan",
     workflows: "alur kerja",
     after: " dalam satu ruang kerja yang jelas dan fleksibel.",
+    portraitAlt: "Andika Huga memakai hoodie putih",
+    role: "Full Stack Developer",
+    experience: ["3+ tahun", "pengalaman"],
+    years: "3+ tahun",
+    checklist: ["Grid & jarak", "Warna & huruf", "Panduan"],
+    channels: "Cara menghubungi Huga",
+    copy: "Salin",
+    message: "Halo Huga, saya butuh",
+    chooseService: "Apa yang kamu butuhkan?",
+    send: "Lanjutkan di formulir kontak",
+    steps: ["Brief", "Desain", "Bangun"],
+    boardColumns: ["Tugas", "Selesai"],
+    boardTasks: ["Tulis brief", "Desain situs", "Bangun situs"],
+    boardTitle: "Semua di satu papan",
+    boardNote: "Lihat setiap tugas bergerak sampai selesai.",
+    others: ["Kamu", "Tim"],
+    editing: "mengedit",
+    designTitle: "Desain bareng, langsung",
+    designNote: "Setiap perubahan terlihat saat itu juga.",
+    flowTitle: "Dari brief sampai rilis",
+    flowNote: "Desain, kode, dan database dalam satu alur.",
   },
 
   pricing: {
@@ -588,12 +630,11 @@ const id: Dictionary = {
   },
 
   about: {
-    label: "Tentang",
-    heading:
-      "Berangkat dari kecintaan pada antarmuka yang bersih, saya membantu brand dan bisnis tampil menonjol dan mewujudkan ide mereka menjadi produk digital yang bermakna.",
-    paragraphs: [
-      "Halo, saya Huga, developer dan desainer freelance yang menyukai UI yang bersih, pemikiran yang berpusat pada pengguna, dan engineering yang matang.",
-      "Dengan pengalaman lebih dari 4 tahun, saya membantu startup dan bisnis mengubah ide menjadi cerita visual yang bermakna, baik itu produk digital maupun identitas brand yang tak lekang waktu.",
+    statement: [
+      "— studio kreatif",
+      "yang membangun brand berani,",
+      "website yang indah, dan ide",
+      "yang menolak jadi biasa.",
     ],
     view: "Lihat",
     workAlt: "karya",
@@ -748,7 +789,6 @@ const id: Dictionary = {
   },
 
   footer: {
-    badge: "Punya proyek?",
     headlineLine1: "Mari bangun",
     headlineLine2: "sesuatu yang hebat.",
     cta: "Hubungi Saya",

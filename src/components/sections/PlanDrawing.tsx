@@ -15,7 +15,7 @@ const MARK = [
   [[435, 326], [600, 407], [600, 570], [435, 650]],
   [[168, 326], [300, 260], [432, 326], [300, 395]],
 ];
-const mark = (x: number, y: number, scale: number) =>
+export const mark = (x: number, y: number, scale: number) =>
   MARK.map((shape) => `M${shape.map(([px, py]) => `${(x + px * scale).toFixed(2)} ${(y + py * scale).toFixed(2)}`).join("L")}Z`).join("");
 
 type Layer = { lines: string[]; solids: string[] };

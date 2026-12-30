@@ -6,6 +6,7 @@ import { GlassSegmented, usePress, useRefraction, type GlassShape } from "@zakis
 import "@zakisheriff/liquid-glass/styles.css";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { PLAN_CHOSEN } from "@/lib/plan-event";
+import { settle, tilt } from "@/lib/tilt";
 import PlanDrawing from "./PlanDrawing";
 
 // The same three prices apply to every service. Copy lives in the dictionary (pricing.services).
@@ -16,7 +17,7 @@ const PLANS = [
 ];
 const HIGHLIGHTED = 1;
 
-const MAX_TILT = 7; // degrees, at the edge of the card
+const onTilt = tilt(7);
 const buttonShape: GlassShape = { kind: "surface", bezel: 16, thickness: 24 };
 
 const depth = (px: number) => ({ "--depth": `${px}px` }) as React.CSSProperties;
@@ -53,7 +54,6 @@ function PlanButton({ label, choice, highlighted }: { label: string; choice: str
 
 function PlanCard({ service, plan, drawn }: { service: number; plan: number; drawn: boolean }) {
   const { t } = useLanguage();
-  const cardRef = useRef<HTMLDivElement>(null);
   const { name, price } = PLANS[plan];
   const { name: serviceName, plans } = t.pricing.services[service];
   const { description, features } = plans[plan];
@@ -61,32 +61,9 @@ function PlanCard({ service, plan, drawn }: { service: number; plan: number; dra
   const rule = highlighted ? "border-white/25" : "border-black/10";
   const muted = highlighted ? "" : "text-neutral-600";
 
-  // Written straight to the DOM, so moving the pointer re-renders nothing. Mouse only: on touch
-  // the card would tilt while scrolling.
-  const tilt = (e: React.PointerEvent<HTMLElement>) => {
-    const card = cardRef.current;
-    if (!card || e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const box = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - box.left) / box.width - 0.5;
-    const y = (e.clientY - box.top) / box.height - 0.5;
-    card.dataset.tilting = "";
-    card.style.setProperty("--tilt-x", `${-y * 2 * MAX_TILT}deg`);
-    card.style.setProperty("--tilt-y", `${x * 2 * MAX_TILT}deg`);
-  };
-  const settle = () => {
-    const card = cardRef.current;
-    if (!card) return;
-    delete card.dataset.tilting;
-    card.style.removeProperty("--tilt-x");
-    card.style.removeProperty("--tilt-y");
-  };
-
-  // The article stays flat and takes the pointer; only the card inside it tilts, so the edge
-  // never slips out from under the pointer
   return (
-    <article onPointerMove={tilt} onPointerLeave={settle} className="grid md:row-span-6 md:grid-rows-subgrid">
+    <article onPointerMove={onTilt} onPointerLeave={settle} className="grid md:row-span-6 md:grid-rows-subgrid">
       <div
-        ref={cardRef}
         className={`tilt-card grid rounded-[24px] p-7 md:row-span-6 md:grid-rows-subgrid md:p-6 md:max-lg:px-5 lg:px-8 lg:py-[clamp(20px,3vh,36px)] ${
           highlighted ? "bg-[#0066ff] text-white" : "bg-[#f3f4f6]"
         }`}

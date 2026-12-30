@@ -9,63 +9,35 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
+import { JetBrains_Mono } from "next/font/google";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useLenis } from "@/components/providers/SmoothScrollProvider";
+import { EMAIL, SOCIALS } from "@/constants/contact";
+import { HUGA_LOGO } from "@/constants/hugaLogo";
 import LanguageToggle from "@/components/ui/LanguageToggle";
-import MagneticButton from "./footer/MagneticButton";
 import RollLink from "./footer/RollLink";
 import LocalClock from "./footer/LocalClock";
 import Wordmark from "./footer/Wordmark";
 
-const EMAIL = "andikahuga34@gmail.com";
 const SCROLL_DURATION = 1.6;
 
-const SOCIALS = [
-  { label: "GitHub", href: "https://github.com/andikahuga" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/andika-huga-widyatama-737413246" },
-  { label: "Instagram", href: "https://www.instagram.com/huga_studio/" },
-  { label: "WhatsApp", href: "https://wa.me/6287821930072" },
-];
+// This footer only
+const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap", preload: false });
 
-const THEMES = {
-  dark: { "--footer-bg": "#0a0a0a", "--footer-fg": "#ffffff", "--footer-line": "rgba(255,255,255,0.1)" },
-  light: { "--footer-bg": "#fafafa", "--footer-fg": "#0a0a0a", "--footer-line": "rgba(0,0,0,0.08)" },
-} as const;
+const COLORS = { "--footer-bg": "#e1e1e1", "--footer-line": "#bcbcbc" } as CSSProperties;
 
-// Very fine grain, tiled
-const GRAIN =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
-
-/** "+" on the top-left grid intersection of a cell, as in the Contact section. */
-function Plus() {
-  return (
-    <span
-      aria-hidden
-      className="pointer-events-none absolute top-[-1px] left-[-1px] z-10 select-none text-[11px] leading-none text-[color:var(--footer-fg)] opacity-40"
-    >
-      +
-    </span>
-  );
-}
+const FOCUS =
+  "outline-none focus-visible:ring-2 focus-visible:ring-[#0066ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--footer-bg)]";
 
 function Cell({ children, className = "" }: { children?: ReactNode; className?: string }) {
-  return (
-    <div className={`relative bg-[var(--footer-bg)] px-6 xl:px-10 ${className}`}>
-      <Plus />
-      {children}
-    </div>
-  );
+  return <div className={`bg-[var(--footer-bg)] px-4 md:px-6 ${className}`}>{children}</div>;
 }
 
-function Label({ children }: { children: ReactNode }) {
-  return (
-    <span className="block font-mono text-xs font-bold uppercase tracking-[0.18em] text-[color:var(--footer-fg)] opacity-45">
-      {children}
-    </span>
-  );
-}
+const Label = ({ children }: { children: ReactNode }) => <span className="block text-xs uppercase text-black/65">{children}</span>;
 
-export default function Footer({ theme = "dark" }: { theme?: "dark" | "light" }) {
+const ROW = "grid gap-px border-t border-[color:var(--footer-line)] bg-[var(--footer-line)]";
+
+export default function Footer() {
   const { t } = useLanguage();
   const lenis = useLenis();
   const reduced = useReducedMotion() ?? false;
@@ -99,10 +71,10 @@ export default function Footer({ theme = "dark" }: { theme?: "dark" | "light" })
   const parallax = !reduced && viewport.w >= 768;
   const reveal = parallax && height > 0 && height <= viewport.h;
 
-  // Parallax while the footer is uncovered
+  // Parallax while the footer is uncovered. One taller than the screen is read while it moves, so it moves less
   const { scrollYProgress } = useScroll({ target: outerRef, offset: ["start end", "end end"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["-30%", "0%"]);
-  const opacity = useTransform(scrollYProgress, [0, 1], [0.4, 1]);
+  const y = useTransform(scrollYProgress, [0, 1], [reveal ? "-30%" : "-8%", "0%"]);
+  const opacity = useTransform(scrollYProgress, [0, reveal ? 1 : 0.5], [0.4, 1]);
 
   const wordmarkShow = useInView(outerRef, { once: true, amount: 0.35 });
 
@@ -143,8 +115,8 @@ export default function Footer({ theme = "dark" }: { theme?: "dark" | "light" })
 
   return (
     <footer
-      style={THEMES[theme] as CSSProperties}
-      className="relative z-0 -mt-10 bg-[var(--footer-bg)] text-[color:var(--footer-fg)]"
+      style={COLORS}
+      className={`relative z-0 -mt-10 bg-[var(--footer-bg)] shadow-[0_1px_0_#e1e1e1] text-neutral-950 ${mono.className}`}
     >
       {/* Reveal shell: clips a sticky copy of the footer that is pinned to the
           bottom of the viewport, so the page above lifts off it. */}
@@ -165,46 +137,44 @@ export default function Footer({ theme = "dark" }: { theme?: "dark" | "light" })
         >
           <div className={reveal ? "sticky" : undefined} style={reveal ? { top: viewport.h - height, height } : undefined}>
             <m.div ref={contentRef} style={parallax ? { y, opacity } : undefined} className="relative">
-              {/* Grain */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 opacity-[0.035] mix-blend-overlay"
-                style={{ backgroundImage: GRAIN }}
-              />
+              <div className="mx-auto max-w-[1560px] px-4 pb-4 pt-14 md:px-10 md:pb-10 md:pt-20">
+                <div className="border-x border-b border-[color:var(--footer-line)]">
+                  {/* Contact */}
+                  <div className={`${ROW} lg:grid-cols-4`}>
+                    <Cell className="py-7">
+                      <span className="flex items-center gap-2.5">
+                        <svg aria-hidden="true" viewBox="104 86 432 468" className="h-9 w-auto" fill="currentColor">
+                          {HUGA_LOGO.map(({ points }) => (
+                            <path key={points[0].join()} d={`M${points.join("L")}Z`} />
+                          ))}
+                        </svg>
+                        <span className="font-nippo text-lg font-bold leading-[1.05]">
+                          Huga
+                          <br />
+                          Studio
+                        </span>
+                      </span>
+                    </Cell>
 
-              <div className="relative mx-auto max-w-[1800px] border-x border-[color:var(--footer-line)] pt-10">
-                {/* ━━ 1 · CTA ━━ */}
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-px bg-[var(--footer-line)] border-t border-[color:var(--footer-line)]">
-                  <Cell className="pt-10 pb-6 lg:pb-10">
-                    <span className="flex items-center gap-1.5 font-mono text-sm font-bold uppercase tracking-widest opacity-60">
-                      <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#0066ff]" />
-                      14&nbsp;&nbsp;{t.footer.badge}
-                    </span>
-                  </Cell>
-
-                  <Cell className="lg:col-span-3 pt-6 lg:pt-10 pb-10">
-                    <h2 className="font-nippo font-extrabold uppercase leading-[0.9] tracking-tighter text-[clamp(2.75rem,11vw,4rem)] md:text-[clamp(3rem,7vw,5.5rem)] lg:text-[clamp(3.5rem,6.6vw,7.75rem)]">
-                      <span className="block">{t.footer.headlineLine1}</span>
-                      <span className="block opacity-40">{t.footer.headlineLine2}</span>
-                    </h2>
-
-                    <div className="mt-10 lg:mt-12 flex flex-col md:flex-row md:items-center gap-8 md:gap-14">
-                      <MagneticButton href="#contact" label={t.footer.cta} onClick={scrollToHash} />
-
+                    <Cell className="py-7 lg:col-span-2">
+                      <h2 className="text-lg font-bold leading-tight tracking-[-0.02em] md:text-xl">
+                        {t.footer.headlineLine1} {t.footer.headlineLine2}
+                      </h2>
+                      {/* Reads like a filled-in field; a click copies the address */}
                       <div className="relative">
                         <a
                           href={`mailto:${EMAIL}`}
                           onClick={copyEmail}
                           aria-label={`${t.footer.copyEmail}: ${EMAIL}`}
-                          className="group relative inline-block break-all font-nippo text-[clamp(1.25rem,4.5vw,2rem)] lg:text-[clamp(1.5rem,2.2vw,2.5rem)] tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-[#0066ff] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--footer-bg)]"
+                          className={`group mt-6 flex items-center justify-between gap-4 border-b border-black/45 pb-3 text-sm transition-colors duration-300 hover:border-[#0066ff] md:text-base ${FOCUS}`}
                         >
-                          {EMAIL}
-                          <span
-                            aria-hidden
-                            className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-current transition-transform duration-500 ease-[cubic-bezier(0.215,0.61,0.355,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none"
-                          />
+                          <span className="min-w-0 break-all">{EMAIL}</span>
+                          <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-black/65 transition-colors duration-300 group-hover:text-[#0066ff]" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
+                            <rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1.5" />
+                            <path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2" />
+                          </svg>
                         </a>
-                        <div role="status" aria-live="polite" className="absolute left-0 top-full mt-3">
+                        <div role="status" className="absolute right-0 top-full mt-2">
                           <AnimatePresence>
                             {copied && (
                               <m.span
@@ -212,7 +182,7 @@ export default function Footer({ theme = "dark" }: { theme?: "dark" | "light" })
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0 }}
                                 transition={{ duration: 0.25 }}
-                                className="inline-block rounded-full bg-[#0066ff] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white"
+                                className="inline-block bg-[#0066ff] px-2 py-1 text-xs leading-none text-white"
                               >
                                 {t.footer.copied}
                               </m.span>
@@ -220,117 +190,110 @@ export default function Footer({ theme = "dark" }: { theme?: "dark" | "light" })
                           </AnimatePresence>
                         </div>
                       </div>
-                    </div>
-                  </Cell>
-                </div>
+                    </Cell>
 
-                {/* ━━ 2 · Info ━━ */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-px bg-[var(--footer-line)] border-t border-[color:var(--footer-line)]">
-                  <Cell className="py-7">
-                    <nav aria-label={t.footer.navigation}>
-                      <Label>{t.footer.navigation}</Label>
-                      <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-1.5 text-base">
-                        {navLinks.map((link) => (
-                          <li key={link.label}>
-                            <RollLink href={link.href} onClick={scrollToHash}>
-                              {link.label}
+                    <Cell className="flex flex-col justify-between gap-5 py-7 lg:items-end">
+                      <span className="text-xs uppercase text-black/65 lg:text-right">*{t.footer.available}</span>
+                      {/* The cut corners would clip a focus ring, so focus darkens the button instead */}
+                      <a
+                        href="#contact"
+                        onClick={scrollToHash}
+                        className="flex h-12 items-center justify-center rounded-md bg-[#0066ff] px-9 text-sm font-bold uppercase text-white outline-none transition-colors duration-300 [clip-path:polygon(12px_0,100%_0,100%_calc(100%-12px),calc(100%-12px)_100%,0_100%,0_12px)] hover:bg-neutral-950 focus-visible:bg-neutral-950"
+                      >
+                        {t.footer.cta}
+                      </a>
+                    </Cell>
+                  </div>
+
+                  {/* Links */}
+                  <div className={`${ROW} grid-cols-2 lg:grid-cols-4`}>
+                    <Cell className="py-7 lg:pb-12">
+                      <nav aria-label={t.footer.navigation}>
+                        <Label>{t.footer.navigation}</Label>
+                        <ul className="mt-5 grid gap-x-6 gap-y-1.5 text-sm font-medium xl:grid-cols-2">
+                          {navLinks.map((link) => (
+                            <li key={link.label}>
+                              <RollLink href={link.href} onClick={scrollToHash} className="py-0.5">
+                                {link.label}
+                              </RollLink>
+                            </li>
+                          ))}
+                        </ul>
+                      </nav>
+                    </Cell>
+
+                    <Cell className="py-7 lg:pb-12">
+                      <Label>{t.footer.location}</Label>
+                      <div className="mt-5 flex flex-col gap-2.5 text-sm font-medium">
+                        <span>{t.footer.city}</span>
+                        <LocalClock label={t.footer.localTime} />
+                      </div>
+                    </Cell>
+
+                    <Cell className="py-7 lg:pb-12">
+                      <Label>{t.footer.more}</Label>
+                      <div className="mt-5 flex flex-col items-start gap-5 text-sm font-medium">
+                        <LanguageToggle size="sm" />
+                        <button
+                          type="button"
+                          onClick={() => lenis?.scrollTo(0, { duration: SCROLL_DURATION })}
+                          className={`group inline-flex items-center gap-2 py-0.5 text-left ${FOCUS}`}
+                        >
+                          {t.footer.backToTop}
+                          <span aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none">
+                            ↑
+                          </span>
+                        </button>
+                      </div>
+                    </Cell>
+
+                    <Cell className="py-7 text-right lg:pb-12">
+                      <Label>{t.footer.social}</Label>
+                      <ul className="mt-5 flex flex-col gap-1.5 text-sm font-medium uppercase">
+                        {SOCIALS.map((s) => (
+                          <li key={s.label}>
+                            <RollLink
+                              href={s.href}
+                              external
+                              newTabLabel={t.footer.newTab}
+                              className="py-0.5"
+                              trailing={
+                                <span aria-hidden="true" className="inline-block transition-transform duration-[400ms] group-hover:rotate-45 motion-reduce:transition-none">
+                                  ↗
+                                </span>
+                              }
+                            >
+                              {s.label}
                             </RollLink>
                           </li>
                         ))}
                       </ul>
-                    </nav>
-                  </Cell>
+                    </Cell>
+                  </div>
 
-                  <Cell className="py-7">
-                    <Label>{t.footer.social}</Label>
-                    <ul className="mt-5 flex flex-col gap-1.5 text-base">
-                      {SOCIALS.map((s) => (
-                        <li key={s.label}>
-                          <RollLink
-                            href={s.href}
-                            external
-                            newTabLabel={t.footer.newTab}
-                            trailing={
-                              <span
-                                aria-hidden
-                                className="inline-block opacity-50 transition-transform duration-[400ms] ease-[cubic-bezier(0.215,0.61,0.355,1)] group-hover:rotate-45 group-hover:opacity-100 motion-reduce:transition-none"
-                              >
-                                ↗
-                              </span>
-                            }
-                          >
-                            {s.label}
-                          </RollLink>
-                        </li>
-                      ))}
-                    </ul>
-                  </Cell>
+                  {/* Legal */}
+                  <div className={`${ROW} grid-cols-1 text-xs uppercase text-black/65 md:grid-cols-4`}>
+                    <Cell className="flex flex-wrap gap-x-10 gap-y-2 py-6 md:col-span-2">
+                      <span>&copy; {year} Huga Studio</span>
+                      <span>{t.footer.credit}</span>
+                    </Cell>
+                    <Cell className="max-md:hidden" />
+                    <Cell className="py-5 md:text-right">
+                      <a href="#" className={`inline-block py-1 transition-colors hover:text-black ${FOCUS}`}>
+                        {t.footer.privacy}
+                      </a>
+                    </Cell>
+                  </div>
 
-                  <Cell className="py-7">
-                    <Label>{t.footer.location}</Label>
-                    <div className="mt-5 flex flex-col gap-1.5 text-base">
-                      <span>{t.footer.city}</span>
-                      <LocalClock label={t.footer.localTime} className="font-mono text-sm opacity-70" />
-                      <span className="mt-4 inline-flex items-center gap-2.5 text-sm">
-                        <span className="relative flex h-2 w-2">
-                          <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
-                          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                        </span>
-                        <span className="opacity-80">{t.footer.available}</span>
-                      </span>
-                    </div>
-                  </Cell>
-
-                  <Cell className="py-7">
-                    <Label>{t.footer.more}</Label>
-                    <div className="mt-5 flex flex-col items-start gap-6">
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm opacity-70">{t.footer.language}</span>
-                        <LanguageToggle tone={theme === "dark" ? "onBlue" : "onLight"} size="sm" />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => lenis?.scrollTo(0, { duration: SCROLL_DURATION })}
-                        className="group inline-flex items-center gap-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-[#0066ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--footer-bg)] rounded-sm"
-                      >
-                        <span className="relative block overflow-hidden">
-                          <span className="block transition-transform duration-[400ms] ease-[cubic-bezier(0.215,0.61,0.355,1)] group-hover:-translate-y-full motion-reduce:transition-none motion-reduce:transform-none">
-                            {t.footer.backToTop}
-                          </span>
-                          <span
-                            aria-hidden
-                            className="absolute inset-x-0 top-full block transition-transform duration-[400ms] ease-[cubic-bezier(0.215,0.61,0.355,1)] group-hover:-translate-y-full motion-reduce:hidden"
-                          >
-                            {t.footer.backToTop}
-                          </span>
-                        </span>
-                        <span aria-hidden className="transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none">
-                          ↑
-                        </span>
-                      </button>
-                    </div>
-                  </Cell>
-                </div>
-
-                {/* ━━ 3 · Wordmark ━━ */}
-                <div className="relative border-t border-[color:var(--footer-line)] px-3 md:px-4">
-                  <Plus />
-                  <Wordmark text="HUGA STUDIO" show={wordmarkShow || reduced} />
-                </div>
-
-                {/* ━━ 4 · Legal ━━ */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-[var(--footer-line)] border-t border-[color:var(--footer-line)] font-mono text-xs uppercase tracking-widest">
-                  <Cell className="py-5 opacity-100">
-                    <span className="opacity-50">&copy; {year} Huga Studio</span>
-                  </Cell>
-                  <Cell className="py-5 md:text-center">
-                    <span className="opacity-50">{t.footer.credit}</span>
-                  </Cell>
-                  <Cell className="py-5 md:text-right">
-                    <a href="#" className="opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100">
-                      {t.footer.privacy}
-                    </a>
-                  </Cell>
+                  {/* The name on two lines, marked at its four corners */}
+                  <div className="relative">
+                    <span className="sr-only">Huga Studio</span>
+                    <Wordmark text="HUGA" show={wordmarkShow || reduced} />
+                    <Wordmark text="STUDIO" show={wordmarkShow || reduced} />
+                    {["left-0.5 top-0.5 md:left-1 md:top-1 xl:left-3 xl:top-3", "right-0.5 top-0.5 md:right-1 md:top-1 xl:right-3 xl:top-3", "bottom-0.5 left-0.5 md:bottom-1 md:left-1 xl:bottom-3 xl:left-3", "bottom-0.5 right-0.5 md:bottom-1 md:right-1 xl:bottom-3 xl:right-3"].map((corner) => (
+                      <span key={corner} aria-hidden="true" className={`absolute h-1 w-1 bg-[#0066ff] md:h-1.5 md:w-1.5 xl:h-2.5 xl:w-2.5 ${corner}`} />
+                    ))}
+                  </div>
                 </div>
               </div>
             </m.div>

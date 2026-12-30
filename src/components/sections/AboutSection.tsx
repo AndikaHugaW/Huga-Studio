@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { projectShimmerBlur } from "@/lib/image-placeholder";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { mark } from "@/components/sections/PlanDrawing";
 
 const EASE = [0.76, 0, 0.24, 1] as const;
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
@@ -20,43 +21,6 @@ const SERVICE_IMAGES = [
 
 type Service = { title: string; tags: string; image: string };
 
-/* Splits text into words that each slide up from behind a mask. */
-function MaskedWords({
-  text,
-  show,
-  delay = 0,
-  stagger = 0.025,
-  duration = 0.9,
-}: {
-  text: string;
-  show: boolean;
-  delay?: number;
-  stagger?: number;
-  duration?: number;
-}) {
-  const words = text.split(" ");
-  return (
-    <>
-      {words.map((word, i) => (
-        <span key={i}>
-          {/* indent reset: inline-blocks inherit the heading's text-indent */}
-          <span className="inline-block overflow-hidden align-top pb-[0.12em] -mb-[0.12em] [text-indent:0]">
-            <m.span
-              className="inline-block will-change-transform [text-indent:0]"
-              initial={false}
-              animate={show ? { y: "0%" } : { y: "110%" }}
-              transition={{ duration, ease: EASE_OUT, delay: delay + i * stagger }}
-            >
-              {word}
-            </m.span>
-          </span>
-          {i < words.length - 1 ? " " : null}
-        </span>
-      ))}
-    </>
-  );
-}
-
 /* A single line that slides up from behind a mask. */
 function MaskedLine({
   children,
@@ -69,13 +33,14 @@ function MaskedLine({
   delay?: number;
   className?: string;
 }) {
+  const reduced = useReducedMotion();
   return (
     <span className={`block overflow-hidden pb-[0.1em] -mb-[0.1em] ${className}`}>
       <m.span
         className="block will-change-transform"
         initial={false}
         animate={show ? { y: "0%" } : { y: "110%" }}
-        transition={{ duration: 0.8, ease: EASE_OUT, delay }}
+        transition={reduced ? { duration: 0 } : { duration: 0.8, ease: EASE_OUT, delay }}
       >
         {children}
       </m.span>
@@ -200,52 +165,36 @@ export default function AboutSection() {
   const services: Service[] = t.about.services.map((s, i) => ({ ...s, image: SERVICE_IMAGES[i] }));
   const reduced = useReducedMotion() ?? false;
   const introRef = useRef<HTMLDivElement>(null);
-  const introInView = useInView(introRef, { once: true, amount: 0.3 });
-  const showIntro = reduced || introInView;
-  const s = reduced ? 0 : 1; // collapses delays when motion is reduced
+  const show = useInView(introRef, { once: true, amount: 0.3 });
 
   return (
     <section id="about" className="relative bg-white text-neutral-900 font-nippo">
-      {/* ══════════════════════════════════════════════
-          INTRO (text lives in the right half)
-          ══════════════════════════════════════════════ */}
-      <div ref={introRef} className="grid grid-cols-1 md:grid-cols-2 pt-24 md:pt-32 pb-24 md:pb-40">
-        <div className="hidden md:block" />
-
-        <div className="px-6 md:px-6 md:pr-12 lg:pr-24">
-          {/* Label */}
-          <m.div
-            className="flex items-center gap-3 mb-16 md:mb-36"
-            initial={false}
-            animate={{ opacity: showIntro ? 1 : 0, y: showIntro ? 0 : 10 }}
-            transition={{ duration: 0.6 * s, ease: EASE_OUT }}
-          >
-            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-neutral-100 text-neutral-500 text-xs leading-none">
-              .
-            </span>
-            <span className="text-base text-neutral-900">{t.about.label}</span>
-          </m.div>
-
-          {/* Heading */}
-          <h2 className="text-[clamp(2rem,3.2vw,3.75rem)] leading-[1.08] tracking-[-0.03em] font-normal text-neutral-950 max-w-[16em] [text-indent:0] md:[text-indent:3.6em]">
-            <MaskedWords text={t.about.heading} show={showIntro} delay={0.1 * s} stagger={0.035 * s} duration={reduced ? 0 : 1} />
-          </h2>
-
-          {/* Body */}
-          <div className="mt-12 md:mt-16 flex flex-col gap-7 max-w-[25rem] font-satoshi text-lg md:text-xl leading-[1.35] tracking-[-0.02em] text-neutral-900">
-            {t.about.paragraphs.map((p, i) => (
-              <p key={i}>
-                <MaskedWords
-                  text={p}
-                  show={showIntro}
-                  delay={(0.8 + i * 0.35) * s}
-                  stagger={0.012 * s}
-                  duration={reduced ? 0 : 0.8}
-                />
-              </p>
-            ))}
-          </div>
-        </div>
+      {/* One centred statement: a tight, medium grotesk instead of the site's display face */}
+      <div
+        ref={introRef}
+        className="px-4 pb-24 pt-32 text-center font-sf-pro-medium text-neutral-800 md:pb-[10vw] md:pt-[max(9rem,11vw)]"
+      >
+        <h2 className="whitespace-nowrap text-[6.4vw] leading-[1.08] tracking-[-0.035em] md:text-[min(4.8vw,6rem)]">
+          {t.about.statement.map((line, i) => (
+            <MaskedLine key={line} show={show} delay={i * 0.08}>
+              {i === 0 && (
+                <>
+                  <span className="sr-only">Huga Studio®</span>
+                  <span aria-hidden>
+                    {/* The mark stands in for the H. Its corners are pointed, so it overshoots the cap
+                        height (0.705em) a little at both ends to look as tall as the letters */}
+                    <svg viewBox="0 0 600 650" fill="currentColor" className="mr-[0.05em] inline h-[0.82em] w-auto align-[-0.055em]">
+                      <path d={mark(0, 0, 1)} />
+                    </svg>
+                    uga Studio
+                    <span className="relative -top-[0.28em] text-[0.72em]">®</span>
+                  </span>{" "}
+                </>
+              )}
+              {line}
+            </MaskedLine>
+          ))}
+        </h2>
       </div>
 
       {/* ══════════════════════════════════════════════

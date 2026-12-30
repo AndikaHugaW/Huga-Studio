@@ -139,6 +139,488 @@ html[data-defer-sections] main > :nth-child(n + 4) {
 .tilt-card[data-tilting] > * {
   transform: translateZ(var(--depth, 0px));
 }
+/* A soft light that follows the pointer over a tilting card */
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle 240px at var(--glare-x, 50%) var(--glare-y, 50%), rgb(255 255 255 / 0.28), transparent 75%);
+  transition: opacity 0.3s ease;
+}
+.tilt-card[data-tilting] > .tilt-glare {
+  opacity: 1;
+}
+
+/* Welcome section cards (WelcomeSection.tsx). Timings adapted from transitions.dev: texts reveal,
+   notification badge, checkbox check, icon swap, text states swap, tabs sliding, number pop-in.
+   A set plays when its data-active turns true and resets when it turns false. --i is the card's
+   place in the order, --d an extra delay for a part inside it. */
+.card-set {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.card-set .card-in,
+.card-set .rise,
+.card-set .pop,
+.card-set .emerge,
+.card-set .zoom {
+  transition: opacity 0.2s ease, translate 0s 0.2s, scale 0s 0.2s, filter 0s 0.2s;
+}
+.card-set .card-in {
+  opacity: 0;
+  translate: 0 28px;
+  scale: 0.96;
+  filter: blur(6px);
+}
+.card-set .rise {
+  opacity: 0;
+  translate: 0 12px;
+  filter: blur(3px);
+}
+.card-set .pop {
+  opacity: 0;
+  scale: 0.5;
+}
+/* Slides in from --from, a distance in its own size */
+.card-set .emerge {
+  opacity: 0;
+  translate: var(--from);
+}
+.card-set .zoom {
+  scale: 1.14;
+}
+.card-set[data-active="true"] :is(.card-in, .rise, .pop, .emerge, .zoom) {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  filter: blur(0);
+  transition: 0.65s var(--ease) calc(var(--i, 0) * 80ms + var(--d, 0ms));
+  transition-property: opacity, translate, scale, filter;
+}
+.card-set[data-active="true"] .pop {
+  transition-timing-function: ease, var(--ease), var(--spring), var(--ease);
+}
+.card-set[data-active="true"] .zoom {
+  transition-duration: 1.2s;
+}
+
+.card-set .tilt-card[data-tilting] {
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.07), 0 30px 50px -26px rgb(0 0 0 / 0.35);
+}
+
+/* The portrait: its details hover, and the dot on the mark sends out a ring */
+.card-set[data-active="true"] .float { animation: float 5s ease-in-out infinite; }
+@keyframes float {
+  50% { translate: 0 -5px; }
+}
+.ping-dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  opacity: 0;
+}
+.card-set[data-active="true"] .ping-dot::before { animation: ping-dot 2.4s ease-out 1.2s infinite; }
+@keyframes ping-dot {
+  0% { opacity: 0.6; }
+  70%, 100% { opacity: 0; scale: 3.2; }
+}
+
+/* The artboard: Huga drags a frame and types the heading, You fills in the picture, Team colours
+   the button, and it starts over. The plain styles are the finished page, so that is what shows
+   without the animation. Positions are percent of the 228 x 142 page. */
+.design {
+  --play: 10s 0.9s infinite both;
+}
+.design-cursor { pointer-events: none; }
+/* left and top, not translate: his frame is resized by layout, and both must stay in the same frame */
+.cursor-huga { left: 42%; top: 40.5%; }
+.cursor-you { translate: 82% 57%; }
+.cursor-team { translate: 18% 79%; }
+.card-set[data-active="true"] .cursor-huga { animation: cursor-huga var(--play) cubic-bezier(0.65, 0, 0.35, 1); }
+.card-set[data-active="true"] .cursor-you { animation: cursor-you var(--play) cubic-bezier(0.65, 0, 0.35, 1); }
+.card-set[data-active="true"] .cursor-team { animation: cursor-team var(--play) cubic-bezier(0.65, 0, 0.35, 1); }
+.card-set[data-active="true"] .design-frame { animation: design-frame var(--play) cubic-bezier(0.65, 0, 0.35, 1); }
+.card-set[data-active="true"] .design-tag { animation: design-tag var(--play) ease; }
+.card-set[data-active="true"] .design-line { animation: design-type var(--play) linear, design-clear var(--play) linear; }
+.card-set[data-active="true"] .design-line + .design-line { animation-name: design-type-2, design-clear; }
+.card-set[data-active="true"] .design-picture { animation: design-picture var(--play) ease; }
+.card-set[data-active="true"] .design-hill { animation: design-hill var(--play) ease; }
+.card-set[data-active="true"] .design-button { animation: design-button var(--play) ease; }
+@keyframes cursor-huga {
+  0%, 100% { left: 52%; top: 66%; }
+  7% { left: 3.5%; top: 24%; }
+  17%, 19% { left: 57.5%; top: 54%; }
+  26%, 93% { left: 42%; top: 40.5%; }
+}
+@keyframes cursor-you {
+  0%, 38%, 100% { translate: 86% 76%; }
+  46% { translate: 72% 40%; }
+  54%, 93% { translate: 82% 57%; }
+}
+@keyframes cursor-team {
+  0%, 56%, 100% { translate: 46% 80%; }
+  64%, 67% { translate: 24% 75%; }
+  74%, 93% { translate: 18% 79%; }
+}
+@keyframes design-frame {
+  0%, 7% { width: 0; height: 0; opacity: 0; }
+  7.1% { width: 0; height: 0; opacity: 1; }
+  17%, 93% { width: 54%; height: 30%; opacity: 1; }
+  96%, 100% { width: 54%; height: 30%; opacity: 0; }
+}
+@keyframes design-tag {
+  0%, 16% { opacity: 0; }
+  19%, 100% { opacity: 1; }
+}
+@keyframes design-type {
+  0%, 21% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(9); }
+  29%, 100% { clip-path: inset(0); }
+}
+@keyframes design-type-2 {
+  0%, 29% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(11); }
+  38%, 100% { clip-path: inset(0); }
+}
+@keyframes design-clear {
+  0%, 93% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+@keyframes design-picture {
+  0%, 46% { opacity: 0; }
+  51%, 93% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+@keyframes design-hill {
+  0%, 46% { translate: 0 60%; }
+  56%, 100% { translate: 0 0; }
+}
+@keyframes design-button {
+  0%, 64% { background-color: #c4c8ce; scale: 1; }
+  65.5% { background-color: #c4c8ce; scale: 0.9; }
+  68%, 93% { background-color: #0a0a0a; scale: 1; }
+  96%, 100% { background-color: #c4c8ce; scale: 1; }
+}
+
+/* The task board: a hand takes the first task to Done, the next task moves up, and it starts over.
+   The plain styles are the finished board. A move is one task plus the gaps in between. */
+.board {
+  --play: 8s 1s infinite both;
+  --right: calc(100% + 2 * var(--pad) + var(--between));
+  --down: calc(100% + var(--gap));
+}
+.board .board-drag { translate: var(--right) var(--down); }
+.board .board-next { translate: 0 calc(-1 * var(--down)); }
+.board :is(.count-before, .hand-closed) { opacity: 0; }
+.card-set[data-active="true"] .board-drag { animation: board-drag var(--play) cubic-bezier(0.65, 0, 0.35, 1); }
+.card-set[data-active="true"] .board-next { animation: board-next var(--play) cubic-bezier(0.22, 1, 0.36, 1); }
+.card-set[data-active="true"] .board-target { animation: board-target var(--play) ease; }
+.card-set[data-active="true"] .board-hand { animation: board-hand var(--play) cubic-bezier(0.65, 0, 0.35, 1); }
+.card-set[data-active="true"] .hand-closed { animation: board-held var(--play) step-end; }
+.card-set[data-active="true"] .hand-open { animation: board-free var(--play) step-end; }
+.card-set[data-active="true"] .count-after { animation: board-counted var(--play) step-end; }
+.card-set[data-active="true"] .count-before { animation: board-uncounted var(--play) step-end; }
+
+@keyframes board-drag {
+  0%, 13% { translate: 0 0; rotate: 0deg; opacity: 1; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.07), 0 1px 3px rgb(0 0 0 / 0.06); }
+  16% { translate: 0 0; rotate: -3deg; box-shadow: 0 0 0 1.5px #0066ff, 0 12px 22px -8px rgb(0 0 0 / 0.28); }
+  37% { translate: var(--right) var(--down); rotate: -3deg; box-shadow: 0 0 0 1.5px #0066ff, 0 12px 22px -8px rgb(0 0 0 / 0.28); }
+  41%, 90% { translate: var(--right) var(--down); rotate: 0deg; opacity: 1; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.07), 0 1px 3px rgb(0 0 0 / 0.06); }
+  93% { translate: var(--right) var(--down); opacity: 0; }
+  93.1%, 96% { translate: 0 0; opacity: 0; }
+  100% { translate: 0 0; opacity: 1; }
+}
+@keyframes board-next {
+  0%, 40% { translate: 0 0; }
+  48%, 90% { translate: 0 calc(-1 * var(--down)); }
+  96%, 100% { translate: 0 0; }
+}
+@keyframes board-target {
+  0%, 24%, 42%, 100% { background-color: #f3f4f6; }
+  32%, 38% { background-color: #dfebff; }
+}
+@keyframes board-hand {
+  0% { translate: 70px 60px; opacity: 0; }
+  4% { opacity: 1; }
+  11%, 43% { translate: 0 0; opacity: 1; }
+  52%, 100% { translate: -50px 46px; opacity: 0; }
+}
+@keyframes board-held {
+  0% { opacity: 0; }
+  13% { opacity: 1; }
+  40%, 100% { opacity: 0; }
+}
+@keyframes board-free {
+  0% { opacity: 1; }
+  13% { opacity: 0; }
+  40%, 100% { opacity: 1; }
+}
+@keyframes board-counted {
+  0% { opacity: 0; }
+  40% { opacity: 1; }
+  93%, 100% { opacity: 0; }
+}
+@keyframes board-uncounted {
+  0% { opacity: 1; }
+  40% { opacity: 0; }
+  93%, 100% { opacity: 1; }
+}
+
+/* The wires between the brief and the tools uncover from the top */
+.card-set .wire {
+  clip-path: inset(0 0 100% 0);
+}
+.card-set[data-active="true"] .wire {
+  clip-path: inset(0);
+  transition: clip-path 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.35s;
+}
+
+/* One loop: a pulse runs from the brief into the hub, then out to the tools, which light up */
+.flow {
+  --loop: 3.6s linear 1.4s infinite;
+}
+.flow [class^="pulse"] {
+  stroke-dasharray: 22 200;
+  stroke-dashoffset: 24;
+}
+.flow .hub {
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 2px 8px rgb(0 102 255 / 0.16);
+}
+.card-set[data-active="true"] .flow .pulse-in { animation: pulse-in var(--loop); }
+.card-set[data-active="true"] .flow .pulse-out { animation: pulse-out var(--loop); }
+.card-set[data-active="true"] .flow .hub { animation: hub-receive var(--loop); }
+.card-set[data-active="true"] .flow .arrive { animation: arrive var(--loop); }
+@keyframes pulse-in {
+  22%, 100% { stroke-dashoffset: -102; }
+}
+@keyframes pulse-out {
+  0%, 20% { stroke-dashoffset: 24; }
+  58%, 100% { stroke-dashoffset: -102; }
+}
+@keyframes hub-receive {
+  12%, 45% { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 2px 8px rgb(0 102 255 / 0.16); }
+  22% { box-shadow: 0 0 0 1px rgb(0 102 255 / 0.3), 0 0 0 6px rgb(0 102 255 / 0.12); }
+}
+@keyframes arrive {
+  0%, 46%, 100% { opacity: 0.6; }
+  56%, 84% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .float, .ping-dot::before, .flow *, .design *, .board * { animation: none !important; }
+}
+
+/* Checkbox and step marks: the box fills, then the check draws */
+.check-mark {
+  transition: background-color 0.15s var(--ease) var(--d, 0ms), box-shadow 0.15s var(--ease) var(--d, 0ms);
+}
+.check-mark path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset 0.15s var(--ease), opacity 0s 0.15s;
+}
+[data-checked="true"] > .check-mark path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 0.35s var(--ease) var(--d, 0ms), opacity 0s var(--d, 0ms);
+}
+[data-checked="true"] > .check-mark {
+  animation: check-pop 0.35s var(--spring) var(--d, 0ms);
+}
+@keyframes check-pop {
+  40% { scale: 1.22; }
+}
+
+/* Two states on the same spot, crossing through a blur */
+.swap > * {
+  grid-area: 1 / 1;
+  opacity: 0;
+  filter: blur(4px);
+  transition: 0.3s var(--ease);
+  transition-property: opacity, translate, scale, filter;
+}
+.swap > [data-on="true"] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  filter: blur(0);
+}
+.swap-text > [data-on="false"] {
+  translate: 0 0.35em;
+}
+.swap-icon > [data-on="false"] {
+  scale: 0.25;
+}
+
+/* A digit that changed drops in; the others stay put (each is keyed by its value) */
+.digit {
+  display: inline-block;
+  animation: digit-in 0.4s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+@keyframes digit-in {
+  from {
+    opacity: 0;
+    translate: 0 -0.5em;
+    filter: blur(2px);
+  }
+}
+
+/* Phones and tablets: the three sets share one grid of two cards, the headline and two cards. The
+   right column hangs a little lower at the top and the left one a little higher at the bottom. */
+@media not all and (min-width: 1024px) {
+  .card-stage {
+    --card-w: clamp(142px, calc((100% - 10px) / 2), 260px);
+    --card-h: clamp(132px, calc((100svh - 282px) / 2), 200px);
+    --turn: 0.45;
+    height: min(calc(100svh - 94px), calc(2 * var(--card-h) + 260px));
+    max-width: 760px;
+  }
+  .slot-tl, .slot-tr, .slot-bl, .slot-br { width: var(--card-w); height: var(--card-h); }
+  .slot-tl { top: 0; left: 0; }
+  .slot-tr { top: 8px; right: 0; }
+  .slot-bl { bottom: 8px; left: 0; }
+  .slot-br { bottom: 0; right: 0; }
+  .slot-square { width: min(var(--card-w), var(--card-h)); height: auto; }
+
+  /* Only transform and opacity move here: no blur, and lighter versions of the loops that would
+     repaint or change a size */
+  .card-set :is(.card-in, .rise, .pop, .emerge, .zoom, .swap > *) { filter: none !important; }
+  .card-set .digit { animation-name: digit-in-compact; }
+  .card-set .wire { clip-path: none; opacity: 0; }
+  .card-set[data-active="true"] .wire { clip-path: none; opacity: 1; transition: opacity 0.6s ease 0.6s; }
+  .card-set .check-mark { transition: none; }
+  .card-set .check-mark path { stroke-dashoffset: 0; transition: opacity 0.2s ease; }
+
+  /* The artboard, with Huga and You. They stop further apart, so their names never touch */
+  .cursor-huga { left: 0; top: 0; translate: 22% 52%; }
+  .cursor-you { translate: 80% 12%; }
+  .design-frame { transform-origin: 0 0; }
+  .card-set[data-active="true"] .cursor-huga { animation-name: cursor-huga-compact; }
+  .card-set[data-active="true"] .cursor-you { animation-name: cursor-you-compact; }
+  .card-set[data-active="true"] .design-frame { animation-name: design-frame-compact; }
+  .card-set[data-active="true"] .design-line { animation: design-line-compact var(--play) ease; }
+  .card-set[data-active="true"] .design-line + .design-line { animation-name: design-line-2-compact; }
+  .card-set[data-active="true"] .design-button { animation: none; }
+
+  /* The board: the blue ring and the tint are layers that fade */
+  .board-drag::after,
+  .board-target::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .board-drag::after { box-shadow: 0 0 0 1.5px #0066ff, 0 12px 22px -8px rgb(0 0 0 / 0.28); }
+  .board-target { position: relative; }
+  .board-target::before { background: #dfebff; }
+  .card-set[data-active="true"] .board-drag { animation-name: board-drag-compact; }
+  .card-set[data-active="true"] .board-drag::after { animation: board-ring-compact var(--play) ease; }
+  .card-set[data-active="true"] .board-target { animation: none; }
+  .card-set[data-active="true"] .board-target::before { animation: board-tint-compact var(--play) ease; }
+
+  /* The flow lights up wire by wire instead of sending a pulse along them */
+  .flow [class^="pulse"] { stroke-dasharray: none; opacity: 0; }
+  .flow .hub::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 1px rgb(0 102 255 / 0.3), 0 0 0 5px rgb(0 102 255 / 0.12);
+    opacity: 0;
+  }
+  .card-set[data-active="true"] .flow .pulse-in { animation-name: light-in; }
+  .card-set[data-active="true"] .flow .hub { animation: none; }
+  .card-set[data-active="true"] .flow .hub::after { animation: light-hub var(--loop); }
+  .card-set[data-active="true"] .flow .pulse-out { animation-name: light-out; }
+}
+/* Tablets have the height for taller cards */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .card-stage { --card-h: clamp(132px, calc((100svh - 282px) / 2), 240px); }
+}
+/* A phone on its side: the first card of the state on the left, the second on the right */
+@media (max-height: 499.98px) and (min-width: 500px) and (max-width: 1023.98px) {
+  .card-stage {
+    --card-w: clamp(142px, 30%, 260px);
+    --card-h: min(220px, calc(100svh - 106px));
+    height: calc(100svh - 94px);
+    max-width: none;
+  }
+  .card-stage h2 { max-width: calc(100% - 2 * var(--card-w) - 32px); }
+  .slot-tl, .slot-tr { top: calc(50% - var(--card-h) / 2); }
+  .slot-bl, .slot-br { display: none; }
+}
+/* Too low for two rows of cards and too narrow for one card on each side */
+@media (max-height: 459.98px) and (max-width: 499.98px) {
+  .card-set { display: none; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 1023.98px) {
+  .card-set :is(.card-in, .rise, .pop, .emerge, .zoom, .swap > *) { translate: none !important; scale: none !important; }
+  .card-set :is(.digit, .check-mark), .board-drag::after, .board-target::before, .hub::after { animation: none !important; }
+}
+@keyframes digit-in-compact {
+  from { opacity: 0; translate: 0 -0.5em; }
+}
+@keyframes cursor-huga-compact {
+  0%, 100% { translate: 40% 72%; }
+  7% { translate: 3.5% 24%; }
+  17%, 19% { translate: 57.5% 54%; }
+  26%, 93% { translate: 22% 52%; }
+}
+@keyframes cursor-you-compact {
+  0%, 38%, 100% { translate: 87% 74%; }
+  46% { translate: 80% 28%; }
+  54%, 93% { translate: 80% 12%; }
+}
+@keyframes design-frame-compact {
+  0%, 7% { transform: scale(0); opacity: 0; }
+  7.1% { transform: scale(0); opacity: 1; }
+  17%, 93% { transform: scale(1); opacity: 1; }
+  96%, 100% { transform: scale(1); opacity: 0; }
+}
+@keyframes design-line-compact {
+  0%, 21% { opacity: 0; }
+  25%, 93% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+@keyframes design-line-2-compact {
+  0%, 27% { opacity: 0; }
+  31%, 93% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+@keyframes board-drag-compact {
+  0%, 13% { translate: 0 0; rotate: 0deg; opacity: 1; }
+  16% { translate: 0 0; rotate: -3deg; }
+  37% { translate: var(--right) var(--down); rotate: -3deg; }
+  41%, 90% { translate: var(--right) var(--down); rotate: 0deg; opacity: 1; }
+  93% { translate: var(--right) var(--down); opacity: 0; }
+  93.1%, 96% { translate: 0 0; opacity: 0; }
+  100% { translate: 0 0; opacity: 1; }
+}
+@keyframes board-ring-compact {
+  0%, 13%, 41%, 100% { opacity: 0; }
+  16%, 37% { opacity: 1; }
+}
+@keyframes board-tint-compact {
+  0%, 24%, 42%, 100% { opacity: 0; }
+  32%, 38% { opacity: 1; }
+}
+@keyframes light-in {
+  0%, 24%, 100% { opacity: 0; }
+  8%, 16% { opacity: 1; }
+}
+@keyframes light-hub {
+  0%, 12%, 45%, 100% { opacity: 0; }
+  22% { opacity: 1; }
+}
+@keyframes light-out {
+  0%, 24%, 80%, 100% { opacity: 0; }
+  40%, 62% { opacity: 1; }
+}
 
 @layer utilities {
   .text-balance {

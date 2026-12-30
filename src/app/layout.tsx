@@ -42,6 +42,15 @@ const sfPro = localFont({
   preload: false,
 });
 
+// The About statement only. Its own family, so existing `font-sf-pro` text keeps its weight.
+// Same subset as sf-regular.woff2.
+const sfProMedium = localFont({
+  src: "../fonts/SF-PRO-DISPLAY/sf-medium.woff2",
+  variable: "--font-sf-pro-medium",
+  display: "swap",
+  preload: false,
+});
+
 // Every description on the site. Not preloaded: the hero's own text only fades in after 1.2s, by
 // which time the font has loaded. These are
 // Fontshare's own files, in the three weights the site uses.
@@ -85,7 +94,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning style={{ backgroundColor: '#0a0a0a' }}>
-      <body className={`${nippo.className} ${nippo.variable} ${sfPro.variable} ${satoshi.variable} ${orbitron.variable} ${dmSans.variable} antialiased`}>
+      <body className={`${nippo.className} ${nippo.variable} ${sfPro.variable} ${sfProMedium.variable} ${satoshi.variable} ${orbitron.variable} ${dmSans.variable} antialiased`}>
         <LanguageProvider>
           <MotionProvider>
             <SmoothScrollProvider>
