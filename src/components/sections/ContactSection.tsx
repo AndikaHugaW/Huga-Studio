@@ -1,9 +1,10 @@
 "use client";
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useInView } from "framer-motion";
 import Link from "next/link";
+import { PLAN_CHOSEN } from "@/lib/plan-event";
 
 export default function ContactSection() {
   const ref = useRef(null);
@@ -12,6 +13,23 @@ export default function ContactSection() {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { t } = useLanguage();
+  const chosenPlan = useRef("");
+
+  // Puts the plan chosen in the pricing section on the first line of the message. Choosing another
+  // plan replaces that line; anything the visitor typed stays.
+  useEffect(() => {
+    const onPlanChosen = (e: Event) => {
+      const previous = chosenPlan.current;
+      const next = `${(e as CustomEvent<string>).detail}\n`;
+      chosenPlan.current = next;
+      setFormData((data) => {
+        const typed = previous && data.message.startsWith(previous) ? data.message.slice(previous.length) : data.message;
+        return { ...data, message: next + typed };
+      });
+    };
+    window.addEventListener(PLAN_CHOSEN, onPlanChosen);
+    return () => window.removeEventListener(PLAN_CHOSEN, onPlanChosen);
+  }, []);
 
   const isComplete =
     formData.name.trim() !== "" &&

@@ -47,38 +47,134 @@ const en = {
     titleLine2: "Digital Product Journey",
     description:
       "From brand identity to scalable digital products, we help startups and businesses build memorable experiences that drive growth, engagement, and long-term success.",
-    getStarted: "Get Started",
     startingFrom: "Starting from",
     perProject: "/project",
-    plans: [
+    choose: "Choose",
+    servicesLabel: "Choose a service",
+    // One entry per tab. Each has three plans, in order: Basic, Pro, Enterprise.
+    services: [
       {
-        plan: "Brand Identity",
-        description: "Perfect for businesses looking to establish a strong and memorable brand presence.",
-        features: [
-          "Logo Design & Visual Identity",
-          "Brand Color & Typography System",
-          "Social Media Brand Assets",
-          "Brand Guidelines Document",
+        name: "Logo",
+        plans: [
+          {
+            description: "A finished mark, ready to use.",
+            features: [
+              "Logo design",
+              "Color, black and white versions",
+              "SVG, PNG and PDF files",
+            ],
+          },
+          {
+            description: "The mark, plus the rules that keep it consistent.",
+            features: [
+              "Everything in Basic",
+              "Construction grid and clear space",
+              "Brand colors and typography",
+              "Brand guidelines document",
+            ],
+          },
+          {
+            description: "A full identity for print, screen and social.",
+            features: [
+              "Everything in Pro",
+              "Business card and letterhead",
+              "App icon and social media assets",
+              "Templates your team can edit",
+            ],
+          },
         ],
       },
       {
-        plan: "Product Design",
-        description: "Designed for companies that need intuitive, conversion-focused digital experiences.",
-        features: [
-          "User Research & Strategy",
-          "Wireframing & User Flow",
-          "High-Fidelity UI Design",
-          "Interactive Prototypes",
+        name: "UI UX",
+        plans: [
+          {
+            description: "One key screen, from wireframe to final design.",
+            features: [
+              "Wireframe",
+              "High-fidelity UI design",
+              "Figma source file",
+            ],
+          },
+          {
+            description: "A complete user flow you can click through.",
+            features: [
+              "Everything in Basic",
+              "User research and user flow",
+              "Interactive prototype",
+              "Mobile and desktop layouts",
+            ],
+          },
+          {
+            description: "A design system your product can grow on.",
+            features: [
+              "Everything in Pro",
+              "Component library",
+              "Usability testing",
+              "Developer handoff",
+            ],
+          },
         ],
       },
       {
-        plan: "Development",
-        description: "End-to-end development solutions built for performance, scalability, and growth.",
-        features: [
-          "Responsive Website Development",
-          "Mobile App Development",
-          "API & Backend Integration",
-          "Performance Optimization",
+        name: "Website",
+        plans: [
+          {
+            description: "A single landing page, live on your domain.",
+            features: [
+              "Responsive landing page",
+              "Contact form",
+              "Basic SEO setup",
+            ],
+          },
+          {
+            description: "A multi-page site you can update yourself.",
+            features: [
+              "Everything in Basic",
+              "Multiple pages",
+              "CMS to edit your content",
+              "Performance optimization",
+            ],
+          },
+          {
+            description: "A web app with accounts, data and an admin side.",
+            features: [
+              "Everything in Pro",
+              "Database and API integration",
+              "User login and admin dashboard",
+              "Post-launch support",
+            ],
+          },
+        ],
+      },
+      {
+        name: "Mobile App",
+        plans: [
+          {
+            description: "A clickable prototype to test your idea.",
+            features: [
+              "Core app screens",
+              "Clickable prototype",
+              "Preview on your own phone",
+            ],
+          },
+          {
+            description: "A working app for iOS and Android.",
+            features: [
+              "Everything in Basic",
+              "iOS and Android build",
+              "Login and push notifications",
+              "App store submission",
+            ],
+          },
+          {
+            description: "An app with its own backend and admin side.",
+            features: [
+              "Everything in Pro",
+              "Backend and admin dashboard",
+              "Payment integration",
+              "Post-launch support",
+            ],
+          },
         ],
       },
     ],
@@ -358,38 +454,134 @@ const id: Dictionary = {
     titleLine2: "Perjalanan Produk Digital",
     description:
       "Dari identitas brand hingga produk digital yang skalabel, kami membantu startup dan bisnis membangun pengalaman berkesan yang mendorong pertumbuhan, keterlibatan, dan kesuksesan jangka panjang.",
-    getStarted: "Mulai Sekarang",
     startingFrom: "Mulai dari",
     perProject: "/proyek",
-    plans: [
+    choose: "Pilih",
+    servicesLabel: "Pilih layanan",
+    // One entry per tab. Each has three plans, in order: Basic, Pro, Enterprise.
+    services: [
       {
-        plan: "Identitas Brand",
-        description: "Cocok untuk bisnis yang ingin membangun kehadiran brand yang kuat dan mudah diingat.",
-        features: [
-          "Desain Logo & Identitas Visual",
-          "Sistem Warna & Tipografi Brand",
-          "Aset Brand untuk Media Sosial",
-          "Dokumen Panduan Brand",
+        name: "Logo",
+        plans: [
+          {
+            description: "Satu logo jadi yang siap dipakai.",
+            features: [
+              "Desain logo",
+              "Versi berwarna, hitam, dan putih",
+              "File SVG, PNG, dan PDF",
+            ],
+          },
+          {
+            description: "Logo beserta aturan agar tampil konsisten.",
+            features: [
+              "Semua yang ada di Basic",
+              "Grid konstruksi dan ruang aman logo",
+              "Warna dan tipografi brand",
+              "Dokumen panduan brand",
+            ],
+          },
+          {
+            description: "Identitas lengkap untuk cetak, layar, dan media sosial.",
+            features: [
+              "Semua yang ada di Pro",
+              "Kartu nama dan kop surat",
+              "Ikon aplikasi dan aset media sosial",
+              "Template yang bisa diedit tim Anda",
+            ],
+          },
         ],
       },
       {
-        plan: "Desain Produk",
-        description: "Dirancang untuk perusahaan yang butuh pengalaman digital intuitif dan berfokus pada konversi.",
-        features: [
-          "Riset Pengguna & Strategi",
-          "Wireframe & Alur Pengguna",
-          "Desain UI High-Fidelity",
-          "Prototipe Interaktif",
+        name: "UI UX",
+        plans: [
+          {
+            description: "Satu layar utama, dari wireframe sampai desain akhir.",
+            features: [
+              "Wireframe",
+              "Desain UI high-fidelity",
+              "File sumber Figma",
+            ],
+          },
+          {
+            description: "Satu alur pengguna lengkap yang bisa diklik.",
+            features: [
+              "Semua yang ada di Basic",
+              "Riset dan alur pengguna",
+              "Prototipe interaktif",
+              "Tampilan mobile dan desktop",
+            ],
+          },
+          {
+            description: "Design system untuk produk yang terus berkembang.",
+            features: [
+              "Semua yang ada di Pro",
+              "Pustaka komponen",
+              "Uji kegunaan",
+              "Serah terima ke developer",
+            ],
+          },
         ],
       },
       {
-        plan: "Pengembangan",
-        description: "Solusi pengembangan menyeluruh yang dibangun untuk performa, skalabilitas, dan pertumbuhan.",
-        features: [
-          "Pengembangan Website Responsif",
-          "Pengembangan Aplikasi Mobile",
-          "Integrasi API & Backend",
-          "Optimasi Performa",
+        name: "Website",
+        plans: [
+          {
+            description: "Satu landing page yang tayang di domain Anda.",
+            features: [
+              "Landing page responsif",
+              "Formulir kontak",
+              "Pengaturan SEO dasar",
+            ],
+          },
+          {
+            description: "Website multihalaman yang bisa Anda perbarui sendiri.",
+            features: [
+              "Semua yang ada di Basic",
+              "Beberapa halaman",
+              "CMS untuk mengubah konten",
+              "Optimasi performa",
+            ],
+          },
+          {
+            description: "Aplikasi web dengan akun, data, dan panel admin.",
+            features: [
+              "Semua yang ada di Pro",
+              "Integrasi database dan API",
+              "Login pengguna dan dashboard admin",
+              "Dukungan setelah rilis",
+            ],
+          },
+        ],
+      },
+      {
+        name: "Mobile App",
+        plans: [
+          {
+            description: "Prototipe yang bisa diklik untuk menguji ide Anda.",
+            features: [
+              "Layar utama aplikasi",
+              "Prototipe yang bisa diklik",
+              "Pratinjau di ponsel Anda",
+            ],
+          },
+          {
+            description: "Aplikasi yang berjalan di iOS dan Android.",
+            features: [
+              "Semua yang ada di Basic",
+              "Versi iOS dan Android",
+              "Login dan notifikasi push",
+              "Pengajuan ke app store",
+            ],
+          },
+          {
+            description: "Aplikasi dengan backend dan panel admin sendiri.",
+            features: [
+              "Semua yang ada di Pro",
+              "Backend dan dashboard admin",
+              "Integrasi pembayaran",
+              "Dukungan setelah rilis",
+            ],
+          },
         ],
       },
     ],

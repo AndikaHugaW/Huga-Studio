@@ -77,6 +77,69 @@ html[data-defer-sections] main > :nth-child(n + 4) {
 
 /* Custom cursor removed - using native browser cursor */
 
+/* Pricing drawings (PlanDrawing.tsx): lines draw themselves, one layer after another, then the
+   solid shapes fade in. */
+.plan-drawing path[stroke] {
+  stroke-dasharray: 1.05; /* a little over the path length, so closed shapes leave no gap */
+  stroke-dashoffset: 1.05;
+}
+.plan-drawing path[fill] {
+  opacity: 0;
+}
+.plan-drawing[data-drawn="true"] path {
+  animation: plan-draw 0.9s cubic-bezier(0.76, 0, 0.24, 1) calc(var(--layer) * 0.25s) forwards;
+}
+@keyframes plan-draw {
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-drawing path[stroke],
+  .plan-drawing path[fill] {
+    animation: none !important;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+/* The service tabs in the pricing section: the library's segmented control, sized for the page.
+   Pressing or dragging it lifts the white selection into a refracting lens. */
+.lg-track.pricing-tabs {
+  --lg-item-h: 44px;
+  --lg-navigation-fill: rgb(118 118 128 / 0.12);
+  --lg-track-selection: #fff;
+  width: min(100%, 580px);
+  align-self: center;
+  font-family: var(--font-sf-pro);
+  font-size: clamp(13px, 1.1vw + 8.5px, 16px);
+  font-weight: 400;
+}
+.lg-track.pricing-tabs .lg-track__item {
+  padding: 0 4px;
+}
+.lg-track.pricing-tabs .lg-track__select {
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.12), 0 1px 1px rgb(0 0 0 / 0.06);
+}
+
+/* 3D tilt (PricingSection.tsx): the card leans toward the pointer and its layers rise off it. */
+.tilt-card {
+  transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease;
+}
+.tilt-card > * {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tilt-card[data-tilting] {
+  transition-duration: 0.18s, 0.6s;
+  box-shadow: 0 40px 70px -30px rgb(0 0 0 / 0.35);
+}
+.tilt-card[data-tilting] > * {
+  transform: translateZ(var(--depth, 0px));
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;
