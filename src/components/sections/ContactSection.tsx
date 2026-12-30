@@ -68,7 +68,7 @@ export default function ContactSection() {
     <section
       id="contact"
       ref={ref}
-      className="relative z-10 min-h-screen bg-white text-black border-t border-b border-neutral-200 font-mono select-none flex flex-col rounded-b-[2.5rem] overflow-hidden"
+      className="relative z-10 min-h-screen bg-white text-black border-t border-b border-neutral-200 font-mono select-none flex flex-col overflow-hidden"
     >
       <form
         onSubmit={handleSubmit}
