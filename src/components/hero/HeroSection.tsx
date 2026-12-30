@@ -4,7 +4,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useRef } from "react";
 import { m, useScroll, useTransform } from "framer-motion";
 import { CountUp } from "@/components/ui/CountUp";
-import HeroImageRotator from "./HeroImageRotator";
+import HeroImage from "./HeroImage";
 import { showAllSections } from "@/components/providers/DeferredSections";
 import { usePress, useRefraction, type GlassShape } from "@zakisheriff/liquid-glass";
 import "@zakisheriff/liquid-glass/styles.css";
@@ -157,7 +157,7 @@ export default function HeroSection() {
 
         {/* ========== MIDDLE: MODEL IMAGE ========== */}
         <div className="absolute inset-0 pointer-events-none flex items-end justify-center lg:block z-20 overflow-hidden">
-          <HeroImageRotator alt={t.hero.photoAlt} />
+          <HeroImage alt={t.hero.photoAlt} />
         </div>
 
         {/* ========== LEFT SIDE: Description (Desktop only) ========== */}
@@ -169,7 +169,7 @@ export default function HeroSection() {
           style={{ top: '52%' }}
         >
           <p
-            className="text-neutral-900 leading-[1.8] font-body font-medium whitespace-nowrap tracking-[0.01em]"
+            className="text-neutral-900 leading-[1.8] font-satoshi font-medium whitespace-nowrap tracking-[0.01em]"
             style={{ fontSize: '22px' }}
           >
             {t.hero.descLines[0]}
@@ -286,10 +286,10 @@ export default function HeroSection() {
               className="hidden lg:flex flex-col items-end gap-6"
             >
               <div className="text-start" style={{ width: '388px' }}>
-                <p className="text-neutral-900 text-xl lg:text-2xl font-medium font-body leading-[1.4]">
+                <p className="text-neutral-900 text-xl lg:text-2xl font-medium font-satoshi leading-[1.4]">
                   {t.hero.taglineLine1}
                 </p>
-                <p className="text-neutral-900 text-xl lg:text-2xl font-medium font-body leading-[1.4] whitespace-nowrap">
+                <p className="text-neutral-900 text-xl lg:text-2xl font-medium font-satoshi leading-[1.4] whitespace-nowrap">
                   {t.hero.taglineLine2}
                 </p>
               </div>
