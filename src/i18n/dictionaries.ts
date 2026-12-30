@@ -221,7 +221,6 @@ const en = {
   },
 
   projects: {
-    selected: "Selected Projects",
     headlineLine1: "Built for you.",
     headlineLine2: "Without limits.",
     allProjects: "All projects",
@@ -647,7 +646,6 @@ const id: Dictionary = {
   },
 
   projects: {
-    selected: "Proyek Pilihan",
     headlineLine1: "Dibuat untuk Anda.",
     headlineLine2: "Tanpa batas.",
     allProjects: "Semua proyek",

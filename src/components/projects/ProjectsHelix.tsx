@@ -29,27 +29,28 @@ const dmMono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], display: "s
 const EASE = [0.22, 1, 0.36, 1] as const;
 const pad = (n: number) => String(n).padStart(2, "0");
 
-type Theme = "light" | "dark";
+type Theme = "blue" | "dark";
 
 const THEMES: Record<
   Theme,
-  { background: React.CSSProperties; haze: string; headline: string; text: string; muted: string; accent: string; track: string; dot: string }
+  { background: React.CSSProperties; haze: string; headline: string; text: string; muted: string; accent: string; track: string }
 > = {
-  // Reference look: light grey, white glow at the top centre, fine dot grid
-  light: {
+  // The hero's blue under a fine white dot grid. The light part (--glow, set per screen size) keeps
+  // clear of the headline and of the small labels in the corners, which are white
+  blue: {
     background: {
-      backgroundColor: "#d9d9d9",
-      backgroundImage: `radial-gradient(rgba(0,0,0,0.12) 1px, transparent 1px),
-        radial-gradient(ellipse 75% 70% at 50% 30%, #ffffff 0%, #ededed 45%, #d9d9d9 100%)`,
-      backgroundSize: "6px 6px, 100% 100%",
+      backgroundColor: "#4654f3",
+      backgroundImage: `radial-gradient(rgba(255,255,255,0.28) 1px, transparent 1px),
+        radial-gradient(var(--glow), #c5defc, rgba(136,186,251,0.75) 45%, transparent),
+        linear-gradient(#4654f3, #4760f6)`,
+      backgroundSize: "6px 6px, 100% 100%, 100% 100%",
     },
-    haze: "#e4e4e4", // side cards fade toward this
-    headline: "text-neutral-900",
-    text: "text-neutral-900",
-    muted: "text-neutral-500",
-    accent: "bg-neutral-900",
-    track: "bg-neutral-900/15",
-    dot: "bg-neutral-900",
+    haze: "#5570f7", // side cards fade toward this
+    headline: "text-white",
+    text: "text-white",
+    muted: "text-white",
+    accent: "bg-white",
+    track: "bg-white/35",
   },
   // Dark variant: near-black, single green accent
   dark: {
@@ -65,21 +66,19 @@ const THEMES: Record<
     muted: "text-white/50",
     accent: "bg-[#9dff5c]",
     track: "bg-white/15",
-    dot: "bg-[#9dff5c]",
   },
 };
+
+// Clear of the project label at the bottom left: right edge on phones, above it on tablets, bottom centre from xl
+const GLOW = "[--glow:70%_32%_at_100%_78%] md:[--glow:60%_20%_at_50%_74%] xl:[--glow:32%_40%_at_50%_100%]";
 
 function Header({ theme }: { theme: Theme }) {
   const { t } = useLanguage();
   const c = THEMES[theme];
   return (
     <div
-      className={`absolute inset-x-0 top-24 md:top-28 z-20 flex items-start justify-between px-6 md:px-12 lg:px-16 text-[10px] md:text-[11px] uppercase tracking-[0.2em] pointer-events-none ${dmMono.className} ${c.muted}`}
+      className={`absolute inset-x-0 top-24 md:top-28 z-20 flex justify-end px-6 md:px-12 lg:px-16 text-[10px] md:text-[11px] uppercase tracking-[0.2em] pointer-events-none ${dmMono.className}`}
     >
-      <span className="flex items-center gap-2">
-        <span className={`h-1.5 w-1.5 rounded-full ${c.dot}`} />
-        {pad(HELIX_PROJECTS.length)} {t.projects.selected}
-      </span>
       <Link
         href="/projects"
         className={`pointer-events-auto flex items-center gap-1 hover:opacity-60 transition-opacity ${c.text}`}
@@ -96,7 +95,7 @@ function ReducedList({ theme, onSelect }: { theme: Theme; onSelect: (index: numb
   const { t } = useLanguage();
   const c = THEMES[theme];
   return (
-    <section id="projects" className="relative pt-44 pb-32" style={c.background}>
+    <section id="projects" className={`relative pt-44 pb-32 ${GLOW}`} style={c.background}>
       <Header theme={theme} />
       <h2
         className={`px-6 md:px-12 lg:px-16 mb-12 text-[clamp(3rem,7vw,7rem)] font-semibold leading-[0.95] tracking-[-0.04em] ${syne.className} ${c.headline}`}
@@ -170,7 +169,7 @@ function ActiveProject({ index, theme }: { index: MotionValue<number>; theme: Th
   );
 }
 
-export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
+export default function ProjectsHelix({ theme = "blue" }: { theme?: Theme }) {
   const { t } = useLanguage();
   const c = THEMES[theme];
   const reduced = useReducedMotion();
@@ -258,7 +257,7 @@ export default function ProjectsHelix({ theme = "light" }: { theme?: Theme }) {
           } as React.CSSProperties
         }
       >
-        <div className="sticky top-0 h-screen overflow-hidden" style={c.background}>
+        <div className={`sticky top-0 h-screen overflow-hidden ${GLOW}`} style={c.background}>
           <Header theme={theme} />
 
           {/* Headline: behind the canvas, so the cards pass in front of it */}
