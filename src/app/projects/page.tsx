@@ -159,7 +159,7 @@ function GridCard({ project, index, onOpen }: { project: Project; index: number;
         <h3 className="font-nippo text-xl md:text-2xl font-medium text-black/85 group-hover:text-black transition-colors duration-300 leading-tight">
           {project.title}
         </h3>
-        <p className="text-black/35 font-sf-pro text-[13px] leading-[1.75] line-clamp-2 font-light mt-0.5">
+        <p className="text-black/35 font-satoshi text-[13px] leading-[1.75] line-clamp-2 font-light mt-0.5">
           {project.description}
         </p>
         <p className="text-black/20 font-sf-pro text-[11px] tracking-wide mt-2">

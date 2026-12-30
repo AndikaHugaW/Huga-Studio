@@ -232,7 +232,7 @@ export default function AboutSection() {
           </h2>
 
           {/* Body */}
-          <div className="mt-12 md:mt-16 flex flex-col gap-7 max-w-[25rem] text-lg md:text-xl leading-[1.35] tracking-[-0.02em] text-neutral-900">
+          <div className="mt-12 md:mt-16 flex flex-col gap-7 max-w-[25rem] font-satoshi text-lg md:text-xl leading-[1.35] tracking-[-0.02em] text-neutral-900">
             {t.about.paragraphs.map((p, i) => (
               <p key={i}>
                 <MaskedWords

@@ -237,10 +237,10 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
               {/* ── TWO COLUMN BODY ── */}
               <div className="px-6 md:px-10 pb-20 grid lg:grid-cols-12 gap-12 lg:gap-20 border-t border-black/[0.06] pt-12">
                 <div className="lg:col-span-8 space-y-6">
-                  <p className="text-xl text-black/80 leading-relaxed font-normal font-sf-pro">
+                  <p className="text-xl text-black/80 leading-relaxed font-normal font-satoshi">
                     {project.description}
                   </p>
-                  <div className="pt-8 space-y-8 text-black/60 leading-relaxed font-normal font-sf-pro">
+                  <div className="pt-8 space-y-8 text-black/60 leading-relaxed font-normal font-satoshi">
                     <p>
                       {t.modal.body1}
                     </p>
@@ -315,7 +315,7 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
                           {(title || description) && (
                             <div className="w-full text-left space-y-3 md:space-y-5 px-1 md:px-2 mt-2">
                               {title && <h4 className="text-2xl md:text-3xl lg:text-4xl font-bold text-black tracking-tight">{title}</h4>}
-                              {description && <p className="text-black/70 text-base md:text-lg lg:text-xl leading-[1.8] font-normal w-full font-sf-pro">{description}</p>}
+                              {description && <p className="text-black/70 text-base md:text-lg lg:text-xl leading-[1.8] font-normal w-full font-satoshi">{description}</p>}
                             </div>
                           )}
                         </div>

@@ -42,7 +42,8 @@ const sfPro = localFont({
   preload: false,
 });
 
-// Used only below the hero (pricing, certificates, FAQ, contact), so not preloaded. These are
+// Every description on the site. Not preloaded: the hero's own text only fades in after 1.2s, by
+// which time the font has loaded. These are
 // Fontshare's own files, in the three weights the site uses.
 const satoshi = localFont({
   src: [

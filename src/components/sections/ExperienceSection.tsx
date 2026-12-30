@@ -133,7 +133,7 @@ function ExperienceRow({
           >
             <div className="pb-10 md:pb-12 flex flex-col gap-6 max-w-2xl">
               {/* Description */}
-              <p className="text-black/30 font-sf-pro text-[15px] leading-[1.9] font-light">
+              <p className="text-black/30 font-satoshi text-[15px] leading-[1.9] font-light">
                 {exp.description}
               </p>
 
@@ -220,7 +220,7 @@ export default function ExperienceSection() {
             initial={{ opacity: 0, y: 16 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.18, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="text-black/30 font-sf-pro text-base md:text-[17px] leading-[1.85] font-light max-w-sm lg:pb-2"
+            className="text-black/30 font-satoshi text-base md:text-[17px] leading-[1.85] font-light max-w-sm lg:pb-2"
           >
             {t.experience.introBefore}
             <span className="text-black font-semibold">{t.experience.introEngineering}</span>
