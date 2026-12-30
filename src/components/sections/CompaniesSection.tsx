@@ -3,11 +3,11 @@
 import { InfiniteMovingCards } from "@/components/ui/InfiniteMovingCards";
 
 const companies = [
-  { name: "Islamy", logo: "islamy", srcSet: "/images/companies/islamy-200.webp 200w, /images/companies/islamy.webp 400w" },
+  { name: "Islamy", logo: "islamy", srcSet: "/images/companies/islamy-200.webp 200w, /images/companies/islamy.webp 400w", black: true },
   { name: "Luxe Cafe", logo: "Luxe Cafe" },
-  { name: "Hypebeast", logo: "hypebeast", ext: "svg", sizeClass: "w-16 h-16 md:w-20 md:h-20 lg:w-24 lg:h-24" },
+  { name: "Hypebeast", logo: "hypebeast", ext: "svg", sizeClass: "w-20 h-20 md:w-24 md:h-24 lg:w-28 lg:h-28" },
   { name: "Vivet", logo: "logo vivet" },
-  { name: "Nusava", logo: "nusava", ext: "svg", sizeClass: "w-16 h-16 md:w-20 md:h-20 lg:w-24 lg:h-24" },
+  { name: "Nusava", logo: "nusava", ext: "svg", sizeClass: "w-20 h-20 md:w-24 md:h-24 lg:w-28 lg:h-28" },
   { name: "OXEN", logo: "OXEN" },
 ];
 
