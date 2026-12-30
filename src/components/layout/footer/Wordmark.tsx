@@ -75,12 +75,12 @@ const outline = (points: Point[]) =>
 const COLUMNS: Record<number, string> = { 4: "grid-cols-4", 6: "grid-cols-6" };
 
 /** One line of the wordmark: a letter in each cell, across the full width. They rise in one by one
-    when `show` turns true, and turn blue under the pointer. */
+    when `show` turns true, and turn black under the pointer. */
 export default function Wordmark({ text, show }: { text: "HUGA" | "STUDIO"; show: boolean }) {
   return (
-    <div aria-hidden="true" className={`grid gap-px border-t border-[color:var(--footer-line)] bg-[var(--footer-line)] ${COLUMNS[text.length]}`}>
+    <div aria-hidden="true" className={`grid ${COLUMNS[text.length]}`}>
       {[...text].map((letter, i) => (
-        <div key={i} className="group flex aspect-[473/565] items-center justify-center overflow-hidden bg-[var(--footer-bg)]">
+        <div key={i} className="group flex aspect-[473/565] items-center justify-center overflow-hidden border-l border-t border-[color:var(--footer-line)]">
           <svg
             viewBox={`0 0 ${GLYPHS[letter].width} 430`}
             className={`h-[76%] w-auto transition-[transform,opacity] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transform-none ${
@@ -91,7 +91,7 @@ export default function Wordmark({ text, show }: { text: "HUGA" | "STUDIO"; show
             <path
               d={GLYPHS[letter].outlines.map(outline).join("")}
               fillRule="evenodd"
-              className="fill-current transition-colors duration-300 group-hover:text-[#0066ff]"
+              className="fill-current transition-colors duration-300 group-hover:text-neutral-950"
             />
           </svg>
         </div>

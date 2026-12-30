@@ -24,18 +24,33 @@ const SCROLL_DURATION = 1.6;
 // This footer only
 const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap", preload: false });
 
-const COLORS = { "--footer-bg": "#e1e1e1", "--footer-line": "#bcbcbc" } as CSSProperties;
+// A fine white grid over blue. The blue stays deep behind the small text, where white needs the contrast, and
+// lightens over the wordmark, which is always this tall: a quarter plus a sixth of the width, times 565/473
+const WORDMARK_HEIGHT = "min(49.8vw, 896px)";
+const SURFACE = {
+  "--footer-line": "rgba(255,255,255,0.3)",
+  backgroundImage: [
+    "linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px)",
+    "linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px)",
+    `linear-gradient(#4654f3, #4861f7 calc(100% - ${WORDMARK_HEIGHT}), #588bf8 calc(100% - ${WORDMARK_HEIGHT} * 0.55), #88bafb)`,
+  ].join(", "),
+  backgroundSize: "20px 20px, 20px 20px, auto",
+} as CSSProperties;
 
-const FOCUS =
-  "outline-none focus-visible:ring-2 focus-visible:ring-[#0066ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--footer-bg)]";
+// Lit squares, two grid cells wide, placed where no text runs
+const SQUARES = [
+  "top-[80px] left-[round(down,72%,20px)] md:top-[100px] lg:left-[round(down,18%,20px)]",
+  "max-lg:hidden top-[400px] left-[round(down,44%,20px)]",
+  "max-lg:hidden top-[320px] left-[round(down,69%,20px)]",
+];
+
+const FOCUS = "outline-none focus-visible:outline-white";
 
 function Cell({ children, className = "" }: { children?: ReactNode; className?: string }) {
-  return <div className={`bg-[var(--footer-bg)] px-4 md:px-6 ${className}`}>{children}</div>;
+  return <div className={`border-l border-t border-[color:var(--footer-line)] px-6 xl:px-10 ${className}`}>{children}</div>;
 }
 
-const Label = ({ children }: { children: ReactNode }) => <span className="block text-xs uppercase text-black/65">{children}</span>;
-
-const ROW = "grid gap-px border-t border-[color:var(--footer-line)] bg-[var(--footer-line)]";
+const Label = ({ children }: { children: ReactNode }) => <span className="block text-xs uppercase">{children}</span>;
 
 export default function Footer() {
   const { t } = useLanguage();
@@ -115,9 +130,12 @@ export default function Footer() {
 
   return (
     <footer
-      style={COLORS}
-      className={`relative z-0 -mt-10 bg-[var(--footer-bg)] shadow-[0_1px_0_#e1e1e1] text-neutral-950 ${mono.className}`}
+      style={SURFACE}
+      className={`relative z-0 -mt-10 text-white shadow-[0_1px_0_#88bafb] ${mono.className}`}
     >
+      {SQUARES.map((place) => (
+        <span key={place} aria-hidden="true" className={`absolute ml-px mt-px h-[39px] w-[39px] bg-white/20 ${place}`} />
+      ))}
       {/* Reveal shell: clips a sticky copy of the footer that is pinned to the
           bottom of the viewport, so the page above lifts off it. */}
       <div
@@ -137,10 +155,10 @@ export default function Footer() {
         >
           <div className={reveal ? "sticky" : undefined} style={reveal ? { top: viewport.h - height, height } : undefined}>
             <m.div ref={contentRef} style={parallax ? { y, opacity } : undefined} className="relative">
-              <div className="mx-auto max-w-[1560px] px-4 pb-4 pt-14 md:px-10 md:pb-10 md:pt-20">
-                <div className="border-x border-b border-[color:var(--footer-line)]">
+              <div className="mx-auto max-w-[1800px] pt-14 md:pt-20">
+                <div className="border-r border-[color:var(--footer-line)]">
                   {/* Contact */}
-                  <div className={`${ROW} lg:grid-cols-4`}>
+                  <div className="grid lg:grid-cols-4">
                     <Cell className="py-7">
                       <span className="flex items-center gap-2.5">
                         <svg aria-hidden="true" viewBox="104 86 432 468" className="h-9 w-auto" fill="currentColor">
@@ -166,10 +184,10 @@ export default function Footer() {
                           href={`mailto:${EMAIL}`}
                           onClick={copyEmail}
                           aria-label={`${t.footer.copyEmail}: ${EMAIL}`}
-                          className={`group mt-6 flex items-center justify-between gap-4 border-b border-black/45 pb-3 text-sm transition-colors duration-300 hover:border-[#0066ff] md:text-base ${FOCUS}`}
+                          className={`group mt-6 flex items-center justify-between gap-4 border-b border-white/60 pb-3 text-sm transition-colors duration-300 hover:border-white md:text-base ${FOCUS}`}
                         >
                           <span className="min-w-0 break-all">{EMAIL}</span>
-                          <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-black/65 transition-colors duration-300 group-hover:text-[#0066ff]" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
+                          <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
                             <rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1.5" />
                             <path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2" />
                           </svg>
@@ -182,7 +200,7 @@ export default function Footer() {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0 }}
                                 transition={{ duration: 0.25 }}
-                                className="inline-block bg-[#0066ff] px-2 py-1 text-xs leading-none text-white"
+                                className="inline-block bg-white px-2 py-1 text-xs leading-none text-neutral-950"
                               >
                                 {t.footer.copied}
                               </m.span>
@@ -193,12 +211,12 @@ export default function Footer() {
                     </Cell>
 
                     <Cell className="flex flex-col justify-between gap-5 py-7 lg:items-end">
-                      <span className="text-xs uppercase text-black/65 lg:text-right">*{t.footer.available}</span>
-                      {/* The cut corners would clip a focus ring, so focus darkens the button instead */}
+                      <span className="text-xs uppercase lg:text-right">*{t.footer.available}</span>
+                      {/* The cut corners would clip a focus ring, so focus turns the button black instead */}
                       <a
                         href="#contact"
                         onClick={scrollToHash}
-                        className="flex h-12 items-center justify-center rounded-md bg-[#0066ff] px-9 text-sm font-bold uppercase text-white outline-none transition-colors duration-300 [clip-path:polygon(12px_0,100%_0,100%_calc(100%-12px),calc(100%-12px)_100%,0_100%,0_12px)] hover:bg-neutral-950 focus-visible:bg-neutral-950"
+                        className="flex h-12 items-center justify-center rounded-md bg-white px-9 text-sm font-bold uppercase text-neutral-950 outline-none transition-colors duration-300 [clip-path:polygon(12px_0,100%_0,100%_calc(100%-12px),calc(100%-12px)_100%,0_100%,0_12px)] hover:bg-neutral-950 hover:text-white focus-visible:bg-neutral-950 focus-visible:text-white"
                       >
                         {t.footer.cta}
                       </a>
@@ -206,7 +224,7 @@ export default function Footer() {
                   </div>
 
                   {/* Links */}
-                  <div className={`${ROW} grid-cols-2 lg:grid-cols-4`}>
+                  <div className="grid grid-cols-2 lg:grid-cols-4">
                     <Cell className="py-7 lg:pb-12">
                       <nav aria-label={t.footer.navigation}>
                         <Label>{t.footer.navigation}</Label>
@@ -233,7 +251,11 @@ export default function Footer() {
                     <Cell className="py-7 lg:pb-12">
                       <Label>{t.footer.more}</Label>
                       <div className="mt-5 flex flex-col items-start gap-5 text-sm font-medium">
-                        <LanguageToggle size="sm" />
+                        <LanguageToggle
+                          tone="onBlue"
+                          size="sm"
+                          className="[&_[aria-pressed=false]]:text-white [&_button:focus-visible]:ring-white"
+                        />
                         <button
                           type="button"
                           onClick={() => lenis?.scrollTo(0, { duration: SCROLL_DURATION })}
@@ -272,14 +294,14 @@ export default function Footer() {
                   </div>
 
                   {/* Legal */}
-                  <div className={`${ROW} grid-cols-1 text-xs uppercase text-black/65 md:grid-cols-4`}>
+                  <div className="grid grid-cols-1 text-xs uppercase md:grid-cols-4">
                     <Cell className="flex flex-wrap gap-x-10 gap-y-2 py-6 md:col-span-2">
                       <span>&copy; {year} Huga Studio</span>
                       <span>{t.footer.credit}</span>
                     </Cell>
                     <Cell className="max-md:hidden" />
                     <Cell className="py-5 md:text-right">
-                      <a href="#" className={`inline-block py-1 transition-colors hover:text-black ${FOCUS}`}>
+                      <a href="#" className={`inline-block py-1 underline-offset-4 hover:underline ${FOCUS}`}>
                         {t.footer.privacy}
                       </a>
                     </Cell>
@@ -291,7 +313,7 @@ export default function Footer() {
                     <Wordmark text="HUGA" show={wordmarkShow || reduced} />
                     <Wordmark text="STUDIO" show={wordmarkShow || reduced} />
                     {["left-0.5 top-0.5 md:left-1 md:top-1 xl:left-3 xl:top-3", "right-0.5 top-0.5 md:right-1 md:top-1 xl:right-3 xl:top-3", "bottom-0.5 left-0.5 md:bottom-1 md:left-1 xl:bottom-3 xl:left-3", "bottom-0.5 right-0.5 md:bottom-1 md:right-1 xl:bottom-3 xl:right-3"].map((corner) => (
-                      <span key={corner} aria-hidden="true" className={`absolute h-1 w-1 bg-[#0066ff] md:h-1.5 md:w-1.5 xl:h-2.5 xl:w-2.5 ${corner}`} />
+                      <span key={corner} aria-hidden="true" className={`absolute h-1 w-1 bg-white md:h-1.5 md:w-1.5 xl:h-2.5 xl:w-2.5 ${corner}`} />
                     ))}
                   </div>
                 </div>

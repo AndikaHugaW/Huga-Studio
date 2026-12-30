@@ -8,7 +8,7 @@ const ROLL =
 
 /**
  * Text that rolls up on hover: the label slides out the top while a copy
- * slides in from below. Reduced motion falls back to a plain colour fade.
+ * slides in from below. Reduced motion underlines it instead.
  */
 export default function RollLink({
   href,
@@ -32,10 +32,10 @@ export default function RollLink({
       href={href}
       onClick={onClick}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`group inline-flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-[#0066ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--footer-bg)] rounded-sm ${className}`}
+      className={`group inline-flex items-center gap-2 rounded-sm outline-none focus-visible:outline-white ${className}`}
     >
       <span className="relative block overflow-hidden">
-        <span className={`block ${ROLL} group-hover:-translate-y-full group-focus-visible:-translate-y-full motion-reduce:opacity-80 motion-reduce:group-hover:opacity-100`}>
+        <span className={`block ${ROLL} group-hover:-translate-y-full group-focus-visible:-translate-y-full motion-reduce:group-hover:underline`}>
           {children}
         </span>
         <span
