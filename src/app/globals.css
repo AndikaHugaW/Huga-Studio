@@ -77,30 +77,133 @@ html[data-defer-sections] main > :nth-child(n + 4) {
 
 /* Custom cursor removed - using native browser cursor */
 
-/* Pricing drawings (PlanDrawing.tsx): lines draw themselves, one layer after another, then the
-   solid shapes fade in. */
-.plan-drawing path[stroke] {
-  stroke-dasharray: 1.05; /* a little over the path length, so closed shapes leave no gap */
-  stroke-dashoffset: 1.05;
+/* Pricing drawings (plan-figures.ts): isometric machines in the card's own paper and ink. Every
+   fill and line reads a token, so the blue card only swaps the tokens. */
+.plan-drawing {
+  --anatomy-paper: #f3f4f6;
+  --anatomy-top: #fff;
+  --anatomy-shade-0: #cfd2d8;
+  --anatomy-shade-1: #dcdfe4;
+  --anatomy-shade-2: #e6e8ec;
+  --anatomy-shade-3: #eff1f3;
+  --anatomy-hi: #16171a;
+  --anatomy-mid: #6d7178;
+  --anatomy-lo: #a3a7af;
+  --anatomy-faint: #c6c9cf;
+  --ink: #0a0a0a;
+  --ink-side: #2b2d31;
+  --ink-line: #55585f;
+  --halo: #7d828c;
 }
-.plan-drawing path[fill] {
-  opacity: 0;
+.plan-drawing[data-highlighted="true"] {
+  --anatomy-paper: #0066ff;
+  --anatomy-top: #2b80ff;
+  --anatomy-shade-0: #0048b8;
+  --anatomy-shade-1: #0053d1;
+  --anatomy-shade-2: #005ce6;
+  --anatomy-shade-3: #0f70ff;
+  --anatomy-hi: #fff;
+  --anatomy-mid: #b5d2ff;
+  --anatomy-lo: #7fb2ff;
+  --anatomy-faint: #5599ff;
+  --ink: #fff;
+  --ink-side: #c3daff;
+  --ink-line: #8fbaff;
+  --halo: #002f7a;
 }
-.plan-drawing[data-drawn="true"] path {
-  animation: plan-draw 0.9s cubic-bezier(0.76, 0, 0.24, 1) calc(var(--layer) * 0.25s) forwards;
+.plan-drawing path, .plan-drawing circle {
+  vector-effect: non-scaling-stroke;
 }
-@keyframes plan-draw {
-  to {
-    stroke-dashoffset: 0;
-    opacity: 1;
+.plan-drawing .iso-fill {
+  fill: var(--anatomy-paper);
+}
+.plan-drawing .iso-top, .plan-drawing .plan-paper {
+  fill: var(--anatomy-top);
+}
+.plan-drawing .iso-shade[data-shade="0"] {
+  fill: var(--anatomy-shade-0);
+}
+.plan-drawing .iso-shade[data-shade="1"] {
+  fill: var(--anatomy-shade-1);
+}
+.plan-drawing .iso-shade[data-shade="2"] {
+  fill: var(--anatomy-shade-2);
+}
+.plan-drawing .iso-shade[data-shade="3"] {
+  fill: var(--anatomy-shade-3);
+}
+.plan-drawing .iso-line {
+  fill: none;
+  stroke: var(--anatomy-lo);
+  stroke-width: 0.8px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.plan-drawing .iso-line[data-tone="hi"] {
+  stroke: var(--anatomy-hi);
+}
+.plan-drawing .iso-line[data-tone="mid"] {
+  stroke: var(--anatomy-mid);
+}
+.plan-drawing .iso-line[data-tone="faint"] {
+  stroke: var(--anatomy-faint);
+}
+.plan-drawing .iso-dots {
+  fill: var(--anatomy-mid);
+}
+.plan-drawing .iso-dots[data-tone="hi"], .plan-drawing .plan-solid {
+  fill: var(--ink);
+}
+.plan-drawing .iso-halo {
+  fill: var(--halo);
+  opacity: 0.35;
+  filter: blur(9px);
+  transform: translateY(6px);
+}
+.plan-ink {
+  --anatomy-top: var(--ink);
+  --anatomy-paper: var(--ink);
+  --anatomy-shade-0: var(--ink-side);
+  --anatomy-shade-1: var(--ink-side);
+  --anatomy-shade-2: var(--ink-side);
+  --anatomy-shade-3: var(--ink-side);
+  --anatomy-faint: var(--ink-line);
+}
+.plan-reverse .plan-solid {
+  fill: var(--anatomy-paper);
+}
+.plan-seal {
+  stroke-width: 0.5px;
+}
+.plan-cursor {
+  stroke: var(--anatomy-top);
+  stroke-width: 1px;
+}
+/* The moving part waits off its mark, slides home when the drawing comes into view, and slides
+   again while the card is hovered. */
+.plan-move {
+  transition: transform 0.9s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.plan-drawing[data-drawn="false"] .plan-move {
+  transform: var(--move);
+}
+.plan-drawing[data-drawn="true"] .plan-move {
+  animation: plan-settle 1.1s cubic-bezier(0.32, 0.72, 0, 1) backwards;
+}
+@keyframes plan-settle {
+  from {
+    transform: var(--move);
+  }
+}
+@media (hover: hover) {
+  .tilt-card:hover .plan-move {
+    transform: var(--move);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .plan-drawing path[stroke],
-  .plan-drawing path[fill] {
+  .plan-drawing .plan-move {
     animation: none !important;
-    stroke-dashoffset: 0;
-    opacity: 1;
+    transform: none !important;
   }
 }
 

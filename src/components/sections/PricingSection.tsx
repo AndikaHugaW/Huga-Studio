@@ -72,12 +72,10 @@ function PlanCard({ service, plan, drawn }: { service: number; plan: number; dra
           {name}
         </h3>
 
-        <div className="relative my-8 h-[170px] md:h-auto lg:my-[clamp(16px,2.4vh,32px)]" style={depth(56)}>
-          {/* Absolute, so the drawing fills its row without setting the row's height.
-              Remounted per service, so the new drawing draws itself. */}
-          <div className="absolute inset-0 m-auto max-h-[320px]">
-            <PlanDrawing key={service} service={service} plan={plan} drawn={drawn} />
-          </div>
+        {/* Wider than the text, and as tall as that width makes it, so the drawing sets the card's height.
+            Remounted per service, so the new drawing plays its entrance. */}
+        <div className="-mx-4 my-5 self-center lg:my-[clamp(12px,2vh,24px)]" style={depth(56)}>
+          <PlanDrawing key={service} service={service} plan={plan} drawn={drawn} highlighted={highlighted} />
         </div>
 
         <p style={depth(36)}>
@@ -125,8 +123,7 @@ export default function PricingSection() {
   const drawn = useInView(plansRef, { once: true, margin: "0px 0px -20% 0px" });
   const { services } = t.pricing;
 
-  // On desktop the cards end just above the fold, with only the bottom padding below it: sizes
-  // follow the window height (vh), and the drawings take whatever height is left
+  // On desktop the text sizes follow the window height (vh); the drawings follow the card's width
   return (
     <section
       id="pricing"
@@ -157,7 +154,7 @@ export default function PricingSection() {
           ref={plansRef}
           role="tabpanel"
           aria-label={services[active].name}
-          className="grid flex-1 gap-y-5 md:grid-cols-3 md:grid-rows-[auto_190px_repeat(3,auto)_1fr] md:gap-x-4 md:gap-y-0 lg:grid-rows-[auto_minmax(max(100px,11vh),1fr)_repeat(4,auto)] lg:gap-x-4"
+          className="mt-4 grid flex-1 gap-y-5 md:grid-cols-3 md:grid-rows-[repeat(5,auto)_1fr] md:gap-x-4 md:gap-y-0 lg:mt-6 lg:grid-rows-[auto_1fr_repeat(4,auto)] lg:gap-x-4"
         >
           {PLANS.map((plan, i) => (
             <PlanCard key={plan.name} service={active} plan={i} drawn={drawn} />
