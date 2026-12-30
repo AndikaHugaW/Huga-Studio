@@ -11,21 +11,23 @@ const OPTIONS: { value: Language; label: string }[] = [
   { value: "id", label: "ID" },
 ];
 
-// onLight: on the light/glass navbar · onBlue: inside the blue mobile menu
+// onLight: on the light/glass navbar · onBlue: the hero, the footer and the mobile menu
 type Tone = "onLight" | "onBlue";
 
-const toneStyles: Record<Tone, { track: string; thumb: string; active: string; idle: string }> = {
+const toneStyles: Record<Tone, { track: string; thumb: string; active: string; idle: string; focus: string }> = {
   onLight: {
     track: "border-black/10 bg-white/60",
     thumb: "bg-[#0066ff]",
     active: "text-white",
     idle: "text-black/50 hover:text-black",
+    focus: "focus-visible:ring-[#0066ff]/60",
   },
   onBlue: {
     track: "border-white/40 bg-transparent",
     thumb: "bg-white",
     active: "text-[#0066ff]",
-    idle: "text-white/80 hover:text-white",
+    idle: "text-white",
+    focus: "focus-visible:ring-white",
   },
 };
 
@@ -62,7 +64,7 @@ export default function LanguageToggle({
               onClick={() => setLang(option.value)}
               aria-pressed={isActive}
               lang={option.value}
-              className={`relative ${btn} rounded-full tracking-[0.08em] outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-[#0066ff]/60 ${
+              className={`relative ${btn} rounded-full tracking-[0.08em] outline-none transition-colors duration-300 focus-visible:ring-2 ${styles.focus} ${
                 isActive ? styles.active : styles.idle
               }`}
             >

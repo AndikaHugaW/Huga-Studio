@@ -12,6 +12,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useLenis } from "@/components/providers/SmoothScrollProvider";
 import { EMAIL, SOCIALS } from "@/constants/contact";
 import { HUGA_LOGO } from "@/constants/hugaLogo";
+import { blueGrid, LIT_SQUARE } from "@/components/ui/blueGrid";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 import RollLink from "./footer/RollLink";
 import LocalClock from "./footer/LocalClock";
@@ -27,15 +28,10 @@ const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap", preload: fals
 const WORDMARK_HEIGHT = "min(49.8vw, 896px)";
 const SURFACE = {
   "--footer-line": "rgba(255,255,255,0.3)",
-  backgroundImage: [
-    "linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px)",
-    "linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px)",
-    `linear-gradient(#4654f3, #4861f7 calc(100% - ${WORDMARK_HEIGHT}), #588bf8 calc(100% - ${WORDMARK_HEIGHT} * 0.55), #88bafb)`,
-  ].join(", "),
-  backgroundSize: "20px 20px, 20px 20px, auto",
+  ...blueGrid(`linear-gradient(#4654f3, #4861f7 calc(100% - ${WORDMARK_HEIGHT}), #588bf8 calc(100% - ${WORDMARK_HEIGHT} * 0.55), #88bafb)`),
 } as CSSProperties;
 
-// Lit squares, two grid cells wide, placed where no text runs
+// Placed where no text runs
 const SQUARES = [
   "top-[20px] left-[round(down,72%,20px)] lg:left-[round(down,18%,20px)]",
   "max-lg:hidden top-[320px] left-[round(down,44%,20px)]",
@@ -102,7 +98,7 @@ export default function Footer() {
       className={`relative text-white shadow-[0_1px_0_#88bafb] ${mono.className}`}
     >
       {SQUARES.map((place) => (
-        <span key={place} aria-hidden="true" className={`absolute ml-px mt-px h-[39px] w-[39px] bg-white/20 ${place}`} />
+        <span key={place} aria-hidden="true" className={`${LIT_SQUARE} ${place}`} />
       ))}
       <div className="relative mx-auto max-w-[1800px]">
         <div className="border-r border-[color:var(--footer-line)]">
@@ -200,11 +196,7 @@ export default function Footer() {
             <Cell className="py-7 lg:pb-12">
               <Label>{t.footer.more}</Label>
               <div className="mt-5 flex flex-col items-start gap-5 text-sm font-medium">
-                <LanguageToggle
-                  tone="onBlue"
-                  size="sm"
-                  className="[&_[aria-pressed=false]]:text-white [&_button:focus-visible]:ring-white"
-                />
+                <LanguageToggle tone="onBlue" size="sm" />
                 <button
                   type="button"
                   onClick={() => lenis?.scrollTo(0, { duration: SCROLL_DURATION })}

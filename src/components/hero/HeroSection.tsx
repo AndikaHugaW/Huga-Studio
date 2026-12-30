@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { m, useScroll, useTransform } from "framer-motion";
 import { CountUp } from "@/components/ui/CountUp";
 import HeroImage from "./HeroImage";
+import { blueGrid, LIT_SQUARE } from "@/components/ui/blueGrid";
 import { showAllSections } from "@/components/providers/DeferredSections";
 import { usePress, useRefraction, type GlassShape } from "@zakisheriff/liquid-glass";
 import "@zakisheriff/liquid-glass/styles.css";
@@ -23,14 +24,26 @@ const stats = [
   { num: "50+", label: "Project Completed" },
 ];
 
-// Get Started: clear liquid glass pill over the hero photo
+// Get Started: blue liquid glass pill over the hero photo
 const ctaShape: GlassShape = { kind: "surface", bezel: 22, thickness: 30 };
 const ctaGlassStyle = {
   "--lg-glass-blur": "12px",
   "--lg-saturate": "1.3",
-  "--lg-edge": "rgb(0 0 0 / 0.1)",
-  "--lg-glass-shadow": "0 4px 30px rgba(0, 0, 0, 0.08)",
+  "--lg-edge": "rgb(255 255 255 / 0.45)",
+  "--lg-glass-shadow": "0 4px 30px rgba(16, 20, 110, 0.2)",
 } as React.CSSProperties;
+
+// The light part sits behind the photo, --glow wide, and stops short of the stats. The corners stay deep blue, where the small white text needs the contrast
+const SURFACE = blueGrid(
+  "radial-gradient(var(--glow) 46% at 51% 100%, #c5defc, rgba(136,186,251,0.75) 45%, transparent)",
+  "linear-gradient(#4654f3, #4760f6 94%, #6fa1f9)",
+);
+
+const SQUARES = [
+  "top-[120px] left-[round(down,74%,20px)] lg:top-[180px] lg:left-[round(down,12%,20px)]",
+  "max-lg:hidden top-[260px] left-[round(down,86%,20px)]",
+  "max-[1600px]:hidden top-[640px] left-[round(down,68%,20px)]",
+];
 
 export default function HeroSection() {
   const containerRef = useRef<HTMLElement>(null);
@@ -61,8 +74,12 @@ export default function HeroSection() {
     <section
       ref={containerRef}
       id="home"
-      className="relative w-full h-[100dvh] lg:h-screen lg:min-h-[900px] overflow-hidden bg-neutral-200"
+      className="relative w-full h-[100dvh] lg:h-screen lg:min-h-[900px] overflow-hidden [--glow:75%] lg:[--glow:calc(51vw-420px)]"
+      style={SURFACE}
     >
+      {SQUARES.map((place) => (
+        <span key={place} aria-hidden="true" className={`${LIT_SQUARE} ${place}`} />
+      ))}
       <style dangerouslySetInnerHTML={{__html: `
         @keyframes textShine {
           0% { background-position: -200% center; }
@@ -71,11 +88,11 @@ export default function HeroSection() {
         .shiny-text {
           background: linear-gradient(
             120deg,
-            #171717 30%,
-            #525252 40%,
-            #171717 50%,
-            #525252 60%,
-            #171717 70%
+            #ffffff 30%,
+            #b4c2ff 40%,
+            #ffffff 50%,
+            #b4c2ff 60%,
+            #ffffff 70%
           );
           background-size: 200% auto;
           -webkit-background-clip: text;
@@ -89,18 +106,18 @@ export default function HeroSection() {
           transition: all 0.3s ease;
         }
         .hover-fill-huga:hover {
-          -webkit-text-fill-color: #171717 !important;
-          -webkit-text-stroke-color: #171717 !important;
+          -webkit-text-fill-color: #ffffff !important;
+          -webkit-text-stroke-color: #ffffff !important;
         }
 
         .hover-fill-stack {
           transition: all 0.3s ease;
         }
         .hover-fill-stack:hover {
-          background: #171717 !important;
+          background: #ffffff !important;
           -webkit-background-clip: text !important;
-          -webkit-text-fill-color: #171717 !important;
-          -webkit-text-stroke-color: #171717 !important;
+          -webkit-text-fill-color: #ffffff !important;
+          -webkit-text-stroke-color: #ffffff !important;
         }
       `}} />
 
@@ -121,7 +138,7 @@ export default function HeroSection() {
             <h2
               className="text-[clamp(2.5rem,11vw,100px)] lg:text-[clamp(40px,6vw,100px)] font-black uppercase leading-[0.9] tracking-[-0.02em] text-transparent select-none font-display hover-fill-huga cursor-pointer"
               style={{
-                WebkitTextStroke: "2px rgba(23,23,23,0.45)",
+                WebkitTextStroke: "2px rgba(255,255,255,0.75)",
               }}
             >
               HI I&apos;M HUGA
@@ -141,10 +158,10 @@ export default function HeroSection() {
             <span
               className="text-[clamp(2rem,10vw,115px)] sm:text-[clamp(20px,7vw,115px)] font-black uppercase leading-[0.85] lg:leading-[0.9] tracking-[-0.02em] font-display hover-fill-stack cursor-pointer select-none"
               style={{
-                background: "linear-gradient(180deg, rgba(23, 23, 23, 0.1) 0%, rgba(23, 23, 23, 0.03) 100%)",
+                background: "linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 100%)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
-                WebkitTextStroke: "1px rgba(23, 23, 23, 0.6)",
+                WebkitTextStroke: "1px rgba(255, 255, 255, 0.85)",
               }}
             >
               STACK
@@ -169,7 +186,7 @@ export default function HeroSection() {
           style={{ top: '52%' }}
         >
           <p
-            className="text-neutral-900 leading-[1.8] font-satoshi font-medium whitespace-nowrap tracking-[0.01em]"
+            className="text-white leading-[1.8] font-satoshi font-medium whitespace-nowrap tracking-[0.01em]"
             style={{ fontSize: '22px' }}
           >
             {t.hero.descLines[0]}
@@ -185,7 +202,7 @@ export default function HeroSection() {
           initial={{ opacity: 0, x: 30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 1.3 }}
-          className="absolute right-6 lg:right-16 z-10 hidden lg:flex flex-col items-end gap-2.5"
+          className="absolute right-6 lg:right-16 z-10 hidden lg:flex flex-col items-end gap-2.5 max-[1400px]:[text-shadow:0_0_10px_#3a46d8,0_0_3px_#3a46d8]"
           style={{ top: '48%' }}
         >
           {services.map((service, idx) => (
@@ -196,10 +213,10 @@ export default function HeroSection() {
               transition={{ duration: 0.5, delay: 1.4 + idx * 0.1 }}
               className="flex items-center gap-4 group cursor-pointer"
             >
-              <span className="text-neutral-900 font-medium tracking-[0.08em] font-body group-hover:text-neutral-900/80 transition-colors" style={{ fontSize: '22px' }}>
+              <span className="text-white font-medium tracking-[0.08em] font-body group-hover:text-white/80 transition-colors" style={{ fontSize: '22px' }}>
                 ({service.num})
               </span>
-              <span className="text-neutral-900 font-medium tracking-[0.06em] font-body group-hover:text-neutral-900/80 transition-colors" style={{ fontSize: '22px' }}>
+              <span className="text-white font-medium tracking-[0.06em] font-body group-hover:text-white/80 transition-colors" style={{ fontSize: '22px' }}>
                 {t.hero.services[idx]}
               </span>
             </m.div>
@@ -217,12 +234,12 @@ export default function HeroSection() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 1.1 + idx * 0.08 }}
-                className="flex items-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full border border-black/10 bg-white/60 backdrop-blur-md whitespace-nowrap snap-center shrink-0"
+                className="flex items-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full border border-white/30 bg-[#4654f3]/75 backdrop-blur-md whitespace-nowrap snap-center shrink-0"
               >
-                <span className="text-neutral-900/70 text-xs font-body">
+                <span className="text-white text-xs font-body">
                   {service.num}
                 </span>
-                <span className="text-neutral-900 text-sm font-medium font-body">
+                <span className="text-white text-sm font-medium font-body">
                   {t.hero.services[idx]}
                 </span>
               </m.div>
@@ -236,42 +253,22 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 1.3 }}
-              className="hidden lg:grid grid-cols-2 gap-x-12 lg:gap-x-16 gap-y-6 lg:gap-y-8 relative"
+              className="hidden lg:grid grid-cols-2 gap-x-12 lg:gap-x-16 gap-y-6 lg:gap-y-8"
             >
-              {/* Vertical Divider Line */}
-              <m.div
-                initial={{ scaleY: 0 }}
-                animate={{ scaleY: 1 }}
-                transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 1.5 }}
-                className="absolute left-1/2 top-0 bottom-0 w-[1px] bg-gradient-to-b from-transparent via-black/10 to-transparent origin-top -translate-x-1/2 pointer-events-none"
-              />
-
-              {/* Horizontal Divider Line */}
-              <m.div
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 1.5 }}
-                className="absolute top-1/2 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-black/10 to-transparent origin-left -translate-y-1/2 pointer-events-none"
-              />
-
               {stats.map((stat, idx) => (
                 <m.div
                   key={idx}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 1.4 + idx * 0.1 }}
-                  whileHover={{ y: -8, scale: 1.05 }}
-                  className="flex flex-col p-4 relative group cursor-pointer rounded-xl overflow-hidden"
+                  className="flex flex-col p-4"
                 >
-                  {/* Subtle hover background radial blue glow */}
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.08)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-
                   <span
-                    className="text-5xl lg:text-[68px] font-medium text-neutral-900/90 group-hover:text-neutral-900 font-display leading-none select-none transition-all duration-300 group-hover:drop-shadow-[0_0_25px_rgba(59,130,246,0.45)]"
+                    className="text-5xl lg:text-[68px] font-medium text-white font-display leading-none select-none"
                   >
                     <CountUp startOnMount={true} delay={1400 + idx * 100}>{stat.num}</CountUp>
                   </span>
-                  <span className="text-neutral-900/70 group-hover:text-neutral-900/95 text-sm lg:text-[14px] tracking-[0.06em] font-body font-medium mt-2 transition-all duration-300 group-hover:translate-x-1">
+                  <span className="text-white text-sm lg:text-[14px] tracking-[0.06em] font-body font-medium mt-2">
                     {t.hero.stats[idx]}
                   </span>
                 </m.div>
@@ -285,11 +282,12 @@ export default function HeroSection() {
               transition={{ duration: 0.8, delay: 1.5 }}
               className="hidden lg:flex flex-col items-end gap-6"
             >
-              <div className="text-start" style={{ width: '388px' }}>
-                <p className="text-neutral-900 text-xl lg:text-2xl font-medium font-satoshi leading-[1.4]">
+              {/* On small desktops the photo reaches this column: keep it narrow, and shade the text */}
+              <div className="w-[388px] text-start max-[1400px]:w-[320px] max-[1400px]:[text-shadow:0_0_10px_#3a46d8,0_0_3px_#3a46d8]">
+                <p className="text-white text-xl min-[1401px]:text-2xl font-medium font-satoshi leading-[1.4]">
                   {t.hero.taglineLine1}
                 </p>
-                <p className="text-neutral-900 text-xl lg:text-2xl font-medium font-satoshi leading-[1.4] whitespace-nowrap">
+                <p className="text-white text-xl min-[1401px]:text-2xl font-medium font-satoshi leading-[1.4] whitespace-nowrap">
                   {t.hero.taglineLine2}
                 </p>
               </div>
@@ -299,17 +297,17 @@ export default function HeroSection() {
                 ref={ctaDesktopRef}
                 data-theme="light"
                 onClick={handleScrollToContact}
-                className="lg-glass group rounded-full flex items-center justify-between pl-10 pr-2 text-neutral-900 text-xl lg:text-2xl font-medium tracking-[0.04em] font-body [--lg-glass-fill:rgb(255_255_255/0.55)] hover:[--lg-glass-fill:rgb(255_255_255/0.75)] cursor-pointer text-left"
-                style={{ width: '388px', height: '85px', ...ctaGlassStyle }}
+                className="lg-glass group rounded-full flex items-center justify-between pl-10 pr-2 text-white text-xl lg:text-2xl font-medium tracking-[0.04em] font-body [--lg-glass-fill:rgb(70_84_243/0.6)] hover:[--lg-glass-fill:rgb(70_84_243/0.85)] cursor-pointer text-left w-[388px] max-[1400px]:w-[320px]"
+                style={{ height: '85px', ...ctaGlassStyle }}
               >
                 {t.hero.getStarted}
                 <span
                   aria-hidden="true"
-                  className="rounded-full bg-[#0066ff] flex items-center justify-center group-hover:bg-[#0055dd] transition-all duration-300 shadow-[0_4px_20px_rgba(0,102,255,0.35)]"
+                  className="rounded-full bg-white text-[#4654f3] flex items-center justify-center"
                   style={{ width: '70px', height: '70px' }}
                 >
                   <svg width="22" height="22" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M3 11L11 3M11 3H4.5M11 3V9.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M3 11L11 3M11 3H4.5M11 3V9.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </span>
               </button>
@@ -326,17 +324,17 @@ export default function HeroSection() {
                 ref={ctaMobileRef}
                 data-theme="light"
                 onClick={handleScrollToContact}
-                className="lg-glass group w-full max-w-[280px] sm:max-w-[320px] h-[60px] sm:h-[64px] rounded-full flex items-center justify-between pl-6 sm:pl-8 pr-[7px] text-neutral-900 text-base sm:text-lg font-medium tracking-[0.04em] font-body [--lg-glass-fill:rgb(255_255_255/0.55)] hover:[--lg-glass-fill:rgb(255_255_255/0.75)] cursor-pointer text-left"
+                className="lg-glass group w-full max-w-[280px] sm:max-w-[320px] h-[60px] sm:h-[64px] rounded-full flex items-center justify-between pl-6 sm:pl-8 pr-[7px] text-white text-base sm:text-lg font-medium tracking-[0.04em] font-body [--lg-glass-fill:rgb(70_84_243/0.6)] hover:[--lg-glass-fill:rgb(70_84_243/0.85)] cursor-pointer text-left"
                 style={ctaGlassStyle}
               >
                 {t.hero.getStarted}
                 <span
                   aria-hidden="true"
-                  className="rounded-full bg-[#0066ff] flex items-center justify-center group-hover:bg-[#0055dd] transition-all duration-300 shadow-[0_4px_20px_rgba(0,102,255,0.35)]"
+                  className="rounded-full bg-white text-[#4654f3] flex items-center justify-center"
                   style={{ width: '46px', height: '46px' }}
                 >
                   <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M3 11L11 3M11 3H4.5M11 3V9.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M3 11L11 3M11 3H4.5M11 3V9.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </span>
               </button>

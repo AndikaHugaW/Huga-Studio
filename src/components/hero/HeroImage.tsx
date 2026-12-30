@@ -27,7 +27,7 @@ export default function HeroImage({ alt }: { alt: string }) {
         sizes="(max-width: 768px) 100vw, (max-width: 1024px) 80vw, 520px"
         className="object-contain object-bottom"
         style={{
-          filter: "drop-shadow(0 25px 50px rgba(0,0,0,0.4))",
+          filter: "drop-shadow(0 25px 50px rgba(16,20,110,0.4))",
         }}
       />
     </m.div>

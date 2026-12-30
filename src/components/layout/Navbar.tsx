@@ -51,6 +51,13 @@ const bluePillVars = {
   "--lg-edge": "rgb(255 255 255 / 0.2)",
 } as React.CSSProperties;
 
+// On the blue hero the active pill is clear glass instead
+const heroPillVars = {
+  "--lg-glass-fill": "rgb(255 255 255 / 0.2)",
+  "--lg-glass-shadow": "none",
+  "--lg-edge": "rgb(255 255 255 / 0.45)",
+} as React.CSSProperties;
+
 // "absolute" is inline because .lg-glass sets its own position
 const capsuleStyle = {
   position: "absolute",
@@ -111,6 +118,8 @@ export default function Navbar() {
 
   // Detect if we're on a subpage (not landing page)
   const isSubPage = pathname !== "/";
+  // Over the blue hero, before the glass capsule appears: everything turns white
+  const onHero = !isSubPage && !isScrolled;
   const activeIndex = navItems.findIndex((item) => item.href.substring(1) === activeSection);
 
   // The active pill slides under the active item, and follows it while the items resize
@@ -338,7 +347,7 @@ export default function Navbar() {
                 height={100}
                 className={`w-auto object-contain transition-all duration-500 ${
                   isScrolled ? 'h-6 md:h-7' : 'h-10 md:h-12'
-                }`}
+                } ${onHero ? 'brightness-0 invert' : ''}`}
                 loading="eager"
               />
             </m.div>
@@ -368,7 +377,7 @@ export default function Navbar() {
                   position: "absolute",
                   x: pillX,
                   width: pillWidth,
-                  ...bluePillVars,
+                  ...(onHero ? heroPillVars : bluePillVars),
                 }}
               />
               {navItems.map((item, index) => {
@@ -393,9 +402,9 @@ export default function Navbar() {
                           ? "scale-[1.06] lg:scale-110"
                           : "group-hover:scale-[1.06] lg:group-hover:scale-110 group-focus-visible:scale-[1.06] lg:group-focus-visible:scale-110"
                       } ${
-                      isActive
+                      isActive || onHero
                         ? "text-white"
-                        : isScrolled || !isSubPage
+                        : isScrolled
                           ? "text-black/80 group-hover:text-black group-active:text-white"
                           : "text-black/50 group-hover:text-black group-active:text-white"
                     }`}
@@ -430,29 +439,32 @@ export default function Navbar() {
 
             {/* Language switch + Contact Me: blue liquid glass button with a white label */}
             <div className="z-10 flex items-center gap-3">
-              <LanguageToggle tone="onLight" size={isScrolled ? "sm" : "md"} />
-              <GlassButton
-                onClick={() => handleNavClick("#contact")}
-                size={isScrolled ? "md" : "lg"}
-                variant="filled"
-                tint="#0066ff"
-                style={{
-                  fontFamily: "var(--font-nippo)",
-                  fontWeight: 400,
-                  fontSize: isScrolled ? 14 : 16,
-                  color: "#fff",
-                } as React.CSSProperties}
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  {t.nav.contactMe}
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    size={isScrolled ? 14 : 16}
-                    strokeWidth={2}
-                    color="#fff"
-                  />
-                </span>
-              </GlassButton>
+              <LanguageToggle tone={onHero ? "onBlue" : "onLight"} size={isScrolled ? "sm" : "md"} />
+              {/* Below 1280px there is only room for the Contact link */}
+              <div className="max-xl:hidden">
+                <GlassButton
+                  onClick={() => handleNavClick("#contact")}
+                  size={isScrolled ? "md" : "lg"}
+                  variant="filled"
+                  tint={onHero ? "#ffffff" : "#0066ff"}
+                  style={{
+                    fontFamily: "var(--font-nippo)",
+                    fontWeight: 400,
+                    fontSize: isScrolled ? 14 : 16,
+                    color: onHero ? "#4654f3" : "#fff",
+                  } as React.CSSProperties}
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    {t.nav.contactMe}
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      size={isScrolled ? 14 : 16}
+                      strokeWidth={2}
+                      color="currentColor"
+                    />
+                  </span>
+                </GlassButton>
+              </div>
             </div>
           </div>
         </m.nav>
@@ -498,13 +510,13 @@ export default function Navbar() {
                 height={100}
                 className={`w-auto object-contain transition-all duration-500 ${
                   isScrolled ? 'h-7' : 'h-9'
-                }`}
+                } ${onHero ? 'brightness-0 invert' : ''}`}
                 loading="eager"
               />
             </m.div>
 
             <div className="flex items-center gap-2">
-            <LanguageToggle tone="onLight" size="sm" />
+            <LanguageToggle tone={onHero ? "onBlue" : "onLight"} size="sm" />
 
             {/* Custom Premium 3-Line Menu Icon */}
             <button
@@ -513,16 +525,18 @@ export default function Navbar() {
               className={`w-10 h-10 rounded-full flex items-center justify-center relative focus:outline-none transition-all duration-300 active:scale-95 border
                 ${isScrolled
                   ? "bg-[#0066ff] border-[#0066ff] hover:bg-[#0055dd]"
-                  : "bg-black/5 border-black/10 hover:bg-black/10"
+                  : onHero
+                    ? "bg-white/15 border-white/40 hover:bg-white/25"
+                    : "bg-black/5 border-black/10 hover:bg-black/10"
                 }`}
               aria-label={t.nav.openMenu}
               aria-haspopup="dialog"
               aria-expanded={isMobileMenuOpen}
             >
               <div className="flex flex-col gap-[3.5px] items-end justify-center">
-                <span className={`w-[18px] h-[1.5px] rounded-full transition-all duration-300 ${isScrolled ? 'bg-white' : 'bg-black'}`} />
-                <span className={`w-[12px] h-[1.5px] rounded-full transition-all duration-300 ${isScrolled ? 'bg-white' : 'bg-black'}`} />
-                <span className={`w-[16px] h-[1.5px] rounded-full transition-all duration-300 ${isScrolled ? 'bg-white' : 'bg-black'}`} />
+                <span className={`w-[18px] h-[1.5px] rounded-full transition-all duration-300 ${isScrolled || onHero ? 'bg-white' : 'bg-black'}`} />
+                <span className={`w-[12px] h-[1.5px] rounded-full transition-all duration-300 ${isScrolled || onHero ? 'bg-white' : 'bg-black'}`} />
+                <span className={`w-[16px] h-[1.5px] rounded-full transition-all duration-300 ${isScrolled || onHero ? 'bg-white' : 'bg-black'}`} />
               </div>
             </button>
             </div>
