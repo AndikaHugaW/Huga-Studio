@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { blueGrid } from "@/components/ui/blueGrid";
-import { letter } from "@/lib/hugaLetters";
+import HugaWord from "@/components/ui/HugaWord";
+import { setWord } from "@/lib/hugaLetters";
 
 // Copy lives in the dictionary (experience.items); these pair up by index.
 // No months: still going on.
@@ -18,9 +19,6 @@ const JOBS: { months?: number; logo?: string; stack?: string[] }[] = [
 
 const GUTTER = "px-6 md:px-12 lg:px-24";
 const PANEL = blueGrid("linear-gradient(#4654f3, #4760f6)");
-
-// Space between the title's letters, in the units the letters are drawn in
-const LETTER_GAP = 48;
 
 /** One lit square per month, out of a year. Ongoing work fades out instead of ending. */
 function Months({ months, open }: { months?: number; open: boolean }) {
@@ -48,17 +46,9 @@ function Months({ months, open }: { months?: number; open: boolean }) {
 
 export default function ExperienceSection() {
   const { t } = useLanguage();
-  const words = t.experience.title.toUpperCase().split(" ").map((word) => {
-    let width = -LETTER_GAP;
-    const letters = [...word].map((char) => {
-      const x = width + LETTER_GAP;
-      const { width: own, d } = letter(char);
-      width = x + own;
-      return { x, d };
-    });
-    return { letters, width };
-  });
-  const longest = Math.max(...words.map(({ width }) => width));
+  const words = t.experience.title.split(" ");
+  const widths = words.map((word) => setWord(word).width);
+  const longest = Math.max(...widths);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
@@ -68,23 +58,18 @@ export default function ExperienceSection() {
           {/* The footer's HUGA STUDIO letters. The long word runs margin to margin, the other keeps its scale */}
           <h2 className="contents">
             <span className="sr-only">{t.experience.title}</span>
-            {words.map(({ letters, width }, row) => (
-              <svg
+            {words.map((word, row) => (
+              <HugaWord
                 key={row}
-                aria-hidden="true"
-                viewBox={`0 0 ${width} 430`}
-                className={`col-span-full col-start-1 fill-current ${row ? "row-start-2" : "row-start-1"}`}
-                style={{ width: `${(width / longest) * 100}%` }}
-              >
-                {letters.map(({ x, d }) => (
-                  <path key={x} transform={`translate(${x})`} d={d} fillRule="evenodd" />
-                ))}
-              </svg>
+                text={word}
+                className={`col-span-full col-start-1 ${row ? "row-start-2" : "row-start-1"}`}
+                style={{ width: `${(widths[row] / longest) * 100}%` }}
+              />
             ))}
           </h2>
           {/* From xl the copy moves into the space beside the short word, as tall as its letters */}
           <div
-            className={`contents xl:flex xl:col-start-8 xl:col-span-5 xl:flex-col xl:justify-between ${words[0].width < longest ? "xl:row-start-1" : "xl:row-start-2"}`}
+            className={`contents xl:flex xl:col-start-8 xl:col-span-5 xl:flex-col xl:justify-between ${widths[0] < longest ? "xl:row-start-1" : "xl:row-start-2"}`}
           >
             <p className="col-span-full lg:col-span-7 mt-6 md:mt-8 xl:-mt-[0.3em] max-w-[36ch] xl:max-w-none font-satoshi text-[1.25rem] md:text-[1.5rem] xl:text-[clamp(1.25rem,1.5vw,1.75rem)] leading-[1.3] tracking-[-0.01em] [text-wrap:pretty]">
               {t.experience.intro}

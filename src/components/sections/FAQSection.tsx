@@ -4,6 +4,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useRef, useState } from "react";
 import { m, useInView, AnimatePresence } from "framer-motion";
 import Image from "next/image";
+import HugaWord from "@/components/ui/HugaWord";
 
 const faqs = [
   {
@@ -74,8 +75,9 @@ export default function FAQSection() {
 
           {/* [R1·C2] Giant FAQ title */}
           <div className="bg-white px-6 xl:px-10 pt-10 pb-6 flex items-end min-h-[140px]">
-            <h2 className="font-nippo text-[clamp(3rem,7vw,6rem)] font-extrabold leading-[0.88] tracking-tighter text-black uppercase">
-              FAQ
+            <h2>
+              <span className="sr-only">FAQ</span>
+              <HugaWord text="FAQ" className="h-[clamp(2.25rem,5vw,4.5rem)] w-auto" />
             </h2>
           </div>
 

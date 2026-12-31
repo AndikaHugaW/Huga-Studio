@@ -110,6 +110,19 @@ const GLYPHS: Record<string, { width: number; outlines: Point[][] }> = {
     width: 340,
     outlines: [[[0, 0], [80, 0], [80, 357], [340, 357], [340, 430], [105, 430, 30], [0, 325, 30]]],
   },
+  F: {
+    width: 340,
+    outlines: [
+      [[80, 0, 54], [340, 0], [340, 73], [80, 73], [80, 178], [290, 178], [290, 251], [80, 251], [80, 430], [0, 430], [0, 73, 54], [80, 73]],
+    ],
+  },
+  Q: {
+    width: 420,
+    outlines: [
+      [[80, 0, 54], [360, 0, 65], [360, 357], [420, 357], [420, 430], [105, 430, 30], [0, 325, 30], [0, 73, 54], [80, 73]],
+      [[80, 73], [280, 73], [280, 357], [80, 357]],
+    ],
+  },
 };
 
 /** The outline with each corner bent from `round` before it to `round` after it. */
@@ -131,3 +144,18 @@ export const letter = (char: string) => ({
   width: GLYPHS[char].width,
   d: GLYPHS[char].outlines.map(outline).join(""),
 });
+
+// Space between letters, in the units they are drawn in
+const GAP = 48;
+
+/** A word's letters, each with its place on the line, and the width of the whole word. */
+export const setWord = (word: string) => {
+  let width = -GAP;
+  const letters = [...word.toUpperCase()].map((char) => {
+    const x = width + GAP;
+    const { width: own, d } = letter(char);
+    width = x + own;
+    return { x, d };
+  });
+  return { letters, width };
+};
