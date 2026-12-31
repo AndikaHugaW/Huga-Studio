@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { blueGrid } from "@/components/ui/blueGrid";
+import { letter } from "@/lib/hugaLetters";
 
 // Copy lives in the dictionary (experience.items); these pair up by index.
 // No months: still going on.
@@ -18,8 +19,8 @@ const JOBS: { months?: number; logo?: string; stack?: string[] }[] = [
 const GUTTER = "px-6 md:px-12 lg:px-24";
 const PANEL = blueGrid("linear-gradient(#4654f3, #4760f6)");
 
-// Width of the title's long word in em, in Nippo Medium at -0.03em. Measure again if the title or font changes.
-const LONG_WORD_EM = { en: 4.63, id: 5.27 };
+// Space between the title's letters, in the units the letters are drawn in
+const LETTER_GAP = 48;
 
 /** One lit square per month, out of a year. Ongoing work fades out instead of ending. */
 function Months({ months, open }: { months?: number; open: boolean }) {
@@ -46,39 +47,52 @@ function Months({ months, open }: { months?: number; open: boolean }) {
 }
 
 export default function ExperienceSection() {
-  const { t, lang } = useLanguage();
-  const words = t.experience.title.split(" ");
-  const shortFirst = words[0].length < words[1].length;
+  const { t } = useLanguage();
+  const words = t.experience.title.toUpperCase().split(" ").map((word) => {
+    let width = -LETTER_GAP;
+    const letters = [...word].map((char) => {
+      const x = width + LETTER_GAP;
+      const { width: own, d } = letter(char);
+      width = x + own;
+      return { x, d };
+    });
+    return { letters, width };
+  });
+  const longest = Math.max(...words.map(({ width }) => width));
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
     <section id="experience" className="relative bg-white pt-28 md:pt-40 pb-28 md:pb-40 text-neutral-900">
       <div className={`mx-auto max-w-[1800px] ${GUTTER}`}>
-        <div className="[container-type:inline-size]">
+        <div className="mb-12 md:mb-16 xl:mb-20 grid lg:grid-cols-12 lg:gap-x-8 gap-y-[min(2.2vw,2.5rem)]">
+          {/* The footer's HUGA STUDIO letters. The long word runs margin to margin, the other keeps its scale */}
+          <h2 className="contents">
+            <span className="sr-only">{t.experience.title}</span>
+            {words.map(({ letters, width }, row) => (
+              <svg
+                key={row}
+                aria-hidden="true"
+                viewBox={`0 0 ${width} 430`}
+                className={`col-span-full col-start-1 fill-current ${row ? "row-start-2" : "row-start-1"}`}
+                style={{ width: `${(width / longest) * 100}%` }}
+              >
+                {letters.map(({ x, d }) => (
+                  <path key={x} transform={`translate(${x})`} d={d} fillRule="evenodd" />
+                ))}
+              </svg>
+            ))}
+          </h2>
+          {/* From xl the copy moves into the space beside the short word, as tall as its letters */}
           <div
-            className="mb-12 md:mb-16 xl:mb-[calc(var(--size)*0.15+4rem)] grid gap-y-8 lg:grid-cols-12 lg:gap-x-8"
-            style={{ "--size": `${100 / LONG_WORD_EM[lang]}cqw` } as React.CSSProperties}
+            className={`contents xl:flex xl:col-start-8 xl:col-span-5 xl:flex-col xl:justify-between ${words[0].width < longest ? "xl:row-start-1" : "xl:row-start-2"}`}
           >
-            {/* The long word runs margin to margin; -0.078em takes out the letters' own left spacing */}
-            <h2 className="font-nippo font-medium text-[length:var(--size)] leading-[0.84] tracking-[-0.03em] -ml-[0.078em] whitespace-nowrap mb-[0.15em] xl:mb-0 lg:col-span-full lg:row-start-1">
-              {words.map((word) => (
-                <span key={word} className="block">
-                  {word}{" "}
-                </span>
-              ))}
-            </h2>
-            {/* From xl the copy moves into the space beside the short word, cap height to baseline */}
-            <div
-              className={`contents xl:flex xl:col-start-8 xl:col-span-5 xl:row-start-1 xl:h-[calc(var(--size)*0.703)] xl:flex-col xl:justify-between ${shortFirst ? "xl:self-start xl:mt-[calc(var(--size)*0.084)]" : "xl:self-end xl:mb-[calc(var(--size)*0.053)]"}`}
-            >
-              <p className="font-satoshi text-[1.25rem] md:text-[1.5rem] xl:text-[clamp(1.35rem,1.75vw,2rem)] leading-[1.3] xl:-mt-[0.3em] tracking-[-0.01em] [text-wrap:pretty] max-w-[36ch] xl:max-w-none lg:col-span-7">
-                {t.experience.intro}
-              </p>
-              <p className="flex items-center gap-3 font-satoshi text-base leading-none text-neutral-600 lg:col-span-5 lg:self-end xl:self-start">
-                <span aria-hidden="true" className="size-4 bg-neutral-900" />
-                {t.experience.legend}
-              </p>
-            </div>
+            <p className="col-span-full lg:col-span-7 mt-6 md:mt-8 xl:-mt-[0.3em] max-w-[36ch] xl:max-w-none font-satoshi text-[1.25rem] md:text-[1.5rem] xl:text-[clamp(1.25rem,1.5vw,1.75rem)] leading-[1.3] tracking-[-0.01em] [text-wrap:pretty]">
+              {t.experience.intro}
+            </p>
+            <p className="col-span-full lg:col-span-5 mt-4 lg:mt-0 lg:self-end xl:self-start flex items-center gap-3 font-satoshi text-base leading-none text-neutral-600">
+              <span aria-hidden="true" className="size-4 bg-neutral-900" />
+              {t.experience.legend}
+            </p>
           </div>
         </div>
       </div>
