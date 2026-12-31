@@ -230,13 +230,48 @@ const en = {
     heading: "What my clients say",
     title: "Trusted by Clients",
     subtitle: "Trusted by businesses worldwide to deliver exceptional digital experiences.",
-    quotes: [
-      "The digital showroom and test-drive booking now live on one website. Andika's work was tidy, and he communicated well throughout.",
-      "Andika understood what our dealership needed and turned it into a website that is clear and good to look at.",
-      "Building our website went smoothly. Our feedback was handled well until the result was right.",
-      "Andika helped bring our AI-based Islamic learning platform to life. It is modern and easy to use.",
-      "The SYMBIOX website uses fairly complex machine learning, yet it stays easy to understand.",
-      "The look of our e-commerce website fits the character of the AERUN brand, and the shopping flow is clear.",
+    viewProject: "View the {project} project",
+    previous: "Previous",
+    next: "Next",
+    of: "of",
+    // keyPhrase must appear word for word in quote. alt describes the screenshot, scope fills in for a missing one
+    items: [
+      {
+        quote: "The digital showroom and test-drive booking now live on one website. Andika’s work was tidy, and he communicated well throughout.",
+        keyPhrase: "digital showroom",
+        alt: "Home page of the Honda Pekalongan website: two Honda Accords beside a text about the official showroom and a button to view the collection",
+        scope: "Official dealer website with a digital showroom and test-drive booking.",
+      },
+      {
+        quote: "Andika understood what our dealership needed and turned it into a website that is clear and good to look at.",
+        keyPhrase: "good to look at",
+        alt: "",
+        scope: "Website design and development for Chery Salatiga.",
+      },
+      {
+        quote: "Building our website went smoothly. Our feedback was handled well until the result was right.",
+        keyPhrase: "Building our website",
+        alt: "",
+        scope: "Official dealer website for KIA Semarang.",
+      },
+      {
+        quote: "Andika helped bring our AI-based Islamic learning platform to life. It is modern and easy to use.",
+        keyPhrase: "Islamic learning platform",
+        alt: "Home page of the ISLAMY Academy website: an illustrated student in a hijab holding her books, beside a list of course features",
+        scope: "E-learning platform for Islamic education, with AI.",
+      },
+      {
+        quote: "The SYMBIOX website uses fairly complex machine learning, yet it stays easy to understand.",
+        keyPhrase: "machine learning",
+        alt: "",
+        scope: "Agriculture website for SYMBIOX, powered by machine learning.",
+      },
+      {
+        quote: "The look of our e-commerce website fits the character of the AERUN brand, and the shopping flow is clear.",
+        keyPhrase: "e-commerce website",
+        alt: "",
+        scope: "E-commerce website for AERUN.",
+      },
     ],
   },
 
@@ -658,13 +693,48 @@ const id: Dictionary = {
     heading: "Kata klien saya",
     title: "Dipercaya Klien",
     subtitle: "Dipercaya bisnis di berbagai negara untuk menghadirkan pengalaman digital yang luar biasa.",
-    quotes: [
-      "Showroom digital dan booking test drive sekarang ada di satu website. Andika mengerjakannya dengan rapi dan komunikatif.",
-      "Andika memahami kebutuhan dealer kami dan menerjemahkannya menjadi website yang jelas dan enak dilihat.",
-      "Proses pembuatan website kami berjalan lancar. Masukan kami ditanggapi dengan baik sampai hasilnya sesuai.",
-      "Andika membantu mewujudkan platform belajar Islam berbasis AI yang modern dan mudah dipakai.",
-      "Website SYMBIOX memakai machine learning yang cukup kompleks, tapi tampilannya tetap mudah dipahami.",
-      "Tampilan website e-commerce kami sesuai dengan karakter brand AERUN, dan alur belanjanya jelas.",
+    viewProject: "Lihat proyek {project}",
+    previous: "Sebelumnya",
+    next: "Berikutnya",
+    of: "dari",
+    // keyPhrase must appear word for word in quote. alt describes the screenshot, scope fills in for a missing one
+    items: [
+      {
+        quote: "Showroom digital dan booking test drive sekarang ada di satu website. Andika mengerjakannya dengan rapi dan komunikatif.",
+        keyPhrase: "Showroom digital",
+        alt: "Beranda website Honda Pekalongan: dua Honda Accord di samping teks tentang showroom resmi dan tombol untuk melihat koleksi",
+        scope: "Website resmi dealer dengan showroom digital dan booking test drive.",
+      },
+      {
+        quote: "Andika memahami kebutuhan dealer kami dan menerjemahkannya menjadi website yang jelas dan enak dilihat.",
+        keyPhrase: "enak dilihat",
+        alt: "",
+        scope: "Desain dan pengembangan website untuk Chery Salatiga.",
+      },
+      {
+        quote: "Proses pembuatan website kami berjalan lancar. Masukan kami ditanggapi dengan baik sampai hasilnya sesuai.",
+        keyPhrase: "pembuatan website kami",
+        alt: "",
+        scope: "Website resmi dealer KIA Semarang.",
+      },
+      {
+        quote: "Andika membantu mewujudkan platform belajar Islam berbasis AI yang modern dan mudah dipakai.",
+        keyPhrase: "platform belajar Islam",
+        alt: "Beranda website ISLAMY Academy: ilustrasi pelajar berhijab yang memeluk buku, di samping daftar fitur kursus",
+        scope: "Platform e-learning untuk pendidikan Islam, dengan AI.",
+      },
+      {
+        quote: "Website SYMBIOX memakai machine learning yang cukup kompleks, tapi tampilannya tetap mudah dipahami.",
+        keyPhrase: "machine learning",
+        alt: "",
+        scope: "Website pertanian SYMBIOX yang memakai machine learning.",
+      },
+      {
+        quote: "Tampilan website e-commerce kami sesuai dengan karakter brand AERUN, dan alur belanjanya jelas.",
+        keyPhrase: "website e-commerce",
+        alt: "",
+        scope: "Website e-commerce untuk AERUN.",
+      },
     ],
   },
 
