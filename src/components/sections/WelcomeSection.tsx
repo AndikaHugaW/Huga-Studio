@@ -28,8 +28,8 @@ const B_TO_C = [0.58, 0.7];
 
 const onTilt = tilt(5);
 const PANEL = "bg-white text-neutral-950 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.05),0_14px_30px_-14px_rgb(0_0_0/0.18)]";
-const PAD = "p-2.5 md:p-3 lg:p-5";
-const TITLE = "font-nippo text-[clamp(14px,4.1vw,16px)] lg:text-[clamp(1.125rem,1.7vw,1.5rem)] leading-[1.05] tracking-[-0.02em]";
+const PAD = "p-5 max-lg:p-4";
+const TITLE = "font-nippo text-[clamp(1.125rem,1.7vw,1.5rem)] leading-[1.05] tracking-[-0.02em]";
 const PHOTO_SIZES = "(max-width: 567px) 50vw, (max-width: 1023px) 260px, 380px";
 
 // Small dark pieces that sit over the edge of a card
@@ -37,7 +37,7 @@ const BADGE = "absolute z-30 whitespace-nowrap rounded-full bg-neutral-950 text-
 
 // The round controls of a channel; they turn blue on the highlighted row
 const DISC =
-  "relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ececee] text-neutral-600 transition-[background-color,color,scale] duration-300 max-lg:transition-none group-data-[current=true]:bg-[#0066ff] group-data-[current=true]:text-white lg:[@media(min-height:740px)]:h-7 lg:[@media(min-height:740px)]:w-7";
+  "relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ececee] text-neutral-600 transition-[background-color,color,scale] duration-300 max-lg:transition-none group-data-[current=true]:bg-[#0066ff] group-data-[current=true]:text-white [@media(min-height:740px)]:h-7 [@media(min-height:740px)]:w-7";
 
 const wait = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
@@ -81,7 +81,8 @@ function CardSet({
 }
 
 /** `place` puts the card on the stage and `i` in the order of entry; `className` dresses it. A
-    `badge` may hang over the edge, which clips everything else. */
+    `badge` may hang over the edge, which clips everything else. Every screen gets the same card:
+    .card-scale shrinks it to fit a phone (globals.css). */
 function Card({
   place,
   i,
@@ -96,17 +97,14 @@ function Card({
   children: ReactNode;
 }) {
   return (
-    <div
-      onPointerMove={onTilt}
-      onPointerLeave={settle}
-      style={{ "--i": i } as CSSProperties}
-      className={`card-in absolute font-satoshi ${place}`}
-    >
-      <div className={`tilt-card relative h-full overflow-hidden rounded-[20px] lg:rounded-[24px] ${className}`}>
-        {children}
-        <span aria-hidden="true" className="tilt-glare" />
+    <div style={{ "--i": i } as CSSProperties} className={`card-in absolute font-satoshi ${place}`}>
+      <div onPointerMove={onTilt} onPointerLeave={settle} className="card-scale">
+        <div className={`tilt-card relative h-full overflow-hidden rounded-[24px] ${className}`}>
+          {children}
+          <span aria-hidden="true" className="tilt-glare" />
+        </div>
+        {badge}
       </div>
-      {badge}
     </div>
   );
 }
@@ -121,7 +119,6 @@ function Photo({
   place,
   i,
   badge,
-  frame = "bg-neutral-200",
 }: {
   src: string;
   alt: string;
@@ -131,15 +128,13 @@ function Photo({
   place: string;
   i: number;
   badge?: ReactNode;
-  frame?: string;
 }) {
   return (
-    <Card place={place} i={i} badge={badge} className={`${PANEL} flex flex-col p-1.5 lg:p-2`}>
-      <div className={`relative min-h-0 flex-1 overflow-hidden rounded-[14px] lg:rounded-[16px] ${frame}`}>
+    <Card place={place} i={i} badge={badge} className={`${PANEL} flex flex-col p-2`}>
+      <div className="relative min-h-0 flex-1 overflow-hidden rounded-[16px] bg-neutral-200 max-lg:aspect-[var(--ratio,1.6)] max-lg:flex-none">
         <Image src={src} alt={alt} fill sizes={PHOTO_SIZES} className={`zoom object-cover ${position}`} />
       </div>
-      {/* Below lg the kind wraps out of sight when the name leaves it no room */}
-      <p className="flex items-baseline justify-between gap-2 whitespace-nowrap px-1.5 pb-1 pt-2 text-[clamp(12px,3.6vw,14px)] leading-tight max-lg:h-[calc(1.25em+12px)] max-lg:shrink-0 max-lg:flex-wrap max-lg:overflow-hidden lg:px-2 lg:pt-2.5 lg:text-sm lg:leading-tight">
+      <p className="flex items-baseline justify-between gap-2 whitespace-nowrap px-2 pb-1 pt-2.5 text-sm leading-tight">
         <span className="font-medium">{name}</span>
         <span className="text-neutral-500">{kind}</span>
       </p>
@@ -176,18 +171,18 @@ function Portrait({ place, i }: { place: string; i: number }) {
   const from = (value: string, ms: number) => ({ "--from": value, "--d": `${ms}ms` }) as CSSProperties;
   return (
     <Card
-      place={`[container-type:size] ${place}`}
+      place={`[&>.card-scale]:[container-type:size] ${place}`}
       i={i}
-      className="!overflow-visible !shadow-none [--mid:50%] [--square:min(92cqw,78cqh)] [&>.tilt-glare]:hidden [@container_(min-width:220px)]:[--square:min(64cqw,82cqh)] [@container_(min-width:340px)]:[--mid:54%]"
+      className="!overflow-visible !shadow-none [--mid:50%] [--square:min(64cqw,82cqh)] max-lg:[--mid:54%] max-lg:[--square:min(74cqw,82cqh)] [&>.tilt-glare]:hidden [@container_(min-width:340px)]:[--mid:54%]"
     >
       <div className="absolute bottom-[7%] left-[var(--mid)] h-[var(--square)] w-[var(--square)] -ml-[calc(var(--square)/2)]">
         <div className="pop h-full w-full rounded-[calc(var(--square)*0.2)] bg-neutral-950" />
       </div>
 
-      {/* The clock slides out from behind his shoulder */}
-      <div className="absolute left-0 top-[calc(93%-var(--square)*0.56)] max-lg:hidden [@container_(max-width:339px)]:hidden" style={layer(12)}>
+      {/* The clock slides out from behind his shoulder, or in front of him where the card is narrow */}
+      <div className="absolute left-0 top-[calc(93%-var(--square)*0.56)] max-lg:z-10 lg:[@container_(max-width:339px)]:hidden" style={layer(12)}>
         <div className="emerge" style={from("45% 0", 520)}>
-          <div className="float flex w-[calc(54cqw-var(--square)*0.1)] items-center gap-2 whitespace-nowrap rounded-full bg-white p-1.5 text-neutral-950 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_10px_22px_-10px_rgb(0_0_0/0.25)]">
+          <div className="float flex w-[calc(54cqw-var(--square)*0.1)] max-lg:w-auto max-lg:pr-3.5 items-center gap-2 whitespace-nowrap rounded-full bg-white p-1.5 text-neutral-950 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_10px_22px_-10px_rgb(0_0_0/0.25)]">
             <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#dfebff] text-[#0066ff]">
               <svg viewBox="0 0 16 16" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="8" cy="8" r="6.2" />
@@ -216,43 +211,40 @@ function Portrait({ place, i }: { place: string; i: number }) {
         </div>
       </div>
 
-      <div aria-hidden="true" className="absolute left-[calc(var(--mid)-var(--square)*0.56)] top-[calc(93%-var(--square)*1.12)] [@container_(min-width:220px)]:left-[calc(var(--mid)-var(--square)*0.78)]" style={layer(48)}>
+      <div aria-hidden="true" className="absolute left-[calc(var(--mid)-var(--square)*0.78)] top-[calc(93%-var(--square)*1.12)] max-lg:left-0" style={layer(48)}>
         <div className="pop" style={wait(420)}>
           <div className="float relative [animation-delay:-2s]">
-            <MarkTile className="h-9 w-9 rounded-full !bg-[#0066ff] lg:h-12 lg:w-12" />
-            <span className="ping-dot absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-[#22c55e] ring-2 ring-white lg:h-3 lg:w-3" />
+            <MarkTile className="h-12 w-12 rounded-full !bg-[#0066ff] max-lg:h-10 max-lg:w-10" />
+            <span className="ping-dot absolute right-0 top-0 h-3 w-3 rounded-full bg-[#22c55e] ring-2 ring-white" />
           </div>
         </div>
       </div>
 
-      <div className="absolute right-0 top-[calc(93%-var(--square)*0.56)] lg:left-[calc(var(--mid)+var(--square)*0.5-24px)] lg:right-auto lg:top-[calc(93%-var(--square)*0.82)]" style={layer(48)}>
+      <div className="absolute top-[calc(93%-var(--square)*0.82)] max-lg:right-0 lg:left-[calc(var(--mid)+var(--square)*0.5-24px)]" style={layer(48)}>
         <div className="emerge" style={from("-40% 0", 620)}>
-          <p className="float whitespace-nowrap rounded-full bg-[#0066ff] px-2.5 py-1.5 text-xs font-medium leading-[1.15] text-white shadow-[0_12px_24px_-10px_rgb(0_102_255/0.6)] [animation-delay:-3.5s] lg:px-5 lg:py-2.5 lg:text-sm lg:leading-[1.15]">
-            <span className="lg:hidden">{t.welcome.years}</span>
-            <span className="max-lg:hidden">
-              {t.welcome.experience[0]}
-              <br />
-              {t.welcome.experience[1]}
-            </span>
+          <p className="float whitespace-nowrap rounded-full bg-[#0066ff] px-5 py-2.5 text-sm font-medium leading-[1.15] text-white max-lg:px-3.5 max-lg:py-2 shadow-[0_12px_24px_-10px_rgb(0_102_255/0.6)] [animation-delay:-3.5s]">
+            {t.welcome.experience[0]}
+            <br />
+            {t.welcome.experience[1]}
           </p>
         </div>
       </div>
 
       <div className="absolute bottom-0 max-lg:inset-x-0 max-lg:flex max-lg:justify-center lg:left-[calc(var(--mid)-var(--square)*0.3)]" style={layer(48)}>
         <div className="emerge" style={from("0 60%", 740)}>
-          <div className="float flex items-center gap-3 whitespace-nowrap rounded-full bg-white px-3 py-1.5 text-neutral-950 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_12px_24px_-10px_rgb(0_0_0/0.35)] [animation-delay:-1s] lg:py-2.5 lg:pl-5 lg:pr-2.5">
+          <div className="float flex items-center gap-3 whitespace-nowrap rounded-full bg-white py-2.5 pl-5 pr-2.5 text-neutral-950 max-lg:gap-2 max-lg:py-2 max-lg:pl-4 max-lg:pr-2 shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_12px_24px_-10px_rgb(0_0_0/0.35)] [animation-delay:-1s]">
             <div>
               <p className="text-xs leading-tight text-[#0066ff]">{t.welcome.role}</p>
               <p className={TITLE}>Andika Huga</p>
             </div>
             {/* Three of his projects and how many more there are */}
-            <div aria-hidden="true" className="flex -space-x-1.5 [@container_(max-width:339px)]:hidden">
+            <div aria-hidden="true" className="flex -space-x-1.5 lg:[@container_(max-width:339px)]:hidden">
               {["hypebeast-web-v2", "luxe-cafe-app", "islamy-web"].map((image, n) => (
-                <span key={image} className="pop relative h-8 w-8 overflow-hidden rounded-full ring-2 ring-white" style={wait(900 + n * 90)}>
+                <span key={image} className="pop relative h-8 w-8 overflow-hidden rounded-full ring-2 ring-white max-lg:h-6 max-lg:w-6" style={wait(900 + n * 90)}>
                   <Image src={`/images/projects/${image}.webp`} alt="" fill sizes="64px" className="object-cover" />
                 </span>
               ))}
-              <span className="pop relative flex h-8 w-8 items-center justify-center rounded-full bg-[#eceef1] text-xs text-neutral-700 ring-2 ring-white" style={wait(1170)}>
+              <span className="pop relative flex h-8 w-8 items-center justify-center rounded-full bg-[#eceef1] text-xs text-neutral-700 ring-2 ring-white max-lg:h-6 max-lg:w-6 max-lg:text-[11px]" style={wait(1170)}>
                 +{ALL_PROJECTS.length - 3}
               </span>
             </div>
@@ -333,9 +325,6 @@ const CHANNELS = [
   },
 ];
 const GMAIL = 1;
-const WHATSAPP = 2;
-// Below lg only three rows fit: the place of each channel there, or -1 for none
-const COMPACT_ROW = [2, -1, 0, 1, -1];
 
 /** Every way to reach him. The highlight follows the pointer; each row opens its channel or
     copies its address. */
@@ -345,17 +334,14 @@ function Channels({ place, i, active }: { place: string; i: number; active: bool
   const [current, setCurrent] = useState(GMAIL);
   const [copied, setCopied] = useState<number | null>(null);
   const touched = useRef(false);
-  const list = useRef<HTMLUListElement>(null);
 
   // Runs down the list once each time the card comes in, until the visitor points at a row.
   // GitHub is left out: low windows have no room for its row
   useEffect(() => {
     if (!active) return;
-    const shown = (row: number) => list.current?.querySelector<HTMLElement>(`[data-row="${row}"]`)?.offsetHeight;
-    const rows = shown(GMAIL) ? [0, 1, 2, 3, GMAIL] : [2, 3, 0].filter(shown).concat(WHATSAPP);
-    if (!touched.current) setCurrent(rows[rows.length - 1]);
+    if (!touched.current) setCurrent(GMAIL);
     if (reduced) return;
-    const timers = rows.map((row, n) =>
+    const timers = [0, 1, 2, 3, GMAIL].map((row, n) =>
       setTimeout(() => !touched.current && setCurrent(row), 900 + n * 850)
     );
     return () => timers.forEach(clearTimeout);
@@ -383,45 +369,40 @@ function Channels({ place, i, active }: { place: string; i: number; active: bool
   };
 
   return (
-    <Card place={place} i={i} className={`${PANEL} !overflow-visible p-1 lg:p-2`}>
+    <Card place={place} i={i} className={`${PANEL} !overflow-visible p-2`}>
       {/* The tail of the bubble */}
       <span
         aria-hidden="true"
         className="absolute -bottom-[7px] left-1/2 -ml-2 h-4 w-4 rounded-br-[4px] border-b border-r border-black/[0.08] bg-white [rotate:45deg]"
       />
       <div className="relative h-full rounded-[16px] bg-[#fafafa] [container-type:size]">
-        <div className="flex h-full flex-col p-1 lg:p-1.5">
-          {/* Below lg: three rows of at least 44px, or two in a card under 150px */}
+        <div className="flex h-full flex-col p-1.5">
           <ul
-            ref={list}
             aria-label={t.welcome.channels}
-            className="relative grid min-h-0 flex-1 auto-rows-fr [--rows:3] max-lg:[@container_(max-height:141.9px)]:[--rows:2] lg:[--rows:5] lg:[@container_(max-height:150px)]:[--rows:4] lg:[@container_(max-height:150px)]:[&>li:last-child]:hidden"
+            className="relative grid min-h-0 flex-1 auto-rows-fr [--rows:5] [@container_(max-height:150px)]:[--rows:4] [@container_(max-height:150px)]:[&>li:last-child]:hidden"
           >
             <li
               aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-[calc(100%/var(--rows))] rounded-full bg-[#ececee] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [transform:translateY(calc(var(--compact-row)*100%))] lg:[transform:translateY(calc(var(--row)*100%))]"
-              style={{ "--row": current, "--compact-row": Math.max(COMPACT_ROW[current], 0) } as CSSProperties}
+              className="absolute inset-x-0 top-0 h-[calc(100%/var(--rows))] rounded-full bg-[#ececee] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] "
+              style={{ transform: `translateY(${current * 100}%)` }}
             />
             {CHANNELS.map(({ name, href, icon }, n) => (
               <li
                 key={name}
-                data-row={n}
                 data-current={n === current}
                 onPointerEnter={() => pick(n)}
                 onFocus={() => pick(n)}
-                className={`group rise relative flex items-center gap-1.5 pl-2 pr-1 max-lg:order-[var(--compact-row)] md:pl-3 lg:pl-3.5 lg:pr-2.5 ${
-                  COMPACT_ROW[n] < 0 ? "max-lg:hidden" : COMPACT_ROW[n] > 1 ? "max-lg:[@container_(max-height:141.9px)]:hidden" : ""
-                }`}
-                style={{ ...wait(120 + n * 70), "--compact-row": COMPACT_ROW[n] } as CSSProperties}
+                className="group rise relative flex items-center gap-1.5 pl-3.5 pr-2.5"
+                style={wait(120 + n * 70)}
               >
                 <a
                   href={href}
                   {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
-                  className="mr-auto flex items-center gap-1.5 text-[clamp(12px,3.7vw,14px)] outline-none after:absolute after:inset-0 after:rounded-full focus-visible:after:ring-2 focus-visible:after:ring-[#0066ff] md:gap-2 lg:gap-3 lg:text-base"
+                  className="mr-auto flex items-center gap-3 text-base outline-none after:absolute after:inset-0 after:rounded-full focus-visible:after:ring-2 focus-visible:after:ring-[#0066ff]"
                 >
                   <span
                     aria-hidden="true"
-                    className="transition-[scale] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-data-[current=true]:[scale:1.15] [&>svg]:h-[18px] [&>svg]:w-[18px] lg:[&>svg]:h-5 lg:[&>svg]:w-5"
+                    className="transition-[scale] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-data-[current=true]:[scale:1.15] [&>svg]:h-5 [&>svg]:w-5"
                   >
                     {icon}
                   </span>
@@ -431,7 +412,7 @@ function Channels({ place, i, active }: { place: string; i: number; active: bool
                   type="button"
                   onClick={() => copy(n)}
                   aria-label={`${t.welcome.copy} ${name}`}
-                  className={`${DISC} z-10 max-lg:hidden outline-none focus-visible:ring-2 focus-visible:ring-[#0066ff] focus-visible:ring-offset-2 active:scale-90`}
+                  className={`${DISC} z-10 outline-none max-lg:before:absolute max-lg:before:-inset-1.5 focus-visible:ring-2 focus-visible:ring-[#0066ff] focus-visible:ring-offset-2 active:scale-90`}
                 >
                   <span aria-hidden="true" className="swap swap-icon grid h-3.5 w-3.5">
                     <svg data-on={copied !== n} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
@@ -450,8 +431,8 @@ function Channels({ place, i, active }: { place: string; i: number; active: bool
             ))}
           </ul>
           {/* The address of the highlighted row. Its button repeats the one in that row, so only the pointer gets it */}
-          <div className="rise hidden items-center justify-between gap-3 pl-3.5 pr-1 pt-1.5 text-sm [@container_(min-height:190px)_and_(min-width:300px)]:flex" style={wait(500)}>
-            <span aria-hidden="true" className="swap swap-text grid min-w-0 whitespace-nowrap text-neutral-600">
+          <div className="rise hidden items-center justify-between gap-3 pl-3.5 pr-1 pt-1.5 text-sm max-lg:gap-1.5 max-lg:pl-2 max-lg:[@container_(min-height:190px)]:flex [@container_(min-height:190px)_and_(min-width:300px)]:flex" style={wait(500)}>
+            <span aria-hidden="true" className="swap swap-text grid min-w-0 whitespace-nowrap text-neutral-600 [&>*]:min-w-0 [&>*]:overflow-hidden [&>*]:text-ellipsis">
               {CHANNELS.map(({ name, handle }, n) => (
                 <span key={name} data-on={n === current}>
                   {handle}
@@ -463,7 +444,7 @@ function Channels({ place, i, active }: { place: string; i: number; active: bool
               tabIndex={-1}
               aria-hidden="true"
               onClick={() => copy(current)}
-              className="swap swap-text grid shrink-0 justify-items-center rounded-full bg-[#ececee] px-3 py-1.5 font-medium leading-tight transition-[background-color,scale] duration-150 hover:bg-neutral-300 active:scale-95"
+              className="swap swap-text grid shrink-0 justify-items-center rounded-full bg-[#ececee] px-3 py-1.5 font-medium leading-tight max-lg:px-2 transition-[background-color,scale] duration-150 hover:bg-neutral-300 active:scale-95"
             >
               <span data-on={copied !== current}>{t.welcome.copy}</span>
               <span data-on={copied === current}>{t.footer.copied}</span>
@@ -490,10 +471,12 @@ function VivetFolder({ place, i }: { place: string; i: number }) {
   const [viewing, setViewing] = useState(false);
   return (
     <>
-      <div style={{ "--i": i } as CSSProperties} className={`card-in absolute flex items-end font-satoshi [container-type:size] ${place}`}>
-        {/* As large as fits the box at the folder's 5:4 */}
-        <div className="w-[min(100cqw,125cqh)]">
-          <FolderCard label="Vivet" meta="Streetwear" files={VIVET_FILES} onFileSelect={() => setViewing(true)} />
+      <div style={{ "--i": i } as CSSProperties} className={`card-in absolute font-satoshi ${place}`}>
+        <div className="card-scale flex items-end [container-type:size]">
+          {/* As large as fits the box at the folder's 5:4 */}
+          <div className="w-[min(100cqw,125cqh)]">
+            <FolderCard label="Vivet" meta="Streetwear" files={VIVET_FILES} onFileSelect={() => setViewing(true)} />
+          </div>
         </div>
       </div>
       {viewing && <ProjectModal project={VIVET} isOpen onClose={() => setViewing(false)} />}
@@ -535,12 +518,12 @@ function Composer({ place, i, active }: { place: string; i: number; active: bool
           ))}
         </span>
       </p>
-      <div className="flex items-end justify-between gap-3">
+      <div className="flex items-end justify-between gap-3 max-lg:-mx-1 max-lg:gap-1.5">
         {/* A 2 x 2 switch: the white pill slides to the chosen cell */}
         <div
           role="group"
           aria-label={t.welcome.chooseService}
-          className="rise relative grid grid-cols-2 rounded-[20px] bg-white/10 p-1 max-xl:hidden"
+          className="rise relative grid grid-cols-2 rounded-[20px] bg-white/10 p-1 lg:max-xl:hidden"
           style={wait(280)}
         >
           <span
@@ -554,7 +537,7 @@ function Composer({ place, i, active }: { place: string; i: number; active: bool
               type="button"
               aria-pressed={n === chosen}
               onClick={() => choose(n)}
-              className={`relative whitespace-nowrap rounded-full px-3 py-1.5 text-sm leading-tight outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-[#0066ff] ${
+              className={`relative whitespace-nowrap rounded-full px-3 py-1.5 text-sm leading-tight outline-none transition-colors duration-300 max-lg:px-1.5 max-lg:py-2 focus-visible:ring-2 focus-visible:ring-[#0066ff] ${
                 n === chosen ? "text-neutral-950" : "text-white/80 hover:text-white"
               }`}
             >
@@ -566,7 +549,7 @@ function Composer({ place, i, active }: { place: string; i: number; active: bool
           href="#contact"
           aria-label={t.welcome.send}
           onClick={() => window.dispatchEvent(new CustomEvent(PLAN_CHOSEN, { detail: services[chosen] }))}
-          className="group pop ml-auto h-11 w-11 shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="group pop ml-auto h-11 w-11 shrink-0 max-lg:h-10 max-lg:w-10 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white"
           style={wait(380)}
         >
           <span className="flex h-full w-full items-center justify-center rounded-full bg-[#0066ff] transition-transform duration-300 group-hover:rotate-45 group-active:scale-90">
@@ -598,12 +581,12 @@ function Checklist({ place, i, active }: { place: string; i: number; active: boo
   return (
     <Card place={place} i={i} className={`${PANEL} ${PAD} flex flex-col justify-between`}>
       <div className="flex items-center justify-between gap-2">
-        <p className={`${TITLE} flex items-center gap-1.5 whitespace-nowrap md:gap-2`}>
-          <MarkTile className="h-6 w-6 rounded-[8px] md:h-8 md:w-8 md:rounded-[10px]" />
+        <p className={`${TITLE} flex items-center gap-2 whitespace-nowrap`}>
+          <MarkTile className="h-8 w-8 rounded-[10px]" />
           {logo.name} Pro
         </p>
-        <span className="flex items-center gap-2 rounded-full text-sm leading-none text-neutral-600 lg:px-2.5 lg:py-1.5 lg:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)]">
-          <span aria-hidden="true" className="h-1.5 w-12 overflow-hidden rounded-full bg-neutral-200 max-lg:hidden">
+        <span className="flex items-center gap-2 whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm leading-none text-neutral-600 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)]">
+          <span aria-hidden="true" className="h-1.5 w-12 overflow-hidden rounded-full bg-neutral-200 max-lg:w-7">
             <span
               className="block h-full origin-left rounded-full bg-[#0066ff] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{ transform: `scaleX(${count / items.length})` }}
@@ -617,12 +600,12 @@ function Checklist({ place, i, active }: { place: string; i: number; active: boo
           </span>
         </span>
       </div>
-      {/* From tablets up the items branch off the tile above them */}
-      <ul className="flex flex-1 flex-col justify-end gap-1 text-[clamp(12px,3.7vw,14px)] leading-tight max-md:mt-1.5 md:gap-0 lg:text-base lg:leading-tight">
+      {/* The items branch off the tile above them */}
+      <ul className="flex flex-1 flex-col justify-end text-base leading-tight max-lg:text-[15px] max-lg:leading-tight">
         {items.map((feature, n) => (
           <li
             key={feature}
-            className="rise relative flex flex-1 items-center border-neutral-300 md:pl-9 md:before:absolute md:before:left-4 md:before:top-0 md:before:h-1/2 md:before:w-3.5 md:before:rounded-bl-[10px] md:before:border-b md:before:border-l md:before:border-inherit md:after:absolute md:after:left-4 md:after:top-0 md:after:h-full md:after:border-l md:after:border-inherit md:last:after:hidden"
+            className="rise relative flex flex-1 items-center border-neutral-300 pl-9 before:absolute before:left-4 before:top-0 before:h-1/2 before:w-3.5 before:rounded-bl-[10px] before:border-b before:border-l before:border-inherit after:absolute after:left-4 after:top-0 after:h-full after:border-l after:border-inherit last:after:hidden"
             style={wait(120 + n * 60)}
           >
             <button
@@ -634,8 +617,7 @@ function Checklist({ place, i, active }: { place: string; i: number; active: boo
               className="flex w-full gap-2 rounded-lg py-1 text-left text-neutral-500 max-lg:h-full max-lg:items-center max-lg:transition-none outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#0066ff] data-[checked=true]:text-neutral-950"
             >
               <Check className={`h-[1.25em] w-[1.25em] text-white ${isOn(n) ? "bg-[#0066ff]" : "shadow-[inset_0_0_0_1.5px_rgb(0_0_0/0.25)]"}`} />
-              <span className="lg:hidden">{t.welcome.checklist[n]}</span>
-              <span className="max-lg:hidden">{feature}</span>
+              {feature}
             </button>
           </li>
         ))}
@@ -659,11 +641,11 @@ function Board({ place, i }: { place: string; i: number }) {
 
   const task = (step: number, person: number, comments: number, className = "", extra?: ReactNode) => (
     <div className={`relative h-[var(--task)] rounded-[10px] bg-white p-1.5 shadow-[0_0_0_1px_rgb(0_0_0/0.07),0_1px_3px_rgb(0_0_0/0.06)] [@container_(min-width:200px)]:p-2 ${className}`}>
-      <div className="flex h-full flex-col justify-center lg:justify-between">
-        <p className="text-xs font-medium leading-[1.2] [@container_(max-width:199px)]:w-min [@container_(min-width:200px)]:whitespace-nowrap [@container_(min-width:200px)]:text-[13px] [@container_(min-width:300px)]:text-sm [@container_(min-width:300px)]:leading-[1.2]">
+      <div className="flex h-full flex-col justify-between">
+        <p className="text-xs font-medium leading-[1.2] [@container_(min-width:200px)]:whitespace-nowrap [@container_(min-width:200px)]:text-[13px] [@container_(min-width:300px)]:text-sm [@container_(min-width:300px)]:leading-[1.2]">
           {t.welcome.boardTasks[step]}
         </p>
-        <div className="flex items-center gap-1.5 text-xs leading-none text-neutral-600 max-lg:hidden">
+        <div className="flex items-center gap-1.5 text-xs leading-none text-neutral-600">
           <span className="mr-auto flex items-center gap-1 rounded-full px-1.5 py-1 font-medium" style={{ background: STEP_COLORS[step].tint, color: STEP_COLORS[step].ink }}>
             <span className="h-1.5 w-1.5 rounded-full bg-current" />
             {t.welcome.steps[step]}
@@ -674,7 +656,7 @@ function Board({ place, i }: { place: string; i: number }) {
             </svg>
             {comments}
           </span>
-          <span className="hidden [@container_(min-width:240px)]:block">
+          <span className="hidden [@container_(min-width:225px)]:block">
             <Avatar n={person} name={names[person]} />
           </span>
         </div>
@@ -685,25 +667,25 @@ function Board({ place, i }: { place: string; i: number }) {
 
   const column = (name: string, dot: string, before: number, after: number, tasks: ReactNode, className = "") => (
     <div className="flex min-w-0 flex-1 flex-col">
-      <p className="flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap px-1 pb-1 [@container_(max-width:160px)]:gap-1 [@container_(max-width:160px)]:px-0.5 text-xs font-medium leading-none [@container_(min-width:240px)]:px-1.5 [@container_(min-width:240px)]:text-[13px]">
-        <span className="h-2 w-2 shrink-0 rounded-full [@container_(max-width:160px)]:hidden" style={{ background: dot }} />
+      <p className="flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap px-1 pb-1 text-xs font-medium leading-none [@container_(min-width:240px)]:px-1.5 [@container_(min-width:240px)]:text-[13px]">
+        <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: dot }} />
         {name}
         <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#eceef1] text-[11px] tabular-nums text-neutral-600 [&>*]:[grid-area:1/1]">
           <span className="count-before">{before}</span>
           <span className="count-after">{after}</span>
         </span>
-        <svg viewBox="0 0 12 12" className="ml-auto hidden h-3 w-3 text-neutral-500 [@container_(min-width:240px)]:block" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
+        <svg viewBox="0 0 12 12" className="ml-auto hidden h-3 w-3 text-neutral-500 [@container_(min-width:225px)]:block" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
           <path d="M6 1.5v9M1.5 6h9" />
         </svg>
       </p>
-      <div className={`flex min-h-0 flex-1 flex-col gap-[var(--gap)] rounded-[12px] bg-[#f3f4f6] p-[var(--pad)] lg:rounded-[14px] ${className}`}>{tasks}</div>
+      <div className={`flex min-h-0 flex-1 flex-col gap-[var(--gap)] rounded-[14px] bg-[#f3f4f6] p-[var(--pad)] ${className}`}>{tasks}</div>
     </div>
   );
 
   return (
-    <Card place={place} i={i} className={`${PANEL} p-1.5 lg:p-2`}>
+    <Card place={place} i={i} className={`${PANEL} p-2`}>
       <div className="h-full [container-type:size]">
-        <div className="flex h-full flex-col [--between:6px] [--gap:5px] [--pad:3px] [--task:42px] md:[--pad:5px] lg:[--task:54px] lg:[@container_(min-width:300px)_and_(min-height:240px)]:[--task:58px]">
+        <div className="flex h-full flex-col [--between:6px] [--gap:5px] [--pad:5px] [--task:54px] [@container_(min-width:300px)_and_(min-height:240px)]:[--task:58px]">
           <div aria-hidden="true" className="board flex min-h-0 flex-1 gap-[var(--between)]">
             {column(
               t.welcome.boardColumns[0],
@@ -716,7 +698,7 @@ function Board({ place, i }: { place: string; i: number }) {
                   0,
                   4,
                   "board-drag z-10",
-                  <span className="board-hand absolute left-[58%] top-[44%] z-10 lg:left-[47%] lg:top-[12%]">
+                  <span className="board-hand absolute left-[47%] top-[12%] z-10">
                     <svg viewBox="0 0 24 24" className="h-6 w-6 drop-shadow-sm" fill="#fff" stroke="#171717" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round">
                       {/* Open over the task, closed while it holds it */}
                       <path className="hand-open" d="M8 12.5V5.7a1.5 1.5 0 0 1 3 0V11V4.2a1.5 1.5 0 0 1 3 0V11V5.2a1.5 1.5 0 0 1 3 0V12V7.7a1.5 1.5 0 0 1 3 0V15c0 4-2.6 6.5-6.300 6.5c-3 0-4.7-1.2-6.2-3.800L4.300 14.2a1.5 1.5 0 0 1 2.5-1.7L8 14Z" />
@@ -730,10 +712,10 @@ function Board({ place, i }: { place: string; i: number }) {
             )}
             {column(t.welcome.boardColumns[1], "#22c55e", 1, 2, task(0, 1, 3), "board-target")}
           </div>
-          <p className={`${TITLE} rise px-1 pb-1 pt-2 max-lg:[@container_(max-height:162px)]:sr-only lg:hidden lg:px-3 lg:pb-1.5 lg:pt-3 lg:[@container_(min-height:185px)]:block`} style={wait(300)}>
+          <p className={`${TITLE} rise hidden px-3 pb-1.5 pt-3 [@container_(min-height:185px)]:block`} style={wait(300)}>
             {t.welcome.boardTitle}
           </p>
-          <p className="rise hidden px-3 pb-2 text-sm leading-tight text-neutral-600 [@container_(min-height:225px)_and_(min-width:300px)]:block" style={wait(360)}>
+          <p className="rise hidden px-3 pb-2 text-sm leading-tight text-neutral-600 max-lg:[@container_(min-height:225px)]:block [@container_(min-height:225px)_and_(min-width:300px)]:block" style={wait(360)}>
             {t.welcome.boardNote}
           </p>
         </div>
@@ -786,7 +768,7 @@ const SPREADS = [
 // A grey line with a coloured pulse on it. The first one goes into the hub
 const wires = (paths: string[]) =>
   paths.map((d, n) => (
-    <g key={d} className={n ? "" : "lg:[@container_(max-height:150px)]:hidden"}>
+    <g key={d} className={n ? "" : "[@container_(max-height:150px)]:hidden"}>
       <path d={d} stroke="#d9dce1" />
       <path d={d} stroke={n ? TOOLS[n - 1].color : BLUE} strokeWidth="2" pathLength={100} className={n ? "pulse-out" : "pulse-in"} />
     </g>
@@ -815,26 +797,26 @@ function Artboard({ place, i }: { place: string; i: number }) {
   const { t } = useLanguage();
   const names = ["Huga", ...t.welcome.others];
   return (
-    <Card place={place} i={i} className={`${PANEL} flex flex-col p-1.5 lg:p-2`}>
+    <Card place={place} i={i} className={`${PANEL} flex flex-col p-2`}>
       <div className="flex h-full flex-col [container-type:size]">
         <div
           aria-hidden="true"
-          className="relative min-h-0 flex-1 overflow-hidden rounded-[14px] bg-[#f3f4f6] bg-[radial-gradient(#d5d8dd_1px,transparent_1px)] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)] [background-size:12px_12px] [container-type:size] lg:rounded-[16px]"
+          className="relative min-h-0 flex-1 overflow-hidden rounded-[16px] bg-[#f3f4f6] bg-[radial-gradient(#d5d8dd_1px,transparent_1px)] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)] [background-size:12px_12px] [container-type:size]"
         >
-          <span className="pop absolute right-2 top-2 flex items-center gap-1.5 max-lg:hidden whitespace-nowrap rounded-full bg-white py-1 pl-1 pr-2.5 text-[13px] leading-none shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_rgb(0_0_0/0.08)]" style={wait(450)}>
+          <span className="pop absolute right-2 top-2 flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white py-1 pl-1 pr-2.5 text-[13px] leading-none shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_2px_6px_rgb(0_0_0/0.08)]" style={wait(450)}>
             <span className="flex -space-x-1">
               {CURSORS.map(({ color }, n) => (
                 <Avatar key={color} n={n} name={names[n]} />
               ))}
             </span>
             <span>
-              <b>3</b> <span className="text-neutral-600 [@container_(max-width:255px)_and_(max-height:180px)]:hidden">{t.welcome.editing}</span>
+              <b>3</b> <span className="text-neutral-600 max-lg:[@container_(max-width:255px)]:hidden [@container_(max-width:255px)_and_(max-height:180px)]:hidden">{t.welcome.editing}</span>
             </span>
           </span>
 
-          <div className="absolute inset-0 flex items-center justify-center lg:pb-3 lg:pt-10">
-            <div className="design relative aspect-[228/142] w-[var(--page)] [--page:min(100cqw-16px,(100cqh-28px)*1.6)] [--u:calc(var(--page)/228)] lg:[--page:min(100cqw-28px,(100cqh-54px)*1.6)]">
-              <span className="absolute bottom-full left-0 mb-1 flex items-center gap-1 whitespace-nowrap text-xs font-medium leading-none text-neutral-600 max-lg:hidden">
+          <div className="absolute inset-0 flex items-center justify-center pb-3 pt-10">
+            <div className="design relative aspect-[228/142] w-[var(--page)] [--page:min(100cqw-28px,(100cqh-54px)*1.6)] [--u:calc(var(--page)/228)]">
+              <span className="absolute bottom-full left-0 mb-1 flex items-center gap-1 whitespace-nowrap text-xs font-medium leading-none text-neutral-600">
                 <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.2">
                   <path d="M3.5 .5v11M8.5 .5v11M.5 3.5h11M.5 8.5h11" />
                 </svg>
@@ -875,11 +857,11 @@ function Artboard({ place, i }: { place: string; i: number }) {
               </span>
 
               {CURSORS.map(({ color, move }, n) => (
-                <span key={move} className={`design-cursor ${move} absolute inset-0 ${n === 2 ? "max-lg:hidden" : ""}`}>
+                <span key={move} className={`design-cursor ${move} absolute inset-0`}>
                   <svg viewBox="0 0 20 20" className="absolute -left-[2px] -top-[2px] h-[18px] w-[18px] drop-shadow-sm">
                     <path d="M2 2l15 6-6.6 2.4L8 17Z" fill={color} stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
                   </svg>
-                  <span className={`absolute left-3 top-3.5 whitespace-nowrap rounded-[6px] px-1.5 py-1 text-xs font-medium leading-none text-white ${n === 1 ? "[@container_(max-width:250px)]:-left-5" : ""}`} style={{ background: color }}>
+                  <span className={`absolute left-3 top-3.5 whitespace-nowrap rounded-[6px] px-1.5 py-1 text-xs font-medium leading-none text-white ${n === 1 ? "max-lg:-left-2" : ""}`} style={{ background: color }}>
                     {names[n]}
                   </span>
                 </span>
@@ -887,10 +869,10 @@ function Artboard({ place, i }: { place: string; i: number }) {
             </div>
           </div>
         </div>
-        <p className={`${TITLE} rise px-1 pb-1 pt-2 lg:hidden lg:px-3 lg:pb-1.5 lg:pt-3 lg:[@container_(min-height:185px)]:block`} style={wait(300)}>
+        <p className={`${TITLE} rise hidden px-3 pb-1.5 pt-3 [@container_(min-height:185px)]:block`} style={wait(300)}>
           {t.welcome.designTitle}
         </p>
-        <p className="rise hidden px-3 pb-2 text-sm leading-tight text-neutral-600 [@container_(min-height:225px)_and_(min-width:300px)]:block" style={wait(360)}>
+        <p className="rise hidden px-3 pb-2 text-sm leading-tight text-neutral-600 max-lg:[@container_(min-height:225px)]:block [@container_(min-height:225px)_and_(min-width:300px)]:block" style={wait(360)}>
           {t.welcome.designNote}
         </p>
       </div>
@@ -899,17 +881,13 @@ function Artboard({ place, i }: { place: string; i: number }) {
 }
 
 /** A brief goes into the studio and comes out through the three tools behind Honda
-    Pekalongan. It runs down, with sizes in px so the lines meet the pieces at any card size.
-    Below lg it runs to the right on a 123 x 82 sheet, where --u is one unit. */
+    Pekalongan. It runs down, with sizes in px so the lines meet the pieces at any card size. */
 function Workflow({ place, i }: { place: string; i: number }) {
   const { t } = useLanguage();
   return (
     <Card place={place} i={i} className={PANEL}>
-      <div className="flow flex h-full flex-col p-2.5 [container-type:size] lg:px-5 lg:[@media(min-height:800px)]:py-4">
-        <div className="relative m-auto flex h-[calc(82*var(--u))] w-[calc(123*var(--u))] items-center [--u:min(100cqw/123,(100cqh-38px)/82,1.6px)] max-lg:justify-between lg:h-auto lg:w-full lg:flex-col lg:[--brief:58px] lg:[@container_(max-height:150px)]:[--brief:0px] lg:[@container_(min-height:185px)]:mt-0">
-          <svg aria-hidden="true" viewBox="0 0 123 82" fill="none" strokeWidth="1.5" strokeLinecap="round" className="wire absolute inset-0 h-full w-full lg:hidden">
-            {wires(["M30 41H50", "M79 41C93 41 86 12 99 12", "M79 41H99", "M79 41C93 41 86 70 99 70"])}
-          </svg>
+      <div className="flow flex h-full flex-col px-5 py-2.5 [container-type:size] max-lg:px-2 max-lg:py-1.5 [@media(min-height:800px)]:py-4">
+        <div className="relative m-auto flex w-full flex-col items-center [--brief:58px] [@container_(max-height:150px)]:[--brief:0px] [@container_(min-height:185px)]:mt-0">
           {SPREADS.map(({ s, show }) => (
             <svg
               key={s}
@@ -920,7 +898,7 @@ function Workflow({ place, i }: { place: string; i: number }) {
               fill="none"
               strokeWidth="1.5"
               strokeLinecap="round"
-              className={`wire absolute left-1/2 top-[calc(var(--brief)-58px)] -translate-x-1/2 max-lg:hidden ${show}`}
+              className={`wire absolute left-1/2 top-[calc(var(--brief)-58px)] -translate-x-1/2 ${show}`}
             >
               {wires([
                 "M0 40V78",
@@ -930,41 +908,41 @@ function Workflow({ place, i }: { place: string; i: number }) {
               ])}
             </svg>
           ))}
-          <div className="pop relative whitespace-nowrap lg:mb-3.5 lg:flex lg:h-11 lg:items-center lg:gap-2.5 lg:rounded-[14px] lg:bg-white lg:p-1.5 lg:pr-3.5 lg:shadow-[0_0_0_1px_rgb(0_0_0/0.09),0_2px_5px_rgb(0_0_0/0.06)] lg:[@container_(max-height:150px)]:hidden" style={wait(200)}>
-            <span aria-hidden="true" className="flex h-[calc(30*var(--u))] w-[calc(30*var(--u))] items-center justify-center rounded-[calc(9*var(--u))] bg-[#dfebff] text-[#0066ff] lg:h-8 lg:w-8 lg:rounded-[9px]">
-              <svg viewBox="0 0 16 16" className="h-1/2 w-1/2 lg:h-4 lg:w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <div className="pop relative mb-3.5 flex h-11 items-center gap-2.5 whitespace-nowrap rounded-[14px] bg-white p-1.5 pr-3.5 shadow-[0_0_0_1px_rgb(0_0_0/0.09),0_2px_5px_rgb(0_0_0/0.06)] [@container_(max-height:150px)]:hidden" style={wait(200)}>
+            <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-[#dfebff] text-[#0066ff]">
+              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9.5 1.8H4.6A1.6 1.6 0 0 0 3 3.4v9.2a1.6 1.6 0 0 0 1.6 1.6h6.8a1.6 1.6 0 0 0 1.6-1.6V5.3ZM9.5 1.8v3.5H13M5.8 8.4h4.4M5.8 11h2.8" />
               </svg>
             </span>
-            <span className="text-xs leading-none max-lg:absolute max-lg:left-1/2 max-lg:top-full max-lg:mt-1 max-lg:-translate-x-1/2 lg:text-sm lg:leading-[1.2]">
+            <span className="text-sm leading-[1.2]">
               <span className="block font-bold">{t.welcome.steps[0]}</span>
-              <span className="block text-neutral-600 max-lg:hidden">Honda Pekalongan</span>
+              <span className="block text-neutral-600">Honda Pekalongan</span>
             </span>
           </div>
           <span aria-hidden="true" className="pop relative" style={wait(450)}>
-            <span className="hub relative flex h-[calc(30*var(--u))] w-[calc(30*var(--u))] items-center justify-center rounded-full bg-white text-[#0066ff] lg:h-10 lg:w-10">
-              <svg viewBox="0 0 600 650" className="h-[45%] lg:h-[18px]">
+            <span className="hub relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0066ff]">
+              <svg viewBox="0 0 600 650" className="h-[18px]">
                 <path d={mark(0, 0, 1)} fill="currentColor" />
               </svg>
             </span>
           </span>
-          <ul className="relative text-sm font-medium max-lg:flex max-lg:h-full max-lg:flex-col max-lg:justify-between lg:mt-7 lg:grid lg:grid-cols-[repeat(3,72px)] lg:justify-items-center lg:[@container_(min-width:306px)]:grid-cols-[repeat(3,104px)]">
+          <ul className="relative mt-7 grid grid-cols-[repeat(3,72px)] max-lg:mb-5 justify-items-center text-sm font-medium [@container_(min-width:306px)]:grid-cols-[repeat(3,104px)]">
             {TOOLS.map(({ name, color, icon }, n) => (
               <li key={name} className="pop" style={wait(700 + n * 90)}>
-                <span className="arrive flex h-[calc(24*var(--u))] items-center gap-1.5 whitespace-nowrap rounded-full bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.09)] max-lg:w-[calc(24*var(--u))] lg:h-8 lg:p-1 [@container_(min-width:306px)]:pr-3">
-                  <span aria-hidden="true" className="flex h-full w-full shrink-0 items-center justify-center rounded-full max-lg:[&>svg]:h-[58%] lg:h-6 lg:w-6" style={{ background: `${color}1f` }}>
+                <span className="arrive flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full bg-white p-1 shadow-[0_0_0_1px_rgb(0_0_0/0.09)] [@container_(min-width:306px)]:pr-3">
+                  <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full" style={{ background: `${color}1f` }}>
                     {icon}
                   </span>
-                  <span className="[@container_(max-width:305px)]:sr-only">{name}</span>
+                  <span className="lg:[@container_(max-width:305px)]:sr-only max-lg:[@container_(max-width:305px)]:absolute max-lg:[@container_(max-width:305px)]:left-1/2 max-lg:[@container_(max-width:305px)]:top-full max-lg:[@container_(max-width:305px)]:mt-1 max-lg:[@container_(max-width:305px)]:-translate-x-1/2 max-lg:[@container_(max-height:179px)]:opacity-0">{name}</span>
                 </span>
               </li>
             ))}
           </ul>
         </div>
-        <p className={`${TITLE} rise lg:hidden lg:[@container_(min-height:185px)]:block`} style={wait(300)}>
+        <p className={`${TITLE} rise hidden max-lg:px-2 lg:[@container_(min-height:185px)]:block max-lg:[@container_(min-height:205px)]:block`} style={wait(300)}>
           {t.welcome.flowTitle}
         </p>
-        <p className="rise mt-1.5 hidden text-sm leading-tight text-neutral-600 [@container_(min-height:206px)_and_(min-width:300px)]:block" style={wait(360)}>
+        <p className="rise mt-1.5 hidden text-sm leading-tight text-neutral-600 max-lg:px-2 max-lg:[@container_(min-height:245px)]:block [@container_(min-height:206px)_and_(min-width:300px)]:block" style={wait(360)}>
           {t.welcome.flowNote}
         </p>
       </div>
@@ -1056,12 +1034,9 @@ export default function WelcomeSection() {
               alt="Vivet logo"
               name="Vivet"
               kind="Logo Design"
-              place="slot-tr lg:right-[4%] lg:top-0 lg:h-[32%] lg:w-[27%]"
-              // The narrow card below lg would crop the logo: show its whole width, fading into black
-              frame="bg-neutral-950 lg:bg-neutral-200"
-              position="max-lg:object-contain max-lg:[transform:scale(1.14)] max-lg:[mask-image:linear-gradient(#0000,#000_18%_82%,#0000)]"
+              place="slot-tr slot-photo lg:right-[4%] lg:top-0 lg:h-[32%] lg:w-[27%]"
               badge={
-                <span className={`${BADGE} pop left-2.5 top-2.5 flex gap-2 !text-xs !leading-none max-lg:bg-white max-lg:px-2.5 max-lg:py-1 max-lg:text-neutral-950 lg:-left-6 lg:top-4 lg:gap-3 lg:px-3.5 lg:py-2.5 lg:!text-sm lg:!leading-none`} style={wait(350)}>
+                <span className={`${BADGE} pop -left-6 top-4 flex gap-3 px-3.5 py-2.5 max-lg:-left-3 max-lg:top-2.5`} style={wait(350)}>
                   {["SVG", "PNG", "PDF"].map((format) => (
                     <span key={format}>{format}</span>
                   ))}
@@ -1085,12 +1060,12 @@ export default function WelcomeSection() {
               alt="Vivet sign, bag and clothing label"
               name="Vivet"
               kind="Branding"
-              place="slot-br lg:bottom-[3%] lg:right-0 lg:h-[31%] lg:w-[30%]"
+              place="slot-br slot-photo lg:bottom-[3%] lg:right-0 lg:h-[31%] lg:w-[30%]"
               badge={
                 // Taken from the photo: the sign, the wrap and the hoodie
-                <span aria-hidden="true" className={`${BADGE} pop left-2.5 top-2.5 flex gap-1.5 p-1.5 lg:-left-5 lg:top-6 lg:p-2.5`} style={wait(350)}>
+                <span aria-hidden="true" className={`${BADGE} pop -left-5 top-6 flex gap-1.5 p-2.5 max-lg:-left-3`} style={wait(350)}>
                   {["#292927", "#ddbebb", "#4872ad"].map((color) => (
-                    <span key={color} className="h-3.5 w-3.5 rounded-full ring-1 ring-white/30 lg:h-5 lg:w-5" style={{ background: color }} />
+                    <span key={color} className="h-5 w-5 rounded-full ring-1 ring-white/30" style={{ background: color }} />
                   ))}
                 </span>
               }
@@ -1110,7 +1085,7 @@ export default function WelcomeSection() {
               name="HYPEBEAST Website"
               kind="Web Design"
               position="object-[73%_8%]"
-              place="slot-br lg:bottom-0 lg:right-[4%] lg:h-[33%] lg:w-[28%]"
+              place="slot-br slot-photo [--ratio:1.3333] lg:bottom-0 lg:right-[4%] lg:h-[33%] lg:w-[28%]"
             />
           </CardSet>
         </div>

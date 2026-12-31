@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { m, useScroll, useTransform } from "framer-motion";
 import { CountUp } from "@/components/ui/CountUp";
 import HeroImage from "./HeroImage";
@@ -9,6 +9,7 @@ import { blueGrid, LIT_SQUARE } from "@/components/ui/blueGrid";
 import { showAllSections } from "@/components/providers/DeferredSections";
 import { usePress, useRefraction, type GlassShape } from "@zakisheriff/liquid-glass";
 import "@zakisheriff/liquid-glass/styles.css";
+import { clearGlass, clearGlassOnPhoto, clearGlassShape } from "@/lib/clear-glass";
 
 const services = [
   { num: "01", label: "Branding" },
@@ -24,14 +25,22 @@ const stats = [
   { num: "50+", label: "Project Completed" },
 ];
 
-// Get Started: blue liquid glass pill over the hero photo
+// Get Started is taller than the pills, so its rim is wider
 const ctaShape: GlassShape = { kind: "surface", bezel: 22, thickness: 30 };
-const ctaGlassStyle = {
-  "--lg-glass-blur": "12px",
-  "--lg-saturate": "1.3",
-  "--lg-edge": "rgb(255 255 255 / 0.45)",
-  "--lg-glass-shadow": "0 4px 30px rgba(16, 20, 110, 0.2)",
-} as React.CSSProperties;
+
+function ServicePill({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useRefraction(ref, clearGlassShape);
+  return (
+    <div
+      ref={ref}
+      className="lg-glass flex items-center gap-1.5 rounded-full px-4 py-2 sm:px-5 sm:py-2.5"
+      style={clearGlassOnPhoto}
+    >
+      {children}
+    </div>
+  );
+}
 
 // The light part sits behind the photo, --glow wide, and stops short of the stats. The corners stay deep blue, where the small white text needs the contrast
 const SURFACE = blueGrid(
@@ -138,7 +147,7 @@ export default function HeroSection() {
             <h2
               className="text-[clamp(2.5rem,11vw,100px)] lg:text-[clamp(40px,6vw,100px)] font-black uppercase leading-[0.9] tracking-[-0.02em] text-transparent select-none font-display hover-fill-huga cursor-pointer"
               style={{
-                WebkitTextStroke: "2px rgba(255,255,255,0.75)",
+                WebkitTextStroke: "1px rgba(255,255,255,0.85)",
               }}
             >
               HI I&apos;M HUGA
@@ -226,22 +235,24 @@ export default function HeroSection() {
         {/* ========== BOTTOM SECTION ========== */}
         <div className="relative z-30 w-full px-4 sm:px-6 lg:px-16 pb-6 sm:pb-8 lg:pb-12 mt-auto">
 
-          {/* Mobile Services Pills - visible on mobile/tablet */}
-          <div className="flex lg:hidden justify-start sm:justify-center gap-2 sm:gap-3 mb-6 sm:mb-8 overflow-x-auto pb-3 w-full scrollbar-hide snap-x">
+          {/* Mobile Services Pills - visible on mobile/tablet: two rows of two until all four fit on one */}
+          <div className="flex lg:hidden flex-wrap justify-center gap-2 sm:gap-3 mx-auto max-w-[300px] min-[540px]:max-w-none mb-6 sm:mb-8 pb-3">
             {services.map((service, idx) => (
               <m.div
                 key={idx}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 1.1 + idx * 0.08 }}
-                className="flex items-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full border border-white/30 bg-[#4654f3]/75 backdrop-blur-md whitespace-nowrap snap-center shrink-0"
+                className="whitespace-nowrap"
               >
-                <span className="text-white text-xs font-body">
-                  {service.num}
-                </span>
-                <span className="text-white text-sm font-medium font-body">
-                  {t.hero.services[idx]}
-                </span>
+                <ServicePill>
+                  <span className="text-white text-xs font-body">
+                    {service.num}
+                  </span>
+                  <span className="text-white text-sm font-medium font-body">
+                    {t.hero.services[idx]}
+                  </span>
+                </ServicePill>
               </m.div>
             ))}
           </div>
@@ -297,8 +308,8 @@ export default function HeroSection() {
                 ref={ctaDesktopRef}
                 data-theme="light"
                 onClick={handleScrollToContact}
-                className="lg-glass group rounded-full flex items-center justify-between pl-10 pr-2 text-white text-xl lg:text-2xl font-medium tracking-[0.04em] font-body [--lg-glass-fill:rgb(70_84_243/0.6)] hover:[--lg-glass-fill:rgb(70_84_243/0.85)] cursor-pointer text-left w-[388px] max-[1400px]:w-[320px]"
-                style={{ height: '85px', ...ctaGlassStyle }}
+                className="lg-glass group rounded-full flex items-center justify-between pl-10 pr-2 text-white text-xl lg:text-2xl font-medium tracking-[0.04em] font-body hover:![--lg-glass-fill:rgb(255_255_255/0.3)] cursor-pointer text-left w-[388px] max-[1400px]:w-[320px]"
+                style={{ height: '85px', ...clearGlass }}
               >
                 {t.hero.getStarted}
                 <span
@@ -324,8 +335,8 @@ export default function HeroSection() {
                 ref={ctaMobileRef}
                 data-theme="light"
                 onClick={handleScrollToContact}
-                className="lg-glass group w-full max-w-[280px] sm:max-w-[320px] h-[60px] sm:h-[64px] rounded-full flex items-center justify-between pl-6 sm:pl-8 pr-[7px] text-white text-base sm:text-lg font-medium tracking-[0.04em] font-body [--lg-glass-fill:rgb(70_84_243/0.6)] hover:[--lg-glass-fill:rgb(70_84_243/0.85)] cursor-pointer text-left"
-                style={ctaGlassStyle}
+                className="lg-glass group w-full max-w-[280px] sm:max-w-[320px] h-[60px] sm:h-[64px] rounded-full flex items-center justify-between pl-6 sm:pl-8 pr-[7px] text-white text-base sm:text-lg font-medium tracking-[0.04em] font-body hover:![--lg-glass-fill:rgb(128_128_128/0.52)] cursor-pointer text-left"
+                style={clearGlassOnPhoto}
               >
                 {t.hero.getStarted}
                 <span

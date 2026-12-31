@@ -12,6 +12,7 @@ import LanguageToggle from "@/components/ui/LanguageToggle";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { showAllSections } from "@/components/providers/DeferredSections";
 import { prefetchHelix } from "@/components/projects/prefetchHelix";
+import { clearGlass, clearGlassShape } from "@/lib/clear-glass";
 
 const navItems = [
   { key: "home", href: "#home" },
@@ -31,7 +32,6 @@ const menuEase = [0.16, 1, 0.3, 1] as const;
 
 // Liquid glass: the scrolled capsule, the active pill, and the lens that slides between hovered items
 const capsuleShape: GlassShape = { kind: "surface", bezel: 18, thickness: 24 };
-const pillShape: GlassShape = { kind: "surface", bezel: 12, thickness: 18 };
 const lensShape: GlassShape = { kind: "lens", zoom: 1.06, stretch: 1, dispersion: 0.6 };
 const lensSpring = { stiffness: 420, damping: 30 };
 const LENS_OVERHANG = 4;
@@ -44,18 +44,11 @@ const lensVars = {
   "--lg-edge": "var(--lg-selection-lens-edge)",
 } as React.CSSProperties;
 
-// Active pill: solid blue glass, with a white label
+// Active pill: solid blue glass, with a white label. On the blue hero it is clear glass instead (clearGlass)
 const bluePillVars = {
   "--lg-glass-fill": "#0066ff",
   "--lg-glass-shadow": "0 4px 20px rgba(0, 102, 255, 0.35)",
   "--lg-edge": "rgb(255 255 255 / 0.2)",
-} as React.CSSProperties;
-
-// On the blue hero the active pill is clear glass instead
-const heroPillVars = {
-  "--lg-glass-fill": "rgb(255 255 255 / 0.2)",
-  "--lg-glass-shadow": "none",
-  "--lg-edge": "rgb(255 255 255 / 0.45)",
 } as React.CSSProperties;
 
 // "absolute" is inline because .lg-glass sets its own position
@@ -87,7 +80,7 @@ export default function Navbar() {
   useRefraction(desktopGlassRef, capsuleShape, isScrolled);
   useRefraction(mobileGlassRef, capsuleShape, isScrolled);
   useRefraction(lensRef, lensShape);
-  useRefraction(pillRef, pillShape);
+  useRefraction(pillRef, clearGlassShape);
 
   const pillX = useSpring(0, lensSpring);
   const pillWidth = useSpring(80, lensSpring);
@@ -120,6 +113,7 @@ export default function Navbar() {
   const isSubPage = pathname !== "/";
   // Over the blue hero, before the glass capsule appears: everything turns white
   const onHero = !isSubPage && !isScrolled;
+  useRefraction(menuButtonRef, clearGlassShape, onHero);
   const activeIndex = navItems.findIndex((item) => item.href.substring(1) === activeSection);
 
   // The active pill slides under the active item, and follows it while the items resize
@@ -377,7 +371,7 @@ export default function Navbar() {
                   position: "absolute",
                   x: pillX,
                   width: pillWidth,
-                  ...(onHero ? heroPillVars : bluePillVars),
+                  ...(onHero ? clearGlass : bluePillVars),
                 }}
               />
               {navItems.map((item, index) => {
@@ -439,19 +433,20 @@ export default function Navbar() {
 
             {/* Language switch + Contact Me: blue liquid glass button with a white label */}
             <div className="z-10 flex items-center gap-3">
-              <LanguageToggle tone={onHero ? "onBlue" : "onLight"} size={isScrolled ? "sm" : "md"} />
+              <LanguageToggle tone={onHero ? "onHero" : "onLight"} size={isScrolled ? "sm" : "md"} />
               {/* Below 1280px there is only room for the Contact link */}
               <div className="max-xl:hidden">
                 <GlassButton
                   onClick={() => handleNavClick("#contact")}
                   size={isScrolled ? "md" : "lg"}
-                  variant="filled"
-                  tint={onHero ? "#ffffff" : "#0066ff"}
+                  variant={onHero ? "glass" : "filled"}
+                  tint="#0066ff"
                   style={{
                     fontFamily: "var(--font-nippo)",
                     fontWeight: 400,
                     fontSize: isScrolled ? 14 : 16,
-                    color: onHero ? "#4654f3" : "#fff",
+                    color: "#fff",
+                    ...(onHero && clearGlass),
                   } as React.CSSProperties}
                 >
                   <span className="inline-flex items-center gap-1.5">
@@ -516,19 +511,20 @@ export default function Navbar() {
             </m.div>
 
             <div className="flex items-center gap-2">
-            <LanguageToggle tone={onHero ? "onBlue" : "onLight"} size="sm" />
+            <LanguageToggle tone={onHero ? "onHero" : "onLight"} size="sm" />
 
             {/* Custom Premium 3-Line Menu Icon */}
             <button
               ref={menuButtonRef}
               onClick={() => setIsMobileMenuOpen(true)}
-              className={`w-10 h-10 rounded-full flex items-center justify-center relative focus:outline-none transition-all duration-300 active:scale-95 border
+              className={`w-10 h-10 rounded-full flex items-center justify-center relative focus:outline-none transition-all duration-300 active:scale-95
                 ${isScrolled
-                  ? "bg-[#0066ff] border-[#0066ff] hover:bg-[#0055dd]"
+                  ? "border bg-[#0066ff] border-[#0066ff] hover:bg-[#0055dd]"
                   : onHero
-                    ? "bg-white/15 border-white/40 hover:bg-white/25"
-                    : "bg-black/5 border-black/10 hover:bg-black/10"
+                    ? "lg-glass"
+                    : "border bg-black/5 border-black/10 hover:bg-black/10"
                 }`}
+              style={onHero ? clearGlass : undefined}
               aria-label={t.nav.openMenu}
               aria-haspopup="dialog"
               aria-expanded={isMobileMenuOpen}

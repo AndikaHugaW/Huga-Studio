@@ -571,13 +571,23 @@ html[data-defer-sections] main > :nth-child(n + 4) {
   }
 }
 
+/* The box a card is laid out in. On a phone the slot is about half as wide as on a desktop, so the
+   same card is laid out larger and drawn at --k, the way a picture of it would be */
+.card-scale {
+  position: relative;
+  width: calc(100% / var(--k, 1));
+  height: calc(100% / var(--k, 1));
+}
+
 /* Phones and tablets: the three sets share one grid of two cards, the headline and two cards. The
    right column hangs a little lower at the top and the left one a little higher at the bottom. */
 @media not all and (min-width: 1024px) {
   .card-stage {
     --card-w: clamp(142px, calc((100% - 10px) / 2), 260px);
     --card-h: clamp(132px, calc((100svh - 282px) / 2), 200px);
+    --photo-h: calc((100svh - 225px) / 2);
     --turn: 0.45;
+    --k: 0.72;
     height: min(calc(100svh - 94px), calc(2 * var(--card-h) + 260px));
     max-width: 760px;
   }
@@ -586,7 +596,13 @@ html[data-defer-sections] main > :nth-child(n + 4) {
   .slot-tr { top: 8px; right: 0; }
   .slot-bl { bottom: 8px; left: 0; }
   .slot-br { bottom: 0; right: 0; }
-  .slot-square { width: min(var(--card-w), var(--card-h)); height: auto; }
+  .slot-square { width: min(var(--card-w), var(--card-h)); height: auto; min-height: 0; }
+  .card-scale { transform: scale(var(--k)); transform-origin: 0 0; }
+  /* As tall as its whole picture needs, and narrower where the window is low (28px is the caption).
+     It is drawn from the edge it hangs on, because its own box keeps the unscaled height */
+  .slot-photo { width: min(var(--card-w), (var(--photo-h) - 28px) * var(--ratio, 1.6)); height: auto; }
+  .slot-photo > .card-scale { height: auto; }
+  .slot-photo.slot-br > .card-scale { transform-origin: 0 100%; }
 
   /* Only transform and opacity move here: no blur, and lighter versions of the loops that would
      repaint or change a size */
@@ -597,12 +613,9 @@ html[data-defer-sections] main > :nth-child(n + 4) {
   .card-set .check-mark { transition: none; }
   .card-set .check-mark path { stroke-dashoffset: 0; transition: opacity 0.2s ease; }
 
-  /* The artboard, with Huga and You. They stop further apart, so their names never touch */
-  .cursor-huga { left: 0; top: 0; translate: 22% 52%; }
-  .cursor-you { translate: 80% 12%; }
+  .cursor-huga { left: 0; top: 0; translate: 42% 40.5%; }
   .design-frame { transform-origin: 0 0; }
   .card-set[data-active="true"] .cursor-huga { animation-name: cursor-huga-compact; }
-  .card-set[data-active="true"] .cursor-you { animation-name: cursor-you-compact; }
   .card-set[data-active="true"] .design-frame { animation-name: design-frame-compact; }
   .card-set[data-active="true"] .design-line { animation: design-line-compact var(--play) ease; }
   .card-set[data-active="true"] .design-line + .design-line { animation-name: design-line-2-compact; }
@@ -641,6 +654,19 @@ html[data-defer-sections] main > :nth-child(n + 4) {
   .card-set[data-active="true"] .flow .hub::after { animation: light-hub var(--loop); }
   .card-set[data-active="true"] .flow .pulse-out { animation-name: light-out; }
 }
+/* --k keeps the width a card is laid out in near 250px on every phone */
+@media (max-width: 389.98px) {
+  .card-stage { --k: 0.67; }
+}
+@media (max-width: 359.98px) {
+  .card-stage { --k: 0.58; }
+}
+@media (min-width: 412px) {
+  .card-stage { --k: 0.77; }
+}
+@media (min-width: 568px) {
+  .card-stage { --k: 1; }
+}
 /* Tablets have the height for taller cards */
 @media (min-width: 768px) and (max-width: 1023.98px) {
   .card-stage { --card-h: clamp(132px, calc((100svh - 282px) / 2), 240px); }
@@ -650,6 +676,8 @@ html[data-defer-sections] main > :nth-child(n + 4) {
   .card-stage {
     --card-w: clamp(142px, 30%, 260px);
     --card-h: min(220px, calc(100svh - 106px));
+    --photo-h: var(--card-h);
+    --k: 0.8;
     height: calc(100svh - 94px);
     max-width: none;
   }
@@ -672,12 +700,7 @@ html[data-defer-sections] main > :nth-child(n + 4) {
   0%, 100% { translate: 40% 72%; }
   7% { translate: 3.5% 24%; }
   17%, 19% { translate: 57.5% 54%; }
-  26%, 93% { translate: 22% 52%; }
-}
-@keyframes cursor-you-compact {
-  0%, 38%, 100% { translate: 87% 74%; }
-  46% { translate: 80% 28%; }
-  54%, 93% { translate: 80% 12%; }
+  26%, 93% { translate: 42% 40.5%; }
 }
 @keyframes design-frame-compact {
   0%, 7% { transform: scale(0); opacity: 0; }

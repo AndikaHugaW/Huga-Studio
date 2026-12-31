@@ -42,9 +42,6 @@ const en = {
     portraitAlt: "Andika Huga in a white hoodie",
     role: "Full Stack Developer",
     experience: ["3+ years of", "experience"],
-    // Short labels for phones and tablets
-    years: "3+ years",
-    checklist: ["Grid & spacing", "Colors & type", "Guidelines"],
     channels: "Ways to reach Huga",
     copy: "Copy",
     message: "Hi Huga, let's work on my",
@@ -455,7 +452,7 @@ const id: Dictionary = {
     ],
     taglineLine1: "Saya Seorang Full Stack Developer",
     taglineLine2: "Dengan 3+ Tahun Pengalaman",
-    getStarted: "Mulai Sekarang",
+    getStarted: "Hubungi Sekarang",
     photoAlt: "Andika Huga - Full Stack Developer",
   },
 
@@ -469,8 +466,6 @@ const id: Dictionary = {
     portraitAlt: "Andika Huga memakai hoodie putih",
     role: "Full Stack Developer",
     experience: ["3+ tahun", "pengalaman"],
-    years: "3+ tahun",
-    checklist: ["Grid & jarak", "Warna & huruf", "Panduan"],
     channels: "Cara menghubungi Huga",
     copy: "Salin",
     message: "Halo Huga, saya butuh",
