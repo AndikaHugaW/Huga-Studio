@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 import React from "react";
 
-const DURATION = { fast: "20s", normal: "40s", slow: "80s" };
+const DURATION = { fast: "20s", normal: "60s", slow: "80s" };
 // The animation shifts the list by half its width, so half of the copies must fill the screen
 const COPIES = 4;
 
