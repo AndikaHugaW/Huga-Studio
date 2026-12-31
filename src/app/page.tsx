@@ -21,6 +21,9 @@ const CertificatesSection = dynamic(() => import("@/components/sections/Certific
 const ProjectsSection = dynamic(() => import("@/components/projects/ProjectsHelix"), {
   loading: () => <div className="min-h-[600px]" />,
 });
+const TestimonialsSection = dynamic(() => import("@/components/sections/TestimonialsSection"), {
+  loading: () => <div className="min-h-[400px]" />,
+});
 const ExperienceSection = dynamic(() => import("@/components/sections/ExperienceSection"), {
   loading: () => <div className="min-h-[400px]" />,
 });
@@ -48,7 +51,7 @@ export default function Home() {
         <PricingSection />
         <AboutSection />
         <ProjectsSection />
-        {/* TestimonialsSection goes here once clients have approved their quotes: it still holds sample names */}
+        <TestimonialsSection />
         <ExperienceSection />
         <CertificatesSection />
         <FAQSection />

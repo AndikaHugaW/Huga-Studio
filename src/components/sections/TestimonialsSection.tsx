@@ -7,17 +7,15 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
-// Quote text lives in the dictionary (testimonials.quotes); people pair up by index
-const testimonials = [
-  { name: "Sarah Johnson", role: "CEO, TechStart" },
-  { name: "Michael Chen", role: "Founder, CloudSync" },
-  { name: "Emily Davis", role: "Product Manager" },
-  { name: "David Wilson", role: "CTO, FinanceApp" },
-  { name: "Lisa Thompson", role: "Marketing Director" },
-  { name: "Robert Martinez", role: "Business Owner" },
-  { name: "Amanda Lee", role: "Startup Founder" },
-  { name: "James Brown", role: "Agency Director" },
-  { name: "Sophie Williams", role: "SEO Specialist" },
+// Quote text lives in the dictionary (testimonials.quotes); people pair up by index.
+// Each client has approved their quote: ask them again before changing its meaning.
+const clients = [
+  { name: "Tauchid Ismail", company: "Honda Pekalongan" },
+  { name: "Samuel Karunia", company: "Chery Salatiga" },
+  { name: "Ari Cahyo", company: "KIA Masati Semarang" },
+  { name: "Jamaluddin Kamal", company: "ISLAMY" },
+  { name: "Deva Ajikusuma", company: "Nestlé Indonesia" },
+  { name: "Kevin", company: "AERUN" },
 ];
 
 export default function TestimonialsSection() {
@@ -29,8 +27,8 @@ export default function TestimonialsSection() {
 
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
-  const total = testimonials.length;
-  const current = testimonials[index];
+  const total = clients.length;
+  const current = clients[index];
 
   const go = (dir: 1 | -1) => {
     setDirection(dir);
@@ -74,7 +72,7 @@ export default function TestimonialsSection() {
               </blockquote>
               <figcaption className="mt-10 md:mt-14">
                 <span className="block text-lg text-neutral-900">{current.name}</span>
-                <span className="block text-sm text-neutral-500 mt-1">{current.role}</span>
+                <span className="block text-sm text-neutral-500 mt-1">{current.company}</span>
               </figcaption>
             </m.figure>
           </AnimatePresence>
