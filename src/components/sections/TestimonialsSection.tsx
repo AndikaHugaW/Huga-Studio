@@ -1,10 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { blueGrid } from "@/components/ui/blueGrid";
+import HugaWord from "@/components/ui/HugaWord";
 import { findProject, projectHref } from "@/constants/allProjects";
+import { setWord } from "@/lib/hugaLetters";
 
 interface Client {
   name: string;
@@ -13,7 +16,7 @@ interface Client {
   short: string;
   /** Project slug, for its title and link */
   project: string;
-  /** Flat screenshot, no device mockup. Missing: a panel with the project's name and scope stands in */
+  /** Flat screenshot, no device mockup. Missing: the project's name in the HUGA STUDIO letters stands in */
   image?: { src: string; width: number; height: number };
   /** Where the screenshot starts and where it stops to show the key phrase, in % like object-position */
   startX?: number;
@@ -24,7 +27,9 @@ interface Client {
   zoom?: number;
 }
 
-// quote, keyPhrase, alt and scope live in the dictionary (testimonials.items) and pair up by index.
+const screen = (name: string, height: number) => ({ src: `/images/projects/${name}-screen.webp`, width: 2240, height });
+
+// quote, keyPhrase and alt live in the dictionary (testimonials.items) and pair up by index.
 // Each client has approved their quote: ask them again before changing its meaning.
 const CLIENTS: Client[] = [
   {
@@ -32,81 +37,130 @@ const CLIENTS: Client[] = [
     company: "Honda Pekalongan",
     short: "Honda",
     project: "honda-pekalongan",
-    image: { src: "/images/projects/honda-pekalongan-screen.webp", width: 2240, height: 1218 },
+    image: screen("honda-collection", 1327),
     startX: 100,
     startY: 0,
     focusX: 0,
     focusY: 100,
-    zoom: 1.25,
+    zoom: 1.05,
   },
-  // TODO asset: flat screenshot of the Chery Salatiga website
-  { name: "Samuel Karunia", company: "Chery Salatiga", short: "Chery", project: "chery-salatiga-web" },
-  // TODO asset: flat screenshot of the KIA Semarang website
-  { name: "Ari Cahyo", company: "KIA Masati Semarang", short: "KIA", project: "kia-semarang-web" },
+  {
+    name: "Samuel Karunia",
+    company: "Chery Salatiga",
+    short: "Chery",
+    project: "chery-salatiga-web",
+    image: screen("chery-salatiga", 1019),
+    startX: 100,
+    startY: 100,
+    focusX: 30,
+    focusY: 0,
+    zoom: 1,
+  },
+  {
+    name: "Ari Cahyo",
+    company: "KIA Masati Semarang",
+    short: "KIA",
+    project: "kia-semarang-web",
+    image: screen("kia-semarang", 1325),
+    startX: 0,
+    startY: 0,
+    focusX: 0,
+    focusY: 100,
+    zoom: 1,
+  },
   {
     name: "Jamaluddin Kamal",
     company: "ISLAMY",
     short: "ISLAMY",
     project: "islamy-academy-ai",
-    image: { src: "/images/projects/islamy-screen.webp", width: 2240, height: 1694 },
+    image: screen("islamy", 1694),
     startX: 0,
     startY: 0,
-    focusX: 94,
-    focusY: 26,
-    zoom: 1.6,
+    focusX: 100,
+    focusY: 22,
+    zoom: 1.55,
   },
   // TODO asset: flat screenshot of the SYMBIOX website
   { name: "Deva Ajikusuma", company: "Nestlé Indonesia", short: "Nestlé", project: "symbiox-web" },
-  // TODO asset: flat screenshot of the AERUN store
-  { name: "Kevin", company: "AERUN", short: "AERUN", project: "aerun-web" },
+  {
+    name: "Kevin",
+    company: "AERUN",
+    short: "AERUN",
+    project: "aerun-web",
+    image: screen("aerun", 1182),
+    startX: 100,
+    startY: 0,
+    focusX: 0,
+    focusY: 100,
+    zoom: 1,
+  },
 ];
 
 const FOCUS =
   "outline-none focus-visible:ring-[3px] focus-visible:ring-[#0066ff] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0b0c14]";
 
-const UNDERLINE =
-  "absolute inset-x-0 -bottom-[0.02em] h-[0.07em] origin-left bg-[#0066ff] ease-linear motion-reduce:transition-none";
+const GUTTER = "px-6 md:px-12 lg:px-24";
 
 /** object-position as a transform, so that moving it costs no layout or paint. */
 const position = (x = 50, y = 50) => `translate(calc(${x} * (1cqw - 1%)), calc(${y} * (1cqh - 1%)))`;
 
-/** The quote, its key phrase underlined once the screenshot has arrived at what the phrase names. */
-function Quote({ quote, keyPhrase, active }: { quote: string; keyPhrase: string; active: boolean }) {
-  const [before, after] = quote.split(keyPhrase);
-  const words = keyPhrase.split(" ");
-  const each = 300 / words.length;
+const TRACKING = -0.035;
+
+/** The key phrase, set so its ink runs exactly from margin to margin: on one line, or a line per part on phones. */
+function KeyPhrase({ parts, opens }: { parts: string[]; opens: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const line = parts.join(" ");
+  // From md on the opening quote mark hangs in the margin, on phones it belongs to the line
+  const texts = [line, ...parts.map((part, i) => (opens && !i ? `“${part}` : part))];
+  const key = texts.join("|");
+  // Per text, in em: the width of its ink and the blank before its first letter
+  const [measured, setMeasured] = useState<{ key: string; ink: [width: number, blank: number][] }>();
+
+  useEffect(() => {
+    let stale = false;
+    const font = `400 100px ${getComputedStyle(ref.current!).fontFamily}`;
+    const measure = () => {
+      const pen = document.createElement("canvas").getContext("2d");
+      if (stale || !pen) return;
+      pen.font = font;
+      const ink = key.split("|").map((text): [number, number] => {
+        const { actualBoundingBoxLeft: left, actualBoundingBoxRight: right } = pen.measureText(text);
+        return [(left + right) / 100 + TRACKING * (text.length - 1), -left / 100];
+      });
+      setMeasured({ key, ink });
+    };
+    document.fonts.load(font).then(measure, measure);
+    return () => {
+      stale = true;
+    };
+  }, [key]);
+
+  const ink = measured?.key === key ? measured.ink : texts.map((text): [number, number] => [text.length * 0.56, 0]);
+  const size = (i: number) => `calc(100cqw / ${ink[i][0].toFixed(4)})`;
+  const shift = (i: number) => `${-ink[i][1].toFixed(4)}em`;
+
   return (
-    <blockquote className="font-nippo font-medium text-[clamp(1.75rem,3.4vw,3.5rem)] leading-[1.1] tracking-[-0.02em] [text-wrap:balance]">
-      “{before}
-      {words.map((word, i) => (
-        // Word by word, so the phrase may wrap. The space gets its own line, which is gone with it at a line end
-        <span key={i}>
-          <span className="relative whitespace-nowrap">
-            {word}
-            <span
-              aria-hidden="true"
-              className={`${UNDERLINE} ${active ? "scale-x-100 transition-transform" : "scale-x-0"}`}
-              style={{ transitionDuration: `${each}ms`, transitionDelay: `${600 + i * each}ms` }}
-            />
-          </span>
-          {i < words.length - 1 && (
-            <span className="relative">
-              {" "}
-              <span
-                aria-hidden="true"
-                className={`${UNDERLINE} ${active ? "scale-x-100 transition-transform duration-0" : "scale-x-0"}`}
-                style={{ transitionDelay: `${600 + (i + 1) * each}ms` }}
-              />
-            </span>
-          )}
+    <span
+      ref={ref}
+      className="block whitespace-nowrap leading-[0.92] md:text-[length:var(--size)] md:-indent-[var(--blank)]"
+      style={{ letterSpacing: `${TRACKING}em`, "--size": size(0), "--blank": `${ink[0][1].toFixed(4)}em` } as React.CSSProperties}
+    >
+      {parts.map((part, i) => (
+        <span
+          key={i}
+          className="relative block max-md:text-[length:var(--part)] max-md:left-[var(--shift)] md:inline"
+          style={{ letterSpacing: `${TRACKING}em`, "--part": size(i + 1), "--shift": shift(i + 1) } as React.CSSProperties}
+        >
+          {opens && i === 0 && <span className="md:absolute md:right-full">“</span>}
+          {part}
+          {i < parts.length - 1 && " "}
         </span>
       ))}
-      {after}”
-    </blockquote>
+    </span>
   );
 }
 
-/** Each quote points at its proof: choose a client and their project moves to the part they mention. */
+/** Each quote is set like a poster: the words that name the work fill the page, above the work itself. */
 export default function TestimonialsSection() {
   const { t } = useLanguage();
   const [current, setCurrent] = useState(0);
@@ -124,12 +178,50 @@ export default function TestimonialsSection() {
   };
 
   return (
-    <section aria-label={t.testimonials.label} className="relative overflow-hidden bg-[#0b0c14] text-white py-20">
-      <h2 className="mx-auto max-w-[1800px] px-6 md:px-12 lg:px-24 font-nippo text-xl">{t.testimonials.heading}</h2>
+    <section aria-label={t.testimonials.label} className="relative overflow-hidden bg-[#0b0c14] text-white py-20 lg:py-24">
+      <div className={`mx-auto max-w-[1800px] ${GUTTER} flex flex-col gap-8 xl:flex-row xl:items-center xl:justify-between`}>
+        <h2>
+          <span className="sr-only">{t.testimonials.heading}</span>
+          {/* One scale for every word, in the footer's HUGA STUDIO letters */}
+          <span className="flex flex-wrap gap-x-[0.55em] gap-y-[0.35em] text-[1.6rem] md:text-[2rem]">
+            {t.testimonials.heading.split(" ").map((word) => (
+              <HugaWord key={word} text={word} className="h-[1em]" style={{ width: `${setWord(word).width / 430}em` }} />
+            ))}
+          </span>
+        </h2>
+        <div
+          role="tablist"
+          aria-label={t.testimonials.label}
+          onKeyDown={onTabKey}
+          className="hidden justify-between gap-x-8 md:flex xl:gap-x-9"
+        >
+          {CLIENTS.map(({ short }, i) => {
+            const active = i === current;
+            return (
+              <button
+                key={short}
+                ref={(el) => {
+                  tabs.current[i] = el;
+                }}
+                type="button"
+                role="tab"
+                id={`testimonial-tab-${i}`}
+                aria-selected={active}
+                aria-controls={`testimonial-${i}`}
+                tabIndex={active ? 0 : -1}
+                onClick={() => setCurrent(i)}
+                className={`min-h-11 font-satoshi text-lg underline-offset-8 decoration-2 transition-colors duration-200 ${FOCUS} ${active ? "underline" : "text-white/65 hover:text-white"}`}
+              >
+                {short}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Every client sits in the same cell, so the section keeps the height of the longest quote */}
       <div
-        className="mt-8 lg:mt-10 grid"
+        className="mt-10 grid"
         onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
         onTouchEnd={(e) => {
           if (!touch.current) return;
@@ -140,9 +232,16 @@ export default function TestimonialsSection() {
         }}
       >
         {CLIENTS.map((client, i) => {
-          const { quote, keyPhrase, alt, scope } = t.testimonials.items[i];
+          const { quote, keyPhrase, alt } = t.testimonials.items[i];
           const active = i === current;
           const project = findProject(client.project)!;
+          const phrase = keyPhrase.join(" ");
+          const [before, rest] = quote.split(phrase);
+          // The mark right after the phrase stays with it
+          const mark = /^[.,]?/.exec(rest)![0];
+          const after = rest.slice(mark.length).trim();
+          const parts = keyPhrase.map((part, n) => (n === keyPhrase.length - 1 ? `${part}${mark}${after ? "" : "”"}` : part));
+          const small = "font-nippo text-[1.5rem] md:text-[clamp(1.75rem,2.15vw,2.5rem)] leading-[1.2] tracking-[-0.015em]";
           return (
             <div
               key={client.name}
@@ -150,29 +249,11 @@ export default function TestimonialsSection() {
               id={`testimonial-${i}`}
               aria-labelledby={`testimonial-tab-${i}`}
               aria-hidden={!active}
-              className={`[grid-area:1/1] grid min-w-0 grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-1 ${active ? "z-10" : "pointer-events-none"}`}
+              className={`[grid-area:1/1] mx-auto grid w-full min-w-0 max-w-[1800px] content-start lg:grid-cols-12 lg:gap-x-8 lg:grid-rows-[1fr_auto_auto_auto] lg:content-stretch ${GUTTER} ${active ? "z-10" : "pointer-events-none"}`}
             >
-              {/* From 1800px on, the text keeps to the page's column while the screenshot still meets the edge */}
-              <figure
-                className={`max-lg:row-start-2 flex flex-col lg:justify-end px-6 md:px-12 lg:pl-[max(6rem,calc(100%-804px))] lg:pr-12 xl:pr-16 pt-8 lg:pt-0 transition-[opacity,visibility] motion-reduce:transition-none ${active ? "visible opacity-100 duration-200 delay-100" : "invisible opacity-0 duration-100"}`}
-              >
-                <Quote quote={quote} keyPhrase={keyPhrase} active={active} />
-                <figcaption className="mt-8 font-satoshi">
-                  <span className="block font-nippo text-xl md:text-2xl leading-tight">{client.name}</span>
-                  <span className="mt-1 block text-base text-white/75">{client.company}</span>
-                </figcaption>
-                <Link
-                  href={projectHref(project)}
-                  prefetch={active}
-                  className={`mt-3 inline-flex min-h-11 items-center self-start font-satoshi text-base underline decoration-white/40 underline-offset-4 transition-colors hover:decoration-white ${FOCUS}`}
-                >
-                  {t.testimonials.viewProject.replace("{project}", project.title)}
-                </Link>
-              </figure>
-
-              {/* The last client stays underneath until the new one has faded in over it */}
+              {/* Out to the screen's edge. The last client stays underneath until the new one has faded in over it */}
               <div
-                className={`relative row-start-1 h-[19rem] md:h-[46svh] lg:col-start-2 lg:h-[max(66svh,34rem)] overflow-hidden [container-type:size] motion-reduce:transition-none ${active ? "visible opacity-100 transition-opacity duration-200" : "invisible opacity-0 transition-[opacity,visibility] duration-0 delay-200"}`}
+                className={`relative -mx-6 md:-mx-12 h-[15.5rem] md:h-[27rem] lg:col-span-7 lg:col-start-1 lg:row-start-3 lg:row-span-2 lg:mr-0 lg:ml-[calc(-1*max(6rem,50vw-804px))] lg:h-[max(46svh,25rem)] overflow-hidden [container-type:size] motion-reduce:transition-none ${active ? "visible opacity-100 transition-opacity duration-200" : "invisible opacity-0 transition-[opacity,visibility] duration-0 delay-200"}`}
               >
                 {client.image ? (
                   <Image
@@ -181,7 +262,7 @@ export default function TestimonialsSection() {
                     height={client.image.height}
                     alt={alt}
                     loading="lazy"
-                    sizes="(min-width: 1024px) 90vw, 200vw"
+                    sizes="(min-width: 1024px) 75vw, 125vw"
                     className={`h-auto max-w-none ease-out motion-reduce:transition-none ${active ? "transition-transform duration-[600ms]" : "transition-transform duration-0 delay-200"}`}
                     style={{
                       width: `calc(${client.zoom} * max(100cqw, 100cqh * ${client.image.width / client.image.height}))`,
@@ -189,48 +270,48 @@ export default function TestimonialsSection() {
                     }}
                   />
                 ) : (
-                  <div className="flex h-full flex-col justify-between bg-[#e9ebf2] p-6 md:p-10 xl:p-14 text-[#0b0c14]">
-                    <p className="font-nippo font-medium text-[clamp(3.25rem,7vw,8rem)] leading-[0.9] tracking-[-0.03em]">
-                      {project.title.split(" ").map((word) => (
-                        <span key={word} className="block">
-                          {word}{" "}
-                        </span>
-                      ))}
-                    </p>
-                    <p className="max-w-[28ch] font-satoshi text-lg md:text-2xl leading-snug">{scope}</p>
+                  <div className="flex h-full items-end bg-[#4654f3] p-6 md:p-12 lg:pl-24" style={blueGrid()}>
+                    <HugaWord text={project.title.split(" ")[0]} className="w-full" />
                   </div>
                 )}
               </div>
-            </div>
-          );
-        })}
-      </div>
 
-      <div
-        role="tablist"
-        aria-label={t.testimonials.label}
-        onKeyDown={onTabKey}
-        className="mx-auto mt-10 hidden max-w-[1800px] grid-cols-6 gap-x-6 px-12 md:grid lg:px-24"
-      >
-        {CLIENTS.map(({ short }, i) => {
-          const active = i === current;
-          return (
-            <button
-              key={short}
-              ref={(el) => {
-                tabs.current[i] = el;
-              }}
-              type="button"
-              role="tab"
-              id={`testimonial-tab-${i}`}
-              aria-selected={active}
-              aria-controls={`testimonial-${i}`}
-              tabIndex={active ? 0 : -1}
-              onClick={() => setCurrent(i)}
-              className={`min-h-14 border-t-[3px] pt-3 text-left font-nippo text-xl lg:text-2xl transition-colors duration-200 ${FOCUS} ${active ? "border-white" : "border-transparent text-white/65 hover:text-white"}`}
-            >
-              {short}
-            </button>
+              <figure
+                className={`max-lg:mt-8 lg:contents transition-[opacity,visibility] motion-reduce:transition-none ${active ? "visible opacity-100 duration-200 delay-100" : "invisible opacity-0 duration-100"}`}
+              >
+                <blockquote className="lg:contents">
+                  <p className="lg:contents">
+                    <span className={`block lg:col-span-10 lg:row-start-1 lg:self-end ${small} [text-wrap:balance]`}>
+                      {before && (
+                        <span className="relative block pb-2 lg:pb-3">
+                          <span className="md:absolute md:right-full">“</span>
+                          {before}
+                        </span>
+                      )}
+                    </span>
+                    <span className="block font-nippo [container-type:inline-size] lg:col-span-full lg:row-start-2 lg:pb-10">
+                      <KeyPhrase parts={parts} opens={!before} />
+                    </span>
+                    {after && (
+                      <span className={`mt-4 block lg:-mt-[0.2em] lg:col-span-5 lg:col-start-8 lg:row-start-3 ${small} [text-wrap:pretty]`}>
+                        {after}”
+                      </span>
+                    )}
+                  </p>
+                </blockquote>
+                <figcaption className="mt-7 font-satoshi lg:col-span-5 lg:col-start-8 lg:row-start-4 lg:self-end">
+                  <span className="block text-xl leading-tight">{client.name}</span>
+                  <span className="mt-1 block text-base text-white/75">{client.company}</span>
+                  <Link
+                    href={projectHref(project)}
+                    prefetch={active}
+                    className={`mt-2 inline-flex min-h-11 items-center text-base underline decoration-white/40 underline-offset-4 transition-colors hover:decoration-white lg:-mb-3 ${FOCUS}`}
+                  >
+                    {t.testimonials.viewProject.replace("{project}", project.title)}
+                  </Link>
+                </figcaption>
+              </figure>
+            </div>
           );
         })}
       </div>
