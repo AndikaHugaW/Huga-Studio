@@ -103,7 +103,7 @@ export default function ExperienceSection() {
                     className={`group grid w-full grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 py-7 md:py-9 text-left lg:grid-cols-12 lg:gap-x-8 outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#0066ff] ${open ? "focus-visible:ring-white" : ""} ${GUTTER}`}
                   >
                     <span
-                      className={`col-span-2 font-nippo font-medium text-[clamp(1.85rem,3.7vw,4rem)] leading-none tracking-[-0.02em] transition-colors duration-300 lg:col-span-5 ${open ? "" : "group-hover:text-[#0066ff]"}`}
+                      className={`col-span-2 font-satoshi font-bold text-[clamp(1.75rem,3.7vw,4rem)] lg:text-[min(4.3vw-0.7rem,4rem)] leading-none tracking-[-0.02em] transition-colors duration-300 lg:col-span-5 ${open ? "" : "group-hover:text-[#0066ff]"}`}
                     >
                       {job.company}
                     </span>
