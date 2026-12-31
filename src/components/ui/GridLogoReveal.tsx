@@ -28,8 +28,8 @@ type Part = keyof typeof TIMELINE;
 const TOTAL = Math.max(...Object.values(TIMELINE).map((step) => step.to));
 
 const DIMMED = 0.35;
-const STROKE = 1.5;
-const FRAME_STROKE = 2.5;
+const STROKE = 0.75;
+const FRAME_STROKE = 1.25;
 
 // The 640 x 640 sheet, built from its middle
 const C = 320;

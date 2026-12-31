@@ -3,11 +3,11 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
-// Both panels are drawn on a 340 x 272 folder
+// Both panels are drawn on a 340 x 272 folder. Only the back one has a tab
 const BACK =
-  "M0 56A22 22 0 0 1 22 34L146 34C170 34 172 0 198 0L318 0A22 22 0 0 1 340 22L340 250A22 22 0 0 1 318 272L22 272A22 22 0 0 1 0 250Z";
+  "M0 22A22 22 0 0 1 22 0L112 0C142 0 146 34 176 34L318 34A22 22 0 0 1 340 56L340 250A22 22 0 0 1 318 272L22 272A22 22 0 0 1 0 250Z";
 const FRONT =
-  "M0 22A22 22 0 0 1 22 0L118 0C144 0 146 32 172 32L318 32A22 22 0 0 1 340 54L340 176A22 22 0 0 1 318 198L22 198A22 22 0 0 1 0 176Z";
+  "M0 22A22 22 0 0 1 22 0L318 0A22 22 0 0 1 340 22L340 176A22 22 0 0 1 318 198L22 198A22 22 0 0 1 0 176Z";
 
 /** A blue folder. On hover, tap or Enter its three pictures rise out and line up side by side. */
 export default function FolderCard({
