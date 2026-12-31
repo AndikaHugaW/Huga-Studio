@@ -26,8 +26,8 @@ const NEW_PROJECTS: ProjectEntry[] = [
     category: "Web Development",
     image: "/images/projects/symbiox-web.webp",
     awaitingImage: true,
-    description: "Website design and development for SYMBIOX.",
-    tags: ["WEB DESIGN", "RESPONSIVE"],
+    description: "Agriculture website for SYMBIOX, powered by machine learning.",
+    tags: ["WEB DESIGN", "MACHINE LEARNING"],
   },
   {
     title: "Nusava Logo",
@@ -78,12 +78,20 @@ const NEW_PROJECTS: ProjectEntry[] = [
     tags: ["WEB DESIGN", "RESPONSIVE"],
   },
   {
-    title: "Cherry Salatiga Web",
+    title: "Chery Salatiga Web",
     category: "Web Development",
-    image: "/images/projects/cherry-salatiga-web.webp",
+    image: "/images/projects/chery-salatiga-web.webp",
     awaitingImage: true,
-    description: "Website design and development for Cherry Salatiga.",
+    description: "Website design and development for Chery Salatiga.",
     tags: ["WEB DESIGN", "RESPONSIVE"],
+  },
+  {
+    title: "AERUN Web",
+    category: "Web Development",
+    image: "/images/projects/aerun-web.webp",
+    awaitingImage: true,
+    description: "E-commerce website for AERUN.",
+    tags: ["WEB DESIGN", "E-COMMERCE"],
   },
 ];
 
@@ -161,3 +169,8 @@ export const SHOWCASE_PROJECTS = ALL_PROJECTS.filter((p) => !p.awaitingImage);
 
 /** Year from a "1 Jan 2024" style date. */
 export const projectYear = (p: Project) => p.date?.split(" ").pop() ?? "";
+
+/** The project's own page. Renaming a project changes its link. */
+export const projectHref = (p: Project) => `/projects/${p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+
+export const findProject = (slug: string) => ALL_PROJECTS.find((p) => projectHref(p) === `/projects/${slug}`);

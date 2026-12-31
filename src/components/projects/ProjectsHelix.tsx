@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Syne, DM_Mono } from "next/font/google";
 import {
@@ -15,11 +16,9 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import ProjectModal from "@/components/ui/ProjectModal";
-import { type Project } from "@/constants/projects";
 import { HELIX_PROJECTS } from "./projectsData";
 import { prefetchHelix } from "./prefetchHelix";
-import { projectYear } from "@/constants/allProjects";
+import { projectHref, projectYear } from "@/constants/allProjects";
 import { projectShimmerBlur } from "@/lib/image-placeholder";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
@@ -91,7 +90,7 @@ function Header({ theme }: { theme: Theme }) {
 }
 
 /* prefers-reduced-motion: a plain swipeable row, no 3D and no pinning */
-function ReducedList({ theme, onSelect }: { theme: Theme; onSelect: (index: number) => void }) {
+function ReducedList({ theme }: { theme: Theme }) {
   const { t } = useLanguage();
   const c = THEMES[theme];
   return (
@@ -107,7 +106,7 @@ function ReducedList({ theme, onSelect }: { theme: Theme; onSelect: (index: numb
       <ul className="flex gap-6 overflow-x-auto snap-x snap-mandatory px-6 md:px-12 lg:px-16 pb-6">
         {HELIX_PROJECTS.map((project, i) => (
           <li key={project.id} className="snap-start shrink-0 w-[85vw] md:w-[46vw]">
-            <button type="button" onClick={() => onSelect(i)} className="w-full text-left">
+            <Link href={projectHref(project)} scroll={false} prefetch className="block w-full text-left">
               <div className="relative aspect-[16/10] overflow-hidden rounded-xl border-4 border-white bg-neutral-200">
                 <Image
                   src={project.image}
@@ -127,7 +126,7 @@ function ReducedList({ theme, onSelect }: { theme: Theme; onSelect: (index: numb
                 </span>
                 <span className={c.muted}>{project.category}</span>
               </div>
-            </button>
+            </Link>
           </li>
         ))}
       </ul>
@@ -174,7 +173,7 @@ export default function ProjectsHelix({ theme = "blue" }: { theme?: Theme }) {
   const c = THEMES[theme];
   const reduced = useReducedMotion();
   const wrapperRef = useRef<HTMLElement>(null);
-  const [selected, setSelected] = useState<Project | null>(null);
+  const router = useRouter();
   const active = useMotionValue(0);
   const [isMobile, setIsMobile] = useState(false);
   // three.js + R3F + the screenshots load only once the section is about to be reached
@@ -227,103 +226,94 @@ export default function ProjectsHelix({ theme = "blue" }: { theme?: Theme }) {
     };
   }, []);
 
-  const openProject = useCallback((index: number) => setSelected(HELIX_PROJECTS[index]), []);
-  const onActiveChange = useCallback((index: number) => active.set(index), [active]);
-  const modal = (
-    <ProjectModal project={selected} isOpen={selected !== null} onClose={() => setSelected(null)} />
+  const openProject = useCallback(
+    (index: number) => router.push(projectHref(HELIX_PROJECTS[index]), { scroll: false }),
+    [router]
   );
+  const onActiveChange = useCallback((index: number) => active.set(index), [active]);
 
-  if (reduced) {
-    return (
-      <>
-        <ReducedList theme={theme} onSelect={openProject} />
-        {modal}
-      </>
-    );
-  }
+  if (reduced) return <ReducedList theme={theme} />;
 
   return (
-    <>
-      <section
-        id="projects"
-        ref={wrapperRef}
-        className="relative h-[var(--helix-h)] md:h-[var(--helix-h-md)]"
-        style={
-          {
-            backgroundColor: c.background.backgroundColor,
-            // Scroll length grows with the number of cards (~85vh per card on mobile, ~110vh on desktop)
-            "--helix-h": `${Math.max(HELIX_PROJECTS.length, 2) * 85}vh`,
-            "--helix-h-md": `${Math.max(HELIX_PROJECTS.length, 2) * 110}vh`,
-          } as React.CSSProperties
-        }
-      >
-        <div className={`sticky top-0 h-screen overflow-hidden ${GLOW}`} style={c.background}>
-          <Header theme={theme} />
+    <section
+      id="projects"
+      ref={wrapperRef}
+      className="relative h-[var(--helix-h)] md:h-[var(--helix-h-md)]"
+      style={
+        {
+          backgroundColor: c.background.backgroundColor,
+          // Scroll length grows with the number of cards (~85vh per card on mobile, ~110vh on desktop)
+          "--helix-h": `${Math.max(HELIX_PROJECTS.length, 2) * 85}vh`,
+          "--helix-h-md": `${Math.max(HELIX_PROJECTS.length, 2) * 110}vh`,
+        } as React.CSSProperties
+      }
+    >
+      <div className={`sticky top-0 h-screen overflow-hidden ${GLOW}`} style={c.background}>
+        <Header theme={theme} />
 
-          {/* Headline: behind the canvas, so the cards pass in front of it */}
-          <div className="absolute inset-0 z-0 flex items-center justify-center px-6 pointer-events-none select-none">
-            <h2
-              className={`text-center text-[clamp(3rem,9vw,9rem)] font-semibold leading-[0.95] tracking-[-0.045em] ${syne.className} ${c.headline}`}
-            >
-              {[t.projects.headlineLine1, t.projects.headlineLine2].map((line, i) => (
-                <span key={i} className="block overflow-hidden pb-[0.06em]">
-                  <m.span
-                    className="block"
-                    initial={{ y: "105%" }}
-                    animate={{ y: headlineInView ? "0%" : "105%" }}
-                    transition={{ duration: 1.1, ease: EASE, delay: 0.1 + i * 0.12 }}
-                  >
-                    {line}
-                  </m.span>
-                </span>
-              ))}
-            </h2>
-          </div>
-
-          {/* WebGL helix. Until it mounts, this full-size layer stays empty, so nothing shifts. */}
-          <div className="absolute inset-0 z-10">
-            {HelixScene && (
-              <HelixScene
-                progress={scrollYProgress}
-                hazeColor={c.haze}
-                isMobile={isMobile}
-                onActiveChange={onActiveChange}
-                onSelect={openProject}
-              />
-            )}
-          </div>
-
-          {/* Active project label */}
-          <div
-            className={`absolute inset-x-0 bottom-8 md:bottom-10 z-20 flex items-end justify-between gap-6 px-6 md:px-12 lg:px-16 uppercase pointer-events-none ${dmMono.className}`}
+        {/* Headline: behind the canvas, so the cards pass in front of it */}
+        <div className="absolute inset-0 z-0 flex items-center justify-center px-6 pointer-events-none select-none">
+          <h2
+            className={`text-center text-[clamp(3rem,9vw,9rem)] font-semibold leading-[0.95] tracking-[-0.045em] ${syne.className} ${c.headline}`}
           >
-            <ActiveProject index={active} theme={theme} />
-
-            {/* Scroll progress */}
-            <div className={`hidden sm:flex items-center gap-3 text-[10px] tracking-[0.2em] shrink-0 pb-1 ${c.muted}`}>
-              {t.projects.scroll}
-              <span className={`relative block h-px w-24 md:w-32 overflow-hidden ${c.track}`}>
+            {[t.projects.headlineLine1, t.projects.headlineLine2].map((line, i) => (
+              <span key={i} className="block overflow-hidden pb-[0.06em]">
                 <m.span
-                  className={`absolute inset-0 origin-left ${c.accent}`}
-                  style={{ scaleX: scrollYProgress }}
-                />
+                  className="block"
+                  initial={{ y: "105%" }}
+                  animate={{ y: headlineInView ? "0%" : "105%" }}
+                  transition={{ duration: 1.1, ease: EASE, delay: 0.1 + i * 0.12 }}
+                >
+                  {line}
+                </m.span>
               </span>
-            </div>
-          </div>
-
-          {/* Keyboard and screen-reader access to the projects drawn in the canvas */}
-          <ul className="sr-only">
-            {HELIX_PROJECTS.map((project, i) => (
-              <li key={project.id}>
-                <button type="button" onClick={() => openProject(i)}>
-                  {t.projects.open}: {project.title}
-                </button>
-              </li>
             ))}
-          </ul>
+          </h2>
         </div>
-      </section>
-      {modal}
-    </>
+
+        {/* WebGL helix. Until it mounts, this full-size layer stays empty, so nothing shifts. */}
+        <div className="absolute inset-0 z-10">
+          {HelixScene && (
+            <HelixScene
+              progress={scrollYProgress}
+              hazeColor={c.haze}
+              isMobile={isMobile}
+              onActiveChange={onActiveChange}
+              onSelect={openProject}
+            />
+          )}
+        </div>
+
+        {/* Active project label */}
+        <div
+          className={`absolute inset-x-0 bottom-8 md:bottom-10 z-20 flex items-end justify-between gap-6 px-6 md:px-12 lg:px-16 uppercase pointer-events-none ${dmMono.className}`}
+        >
+          <ActiveProject index={active} theme={theme} />
+
+          {/* Scroll progress */}
+          <div className={`hidden sm:flex items-center gap-3 text-[10px] tracking-[0.2em] shrink-0 pb-1 ${c.muted}`}>
+            {t.projects.scroll}
+            <span className={`relative block h-px w-24 md:w-32 overflow-hidden ${c.track}`}>
+              <m.span
+                className={`absolute inset-0 origin-left ${c.accent}`}
+                style={{ scaleX: scrollYProgress }}
+              />
+            </span>
+          </div>
+        </div>
+
+        {/* Keyboard and screen-reader access to the projects drawn in the canvas. Their full prefetch
+            also makes a click on a card open at once */}
+        <ul className="sr-only">
+          {HELIX_PROJECTS.map((project) => (
+            <li key={project.id}>
+              <Link href={projectHref(project)} scroll={false} prefetch>
+                {t.projects.open}: {project.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

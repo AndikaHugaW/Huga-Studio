@@ -21,8 +21,8 @@ const services = [
 const stats = [
   { num: "3+", label: "Years Experience" },
   { num: "20+", label: "Brand Recognition" },
-  { num: "50+", label: "Happy Clients" },
-  { num: "50+", label: "Project Completed" },
+  { num: "20+", label: "Happy Clients" },
+  { num: "30+", label: "Project Completed" },
 ];
 
 // Get Started is taller than the pills, so its rim is wider
@@ -136,26 +136,26 @@ export default function HeroSection() {
         className="relative z-10 w-full h-full flex flex-col"
       >
         {/* ========== TOP SECTION: Typography (behind photo on mobile) ========== */}
-        <div className="absolute inset-0 w-full flex flex-col items-center justify-start pt-[25vh] sm:pt-[25vh] lg:pt-[18vh] px-4 z-[5] lg:z-10 pointer-events-none">
+        <h1 className="absolute inset-0 w-full flex flex-col items-center justify-start pt-[25vh] sm:pt-[25vh] lg:pt-[18vh] px-4 z-[5] lg:z-10 pointer-events-none">
           {/* Line 1: HI I'M HUGA */}
-          <m.div
+          <m.span
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.2, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center pointer-events-auto"
+            className="block text-center pointer-events-auto"
           >
-            <h2
-              className="text-[clamp(2.5rem,11vw,100px)] lg:text-[clamp(40px,6vw,100px)] font-black uppercase leading-[0.9] tracking-[-0.02em] text-transparent select-none font-display hover-fill-huga cursor-pointer"
+            <span
+              className="block text-[clamp(2.5rem,11vw,100px)] lg:text-[clamp(40px,6vw,100px)] font-black uppercase leading-[0.9] tracking-[-0.02em] text-transparent select-none font-display hover-fill-huga cursor-pointer"
               style={{
                 WebkitTextStroke: "1px rgba(255,255,255,0.85)",
               }}
             >
               HI I&apos;M HUGA
-            </h2>
-          </m.div>
+            </span>
+          </m.span>{" "}
 
           {/* Line 2: FULL STACK DEV */}
-          <m.div
+          <m.span
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.2, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
@@ -163,7 +163,7 @@ export default function HeroSection() {
           >
             <span className="text-[clamp(2rem,10vw,115px)] sm:text-[clamp(20px,7vw,115px)] font-black uppercase leading-[0.85] lg:leading-[0.9] tracking-[-0.02em] font-display shiny-text select-none">
               FULL
-            </span>
+            </span>{" "}
             <span
               className="text-[clamp(2rem,10vw,115px)] sm:text-[clamp(20px,7vw,115px)] font-black uppercase leading-[0.85] lg:leading-[0.9] tracking-[-0.02em] font-display hover-fill-stack cursor-pointer select-none"
               style={{
@@ -174,12 +174,12 @@ export default function HeroSection() {
               }}
             >
               STACK
-            </span>
+            </span>{" "}
             <span className="text-[clamp(2rem,10vw,115px)] sm:text-[clamp(20px,7vw,115px)] font-black uppercase leading-[0.85] lg:leading-[0.9] tracking-[-0.02em] font-display shiny-text select-none">
               DEV
             </span>
-          </m.div>
-        </div>
+          </m.span>
+        </h1>
 
         {/* ========== MIDDLE: MODEL IMAGE ========== */}
         <div className="absolute inset-0 pointer-events-none flex items-end justify-center lg:block z-20 overflow-hidden">
