@@ -18,6 +18,9 @@ const JOBS: { months?: number; logo?: string; stack?: string[] }[] = [
 const GUTTER = "px-6 md:px-12 lg:px-24";
 const PANEL = blueGrid("linear-gradient(#4654f3, #4760f6)");
 
+// Width of the title's long word in em, in Nippo Medium at -0.03em. Measure again if the title or font changes.
+const LONG_WORD_EM = { en: 4.63, id: 5.27 };
+
 /** One lit square per month, out of a year. Ongoing work fades out instead of ending. */
 function Months({ months, open }: { months?: number; open: boolean }) {
   return (
@@ -43,20 +46,40 @@ function Months({ months, open }: { months?: number; open: boolean }) {
 }
 
 export default function ExperienceSection() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const words = t.experience.title.split(" ");
+  const shortFirst = words[0].length < words[1].length;
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
     <section id="experience" className="relative bg-white pt-28 md:pt-40 pb-28 md:pb-40 text-neutral-900">
       <div className={`mx-auto max-w-[1800px] ${GUTTER}`}>
-        <h2 className="font-nippo font-medium text-[clamp(2.6rem,10.5vw,11.5rem)] leading-[0.9] tracking-[-0.03em]">
-          {t.experience.title}
-        </h2>
-        <div className="mt-10 md:mt-16 mb-10 md:mb-14 grid gap-6 lg:grid-cols-12 lg:gap-x-8 lg:items-end">
-          <p className="font-satoshi text-lg md:text-xl leading-relaxed text-neutral-600 max-w-[34ch] lg:col-span-7">
-            {t.experience.intro}
-          </p>
-          <p className="font-satoshi text-base text-neutral-600 lg:col-span-5">{t.experience.legend}</p>
+        <div className="[container-type:inline-size]">
+          <div
+            className="mb-12 md:mb-16 xl:mb-[calc(var(--size)*0.15+4rem)] grid gap-y-8 lg:grid-cols-12 lg:gap-x-8"
+            style={{ "--size": `${100 / LONG_WORD_EM[lang]}cqw` } as React.CSSProperties}
+          >
+            {/* The long word runs margin to margin; -0.078em takes out the letters' own left spacing */}
+            <h2 className="font-nippo font-medium text-[length:var(--size)] leading-[0.84] tracking-[-0.03em] -ml-[0.078em] whitespace-nowrap mb-[0.15em] xl:mb-0 lg:col-span-full lg:row-start-1">
+              {words.map((word) => (
+                <span key={word} className="block">
+                  {word}{" "}
+                </span>
+              ))}
+            </h2>
+            {/* From xl the copy moves into the space beside the short word, cap height to baseline */}
+            <div
+              className={`contents xl:flex xl:col-start-8 xl:col-span-5 xl:row-start-1 xl:h-[calc(var(--size)*0.703)] xl:flex-col xl:justify-between ${shortFirst ? "xl:self-start xl:mt-[calc(var(--size)*0.084)]" : "xl:self-end xl:mb-[calc(var(--size)*0.053)]"}`}
+            >
+              <p className="font-satoshi text-[1.25rem] md:text-[1.5rem] xl:text-[clamp(1.35rem,1.75vw,2rem)] leading-[1.3] xl:-mt-[0.3em] tracking-[-0.01em] [text-wrap:pretty] max-w-[36ch] xl:max-w-none lg:col-span-7">
+                {t.experience.intro}
+              </p>
+              <p className="flex items-center gap-3 font-satoshi text-base leading-none text-neutral-600 lg:col-span-5 lg:self-end xl:self-start">
+                <span aria-hidden="true" className="size-4 bg-neutral-900" />
+                {t.experience.legend}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -86,7 +109,7 @@ export default function ExperienceSection() {
                       {job.company}
                     </span>
                     <span className="font-satoshi text-base leading-snug lg:col-span-2">{job.role}</span>
-                    <span className="font-satoshi text-base lg:order-last lg:col-span-1 lg:text-right">{job.period}</span>
+                    <span className="font-satoshi text-base whitespace-nowrap lg:order-last lg:col-span-1 lg:justify-self-end">{job.period}</span>
                     <span className="col-span-2 lg:col-span-4">
                       <Months months={months} open={open} />
                     </span>
