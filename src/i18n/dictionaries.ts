@@ -228,8 +228,6 @@ const en = {
   testimonials: {
     label: "Testimonials",
     heading: "What my clients say",
-    prev: "Previous testimonial",
-    next: "Next testimonial",
     title: "Trusted by Clients",
     subtitle: "Trusted by businesses worldwide to deliver exceptional digital experiences.",
     quotes: [
@@ -243,38 +241,48 @@ const en = {
   },
 
   experience: {
-    label: "Work History",
     title: "My Experience",
-    introBefore: "A solo practitioner combining ",
-    introEngineering: "engineering depth",
-    introAnd: " and ",
-    introDesign: "design sensibility",
-    introAfter: " — delivering complete digital products, end to end.",
-    roles: "Roles",
+    intro: "I take a product from the first sketch to the deployed site, with engineering and design in the same hands.",
+    legend: "One square is one month.",
     items: [
       {
         role: "Full Stack Developer",
+        company: "Honda Pekalongan",
+        period: "1 Year",
+        description: "Built the official dealer website, with a digital showroom and a test-drive booking system.",
+      },
+      {
+        role: "Full Stack Developer",
+        company: "KIA Masati Semarang",
+        period: "1 Year",
+        description: "Designed and built the official dealer website for KIA in Semarang.",
+      },
+      {
+        role: "Full Stack Developer",
+        company: "Chery Salatiga",
+        period: "1 Year",
+        description: "Designed and built the website for Chery Salatiga.",
+      },
+      {
+        role: "Full Stack Developer, internship",
         company: "E-Softplay Agency",
         period: "6 Months",
-        type: "Internship",
         description:
-          "Internship at E-Softplay Agency building internal web tools and client-facing applications. Collaborated closely with senior engineers on full-stack features — from REST API design to front-end implementation in a real production environment.",
+          "Built internal web tools and client-facing applications. Worked with senior engineers on full-stack features, from REST API design to the front end, in production.",
       },
       {
         role: "UI / UX Designer",
-        company: "Agency",
+        company: "Design agency",
         period: "3 Months",
-        type: "UI/UX Design",
         description:
-          "Joined a design agency to craft user interfaces and experience flows for client projects. Responsible for wireframing, high-fidelity Figma designs, component libraries, and handing off specs to developers.",
+          "Designed interfaces and user flows for client projects: wireframes, high-fidelity Figma designs, component libraries and specs for the developers.",
       },
       {
         role: "Logo & Brand Designer",
         company: "Freelance",
         period: "Present",
-        type: "Branding",
         description:
-          "Working independently with clients to craft brand identities from the ground up — logo design, typography systems, color palettes, brand guidelines, and visual collateral that communicate clearly and last.",
+          "Brand identities from scratch, directly with clients: logos, type systems, color palettes, brand guidelines and visual collateral.",
       },
     ],
   },
@@ -648,8 +656,6 @@ const id: Dictionary = {
   testimonials: {
     label: "Testimoni",
     heading: "Kata klien saya",
-    prev: "Testimoni sebelumnya",
-    next: "Testimoni berikutnya",
     title: "Dipercaya Klien",
     subtitle: "Dipercaya bisnis di berbagai negara untuk menghadirkan pengalaman digital yang luar biasa.",
     quotes: [
@@ -663,38 +669,48 @@ const id: Dictionary = {
   },
 
   experience: {
-    label: "Riwayat Kerja",
     title: "Pengalaman Saya",
-    introBefore: "Praktisi mandiri yang memadukan ",
-    introEngineering: "kedalaman engineering",
-    introAnd: " dan ",
-    introDesign: "kepekaan desain",
-    introAfter: " — menghadirkan produk digital yang utuh, dari awal hingga akhir.",
-    roles: "Peran",
+    intro: "Saya menggarap produk dari sketsa pertama sampai situsnya online, dengan engineering dan desain di tangan yang sama.",
+    legend: "Satu kotak berarti satu bulan.",
     items: [
       {
         role: "Full Stack Developer",
+        company: "Honda Pekalongan",
+        period: "1 Tahun",
+        description: "Membangun website resmi dealer, lengkap dengan showroom digital dan sistem booking test drive.",
+      },
+      {
+        role: "Full Stack Developer",
+        company: "KIA Masati Semarang",
+        period: "1 Tahun",
+        description: "Mendesain dan membangun website resmi dealer KIA di Semarang.",
+      },
+      {
+        role: "Full Stack Developer",
+        company: "Chery Salatiga",
+        period: "1 Tahun",
+        description: "Mendesain dan membangun website untuk Chery Salatiga.",
+      },
+      {
+        role: "Full Stack Developer, magang",
         company: "E-Softplay Agency",
         period: "6 Bulan",
-        type: "Magang",
         description:
-          "Magang di E-Softplay Agency membangun tools web internal dan aplikasi untuk klien. Bekerja sama erat dengan senior engineer pada fitur full-stack — dari desain REST API hingga implementasi front-end di lingkungan produksi nyata.",
+          "Membangun tools web internal dan aplikasi untuk klien. Mengerjakan fitur full-stack bersama senior engineer, dari desain REST API sampai front end, langsung di produksi.",
       },
       {
         role: "UI / UX Designer",
-        company: "Agensi",
+        company: "Agensi desain",
         period: "3 Bulan",
-        type: "Desain UI/UX",
         description:
-          "Bergabung dengan agensi desain untuk merancang antarmuka dan alur pengalaman pengguna bagi proyek klien. Bertanggung jawab atas wireframe, desain Figma high-fidelity, component library, dan serah terima spesifikasi ke developer.",
+          "Merancang antarmuka dan alur pengguna untuk proyek klien: wireframe, desain Figma high-fidelity, component library, dan spesifikasi untuk developer.",
       },
       {
         role: "Desainer Logo & Brand",
         company: "Freelance",
         period: "Sekarang",
-        type: "Branding",
         description:
-          "Bekerja mandiri bersama klien untuk membangun identitas brand dari nol — desain logo, sistem tipografi, palet warna, panduan brand, dan materi visual yang komunikatif dan tahan lama.",
+          "Identitas brand dari nol, langsung bersama klien: logo, sistem tipografi, palet warna, panduan brand, dan materi visual.",
       },
     ],
   },

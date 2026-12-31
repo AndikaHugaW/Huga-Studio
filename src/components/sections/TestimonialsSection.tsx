@@ -1,11 +1,7 @@
 "use client";
 
+import { useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-import { useRef, useState } from "react";
-import { AnimatePresence, m, useInView, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-
-const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 // Quote text lives in the dictionary (testimonials.quotes); people pair up by index.
 // Each client has approved their quote: ask them again before changing its meaning.
@@ -18,85 +14,65 @@ const clients = [
   { name: "Kevin", company: "AERUN" },
 ];
 
+/** One client speaks at a time, as large as the screen allows. The names below choose who. */
 export default function TestimonialsSection() {
-  const ref = useRef<HTMLElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-  const reduced = useReducedMotion() ?? false;
-  const show = reduced || isInView;
   const { t } = useLanguage();
-
-  const [index, setIndex] = useState(0);
-  const [direction, setDirection] = useState(1);
-  const total = clients.length;
-  const current = clients[index];
-
-  const go = (dir: 1 | -1) => {
-    setDirection(dir);
-    setIndex((i) => (i + dir + total) % total);
-  };
-
-  const offset = reduced ? 0 : 24;
+  const [current, setCurrent] = useState(0);
 
   return (
     <section
-      ref={ref}
-      aria-roledescription="carousel"
       aria-label={t.testimonials.label}
-      className="relative bg-[#f7f7f7] text-neutral-900 font-nippo px-6 md:px-12 lg:px-40 py-24 md:py-28"
+      className="relative bg-[#0b0c14] text-white font-nippo px-6 md:px-12 lg:px-24 py-20 md:py-28"
     >
-      <div className="max-w-[1600px] mx-auto">
-        {/* Label + divider */}
-        <m.div
-          initial={false}
-          animate={{ opacity: show ? 1 : 0, y: show ? 0 : 10 }}
-          transition={{ duration: reduced ? 0 : 0.6, ease: EASE_OUT }}
-          className="border-b border-neutral-200 px-4 pb-4"
-        >
-          <h2 className="text-base text-neutral-600">{t.testimonials.heading}</h2>
-        </m.div>
+      <div className="mx-auto flex max-w-[1800px] flex-col lg:min-h-[calc(100svh-14rem)]">
+        <h2 className="text-lg md:text-xl">{t.testimonials.heading}</h2>
 
-        {/* Quote */}
-        <div className="px-4 md:px-8 pt-20 md:pt-28" aria-live="polite">
-          <AnimatePresence mode="wait" initial={false} custom={direction}>
-            <m.figure
-              key={index}
-              custom={direction}
-              initial={{ opacity: 0, x: direction * offset }}
-              animate={{ opacity: show ? 1 : 0, x: 0 }}
-              exit={{ opacity: 0, x: -direction * offset }}
-              transition={{ duration: reduced ? 0 : 0.5, ease: EASE_OUT }}
-              className="min-h-[220px] md:min-h-[240px]"
-            >
-              <blockquote className="text-2xl md:text-[2.5rem] leading-[1.5] tracking-[-0.02em] text-neutral-900 max-w-[38em]">
-                &quot;{t.testimonials.quotes[index]}&quot;
-              </blockquote>
-              <figcaption className="mt-10 md:mt-14">
-                <span className="block text-lg text-neutral-900">{current.name}</span>
-                <span className="block text-sm text-neutral-500 mt-1">{current.company}</span>
-              </figcaption>
-            </m.figure>
-          </AnimatePresence>
-
-          {/* Controls */}
-          <div className="flex justify-end gap-4 mt-8 md:mt-10">
-            <button
-              type="button"
-              onClick={() => go(-1)}
-              aria-label={t.testimonials.prev}
-              className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-neutral-900 text-neutral-900 transition-colors duration-300 hover:bg-neutral-900 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
-            >
-              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
-            </button>
-            <button
-              type="button"
-              onClick={() => go(1)}
-              aria-label={t.testimonials.next}
-              className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-neutral-900 text-white transition-colors duration-300 hover:bg-neutral-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
-            >
-              <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-            </button>
-          </div>
+        {/* Every quote sits in the same cell, so the section keeps the height of the longest one */}
+        <div className="my-14 md:my-20 grid flex-1 items-center" aria-live="polite">
+          {clients.map(({ name, company }, i) => {
+            const active = i === current;
+            return (
+              <figure
+                key={name}
+                className={`[grid-area:1/1] transition-[opacity,visibility] motion-reduce:transition-none ${active ? "visible opacity-100 duration-0" : "invisible opacity-0 duration-200"}`}
+              >
+                <blockquote className="text-[clamp(1.9rem,5vw,6rem)] font-medium leading-[1.08] tracking-[-0.025em] [text-wrap:balance]">
+                  {`“${t.testimonials.quotes[i]}”`.split(" ").map((word, n) => (
+                    <span
+                      key={n}
+                      className={`transition-opacity motion-reduce:transition-none ${active ? "opacity-100 duration-500" : "opacity-10 duration-0"}`}
+                      style={{ transitionDelay: active ? `${n * 35}ms` : "200ms" }}
+                    >
+                      {word}{" "}
+                    </span>
+                  ))}
+                </blockquote>
+                <figcaption className="sr-only">
+                  {name}, {company}
+                </figcaption>
+              </figure>
+            );
+          })}
         </div>
+
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-2 md:grid-cols-3 md:gap-x-6 lg:grid-cols-6">
+          {clients.map(({ name, company }, i) => {
+            const active = i === current;
+            return (
+              <li key={name}>
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setCurrent(i)}
+                  className={`relative h-full w-full border-t border-white/25 pt-4 pb-5 text-left transition-colors duration-300 outline-none before:absolute before:inset-x-0 before:-top-px before:h-[3px] before:origin-left before:bg-white before:transition-transform before:duration-500 before:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:before:transition-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-[#0b0c14] ${active ? "before:scale-x-100" : "text-white/65 hover:text-white before:scale-x-0"}`}
+                >
+                  <span className="block text-base md:text-lg leading-tight">{name}</span>
+                  <span className="mt-1 block font-satoshi text-sm md:text-base">{company}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );
