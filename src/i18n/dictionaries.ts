@@ -231,41 +231,13 @@ const en = {
     title: "Trusted by Clients",
     subtitle: "Trusted by businesses worldwide to deliver exceptional digital experiences.",
     viewProject: "View the {project} project",
-    previous: "Previous",
-    next: "Next",
-    of: "of",
-    // keyPhrase must appear word for word in quote; on phones each part gets its own line. alt describes the screenshot
-    items: [
-      {
-        quote: "The digital showroom and test-drive booking now live on one website. Andika’s work was tidy, and he communicated well throughout.",
-        keyPhrase: ["digital", "showroom"],
-        alt: "Collection page of the Honda Pekalongan website: a search bar above the Honda Brio, HR-V and WR-V, each with its price and an order button",
-      },
-      {
-        quote: "Andika understood what our dealership needed and turned it into a website that is clear and good to look at.",
-        keyPhrase: ["good to", "look at"],
-        alt: "Home page of the Chery Salatiga website: a family picnicking behind a purple Chery, with a button to book a test drive",
-      },
-      {
-        quote: "Building our website went smoothly. Our feedback was handled well until the result was right.",
-        keyPhrase: ["Building our", "website"],
-        alt: "Home page of the KIA Masati Semarang website: the KIA Sonet, Seltos and All New Carens with their prices",
-      },
-      {
-        quote: "Andika helped bring our AI-based Islamic learning platform to life. It is modern and easy to use.",
-        keyPhrase: ["Islamic", "learning", "platform"],
-        alt: "Home page of the ISLAMY Academy website: an illustrated student in a hijab holding her books, beside a list of course features",
-      },
-      {
-        quote: "The SYMBIOX website uses fairly complex machine learning, yet it stays easy to understand.",
-        keyPhrase: ["machine", "learning"],
-        alt: "",
-      },
-      {
-        quote: "The look of our e-commerce website fits the character of the AERUN brand, and the shopping flow is clear.",
-        keyPhrase: ["e-commerce", "website"],
-        alt: "Home page of the AERUN store: four models in running jackets above the line “Inspired by fashion, driven by performance.”",
-      },
+    quotes: [
+      "The digital showroom and test-drive booking now live on one website. Andika’s work was tidy, and he communicated well throughout.",
+      "Andika understood what our dealership needed and turned it into a website that is clear and good to look at.",
+      "Building our website went smoothly. Our feedback was handled well until the result was right.",
+      "Andika helped bring our AI-based Islamic learning platform to life. It is modern and easy to use.",
+      "The SYMBIOX website uses fairly complex machine learning, yet it stays easy to understand.",
+      "The look of our e-commerce website fits the character of the AERUN brand, and the shopping flow is clear.",
     ],
   },
 
@@ -688,41 +660,13 @@ const id: Dictionary = {
     title: "Dipercaya Klien",
     subtitle: "Dipercaya bisnis di berbagai negara untuk menghadirkan pengalaman digital yang luar biasa.",
     viewProject: "Lihat proyek {project}",
-    previous: "Sebelumnya",
-    next: "Berikutnya",
-    of: "dari",
-    // keyPhrase must appear word for word in quote; on phones each part gets its own line. alt describes the screenshot
-    items: [
-      {
-        quote: "Showroom digital dan booking test drive sekarang ada di satu website. Andika mengerjakannya dengan rapi dan komunikatif.",
-        keyPhrase: ["Showroom", "digital"],
-        alt: "Halaman koleksi website Honda Pekalongan: kolom pencarian di atas Honda Brio, HR-V, dan WR-V, lengkap dengan harga dan tombol pesan",
-      },
-      {
-        quote: "Andika memahami kebutuhan dealer kami dan menerjemahkannya menjadi website yang jelas dan enak dilihat.",
-        keyPhrase: ["enak", "dilihat"],
-        alt: "Beranda website Chery Salatiga: keluarga yang piknik di belakang mobil Chery ungu, dengan tombol booking test drive",
-      },
-      {
-        quote: "Proses pembuatan website kami berjalan lancar. Masukan kami ditanggapi dengan baik sampai hasilnya sesuai.",
-        keyPhrase: ["pembuatan", "website kami"],
-        alt: "Beranda website KIA Masati Semarang: KIA Sonet, Seltos, dan All New Carens beserta harganya",
-      },
-      {
-        quote: "Andika membantu mewujudkan platform belajar Islam berbasis AI yang modern dan mudah dipakai.",
-        keyPhrase: ["platform", "belajar Islam"],
-        alt: "Beranda website ISLAMY Academy: ilustrasi pelajar berhijab yang memeluk buku, di samping daftar fitur kursus",
-      },
-      {
-        quote: "Website SYMBIOX memakai machine learning yang cukup kompleks, tapi tampilannya tetap mudah dipahami.",
-        keyPhrase: ["machine", "learning"],
-        alt: "",
-      },
-      {
-        quote: "Tampilan website e-commerce kami sesuai dengan karakter brand AERUN, dan alur belanjanya jelas.",
-        keyPhrase: ["website", "e-commerce"],
-        alt: "Beranda toko AERUN: empat model berjaket lari di atas tulisan “Inspired by fashion, driven by performance.”",
-      },
+    quotes: [
+      "Showroom digital dan booking test drive sekarang ada di satu website. Andika mengerjakannya dengan rapi dan komunikatif.",
+      "Andika memahami kebutuhan dealer kami dan menerjemahkannya menjadi website yang jelas dan enak dilihat.",
+      "Proses pembuatan website kami berjalan lancar. Masukan kami ditanggapi dengan baik sampai hasilnya sesuai.",
+      "Andika membantu mewujudkan platform belajar Islam berbasis AI yang modern dan mudah dipakai.",
+      "Website SYMBIOX memakai machine learning yang cukup kompleks, tapi tampilannya tetap mudah dipahami.",
+      "Tampilan website e-commerce kami sesuai dengan karakter brand AERUN, dan alur belanjanya jelas.",
     ],
   },
 
