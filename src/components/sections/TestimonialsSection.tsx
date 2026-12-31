@@ -7,17 +7,15 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
-// Quote text lives in the dictionary (testimonials.quotes); people pair up by index
-const testimonials = [
-  { name: "Sarah Johnson", role: "CEO, TechStart" },
-  { name: "Michael Chen", role: "Founder, CloudSync" },
-  { name: "Emily Davis", role: "Product Manager" },
-  { name: "David Wilson", role: "CTO, FinanceApp" },
-  { name: "Lisa Thompson", role: "Marketing Director" },
-  { name: "Robert Martinez", role: "Business Owner" },
-  { name: "Amanda Lee", role: "Startup Founder" },
-  { name: "James Brown", role: "Agency Director" },
-  { name: "Sophie Williams", role: "SEO Specialist" },
+// What was built for each client lives in the dictionary (testimonials.works), paired up by index.
+// Not quotes: a client's own words go in only once that client has approved them.
+const clients = [
+  { name: "Tauchid Ismail", company: "Honda Pekalongan" },
+  { name: "Samuel Karunia", company: "Chery Salatiga" },
+  { name: "Ari Cahyo", company: "KIA Masati Semarang" },
+  { name: "Jamaluddin Kamal", company: "ISLAMY" },
+  { name: "Deva Ajikusuma", company: "Nestlé Indonesia" },
+  { name: "Kevin", company: "AERUN" },
 ];
 
 export default function TestimonialsSection() {
@@ -29,8 +27,8 @@ export default function TestimonialsSection() {
 
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
-  const total = testimonials.length;
-  const current = testimonials[index];
+  const total = clients.length;
+  const current = clients[index];
 
   const go = (dir: 1 | -1) => {
     setDirection(dir);
@@ -57,7 +55,7 @@ export default function TestimonialsSection() {
           <h2 className="text-base text-neutral-600">{t.testimonials.heading}</h2>
         </m.div>
 
-        {/* Quote */}
+        {/* Client */}
         <div className="px-4 md:px-8 pt-20 md:pt-28" aria-live="polite">
           <AnimatePresence mode="wait" initial={false} custom={direction}>
             <m.figure
@@ -69,12 +67,12 @@ export default function TestimonialsSection() {
               transition={{ duration: reduced ? 0 : 0.5, ease: EASE_OUT }}
               className="min-h-[220px] md:min-h-[240px]"
             >
-              <blockquote className="text-2xl md:text-[2.5rem] leading-[1.5] tracking-[-0.02em] text-neutral-900 max-w-[38em]">
-                &quot;{t.testimonials.quotes[index]}&quot;
-              </blockquote>
+              <p className="text-2xl md:text-[2.5rem] leading-[1.5] tracking-[-0.02em] text-neutral-900 max-w-[38em]">
+                {t.testimonials.works[index]}
+              </p>
               <figcaption className="mt-10 md:mt-14">
                 <span className="block text-lg text-neutral-900">{current.name}</span>
-                <span className="block text-sm text-neutral-500 mt-1">{current.role}</span>
+                <span className="block text-sm text-neutral-500 mt-1">{current.company}</span>
               </figcaption>
             </m.figure>
           </AnimatePresence>
