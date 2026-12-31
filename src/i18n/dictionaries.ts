@@ -226,19 +226,19 @@ const en = {
   },
 
   testimonials: {
-    label: "Clients",
-    heading: "Clients I have worked with",
-    prev: "Previous client",
-    next: "Next client",
+    label: "Testimonials",
+    heading: "What my clients say",
+    prev: "Previous testimonial",
+    next: "Next testimonial",
     title: "Trusted by Clients",
     subtitle: "Trusted by businesses worldwide to deliver exceptional digital experiences.",
-    works: [
-      "Official dealer website with a digital showroom and test-drive booking.",
-      "Website design and development for Chery Salatiga.",
-      "Official dealer website for KIA in Semarang.",
-      "An e-learning platform for Islamic education, with learning paths personalized by AI.",
-      "SYMBIOX, an agriculture website powered by machine learning.",
-      "E-commerce website for AERUN.",
+    quotes: [
+      "The digital showroom and test-drive booking now live on one website. Andika's work was tidy, and he communicated well throughout.",
+      "Andika understood what our dealership needed and turned it into a website that is clear and good to look at.",
+      "Building our website went smoothly. Our feedback was handled well until the result was right.",
+      "Andika helped bring our AI-based Islamic learning platform to life. It is modern and easy to use.",
+      "The SYMBIOX website uses fairly complex machine learning, yet it stays easy to understand.",
+      "The look of our e-commerce website fits the character of the AERUN brand, and the shopping flow is clear.",
     ],
   },
 
@@ -646,19 +646,19 @@ const id: Dictionary = {
   },
 
   testimonials: {
-    label: "Klien",
-    heading: "Klien yang pernah bekerja sama",
-    prev: "Klien sebelumnya",
-    next: "Klien berikutnya",
+    label: "Testimoni",
+    heading: "Kata klien saya",
+    prev: "Testimoni sebelumnya",
+    next: "Testimoni berikutnya",
     title: "Dipercaya Klien",
     subtitle: "Dipercaya bisnis di berbagai negara untuk menghadirkan pengalaman digital yang luar biasa.",
-    works: [
-      "Website resmi dealer dengan showroom digital dan pemesanan test drive.",
-      "Desain dan pengembangan website untuk Chery Salatiga.",
-      "Website resmi dealer KIA di Semarang.",
-      "Platform e-learning untuk pendidikan Islam, dengan jalur belajar yang dipersonalisasi oleh AI.",
-      "SYMBIOX, website pertanian berbasis machine learning.",
-      "Website e-commerce untuk AERUN.",
+    quotes: [
+      "Showroom digital dan booking test drive sekarang ada di satu website. Andika mengerjakannya dengan rapi dan komunikatif.",
+      "Andika memahami kebutuhan dealer kami dan menerjemahkannya menjadi website yang jelas dan enak dilihat.",
+      "Proses pembuatan website kami berjalan lancar. Masukan kami ditanggapi dengan baik sampai hasilnya sesuai.",
+      "Andika membantu mewujudkan platform belajar Islam berbasis AI yang modern dan mudah dipakai.",
+      "Website SYMBIOX memakai machine learning yang cukup kompleks, tapi tampilannya tetap mudah dipahami.",
+      "Tampilan website e-commerce kami sesuai dengan karakter brand AERUN, dan alur belanjanya jelas.",
     ],
   },
 

@@ -7,8 +7,8 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
-// What was built for each client lives in the dictionary (testimonials.works), paired up by index.
-// Not quotes: a client's own words go in only once that client has approved them.
+// Quote text lives in the dictionary (testimonials.quotes); people pair up by index.
+// Each client has approved their quote: ask them again before changing its meaning.
 const clients = [
   { name: "Tauchid Ismail", company: "Honda Pekalongan" },
   { name: "Samuel Karunia", company: "Chery Salatiga" },
@@ -55,7 +55,7 @@ export default function TestimonialsSection() {
           <h2 className="text-base text-neutral-600">{t.testimonials.heading}</h2>
         </m.div>
 
-        {/* Client */}
+        {/* Quote */}
         <div className="px-4 md:px-8 pt-20 md:pt-28" aria-live="polite">
           <AnimatePresence mode="wait" initial={false} custom={direction}>
             <m.figure
@@ -67,9 +67,9 @@ export default function TestimonialsSection() {
               transition={{ duration: reduced ? 0 : 0.5, ease: EASE_OUT }}
               className="min-h-[220px] md:min-h-[240px]"
             >
-              <p className="text-2xl md:text-[2.5rem] leading-[1.5] tracking-[-0.02em] text-neutral-900 max-w-[38em]">
-                {t.testimonials.works[index]}
-              </p>
+              <blockquote className="text-2xl md:text-[2.5rem] leading-[1.5] tracking-[-0.02em] text-neutral-900 max-w-[38em]">
+                &quot;{t.testimonials.quotes[index]}&quot;
+              </blockquote>
               <figcaption className="mt-10 md:mt-14">
                 <span className="block text-lg text-neutral-900">{current.name}</span>
                 <span className="block text-sm text-neutral-500 mt-1">{current.company}</span>
