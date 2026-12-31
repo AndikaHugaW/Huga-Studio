@@ -4,6 +4,7 @@ import "./globals.css";
 import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
 import LanguageProvider from "@/components/providers/LanguageProvider";
 import MotionProvider from "@/components/providers/MotionProvider";
+import { SITE_URL } from "@/constants/site";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -67,15 +68,17 @@ const satoshi = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Andika Huga - Full Stack Developer Portfolio",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Andika Huga - Full Stack Developer Portfolio",
+    template: "%s - Andika Huga",
+  },
   description: "Full Stack Developer with expertise in Web Development and UI/UX Design. Creating modern, performant web applications.",
   keywords: ["Full Stack Developer", "Web Developer", "UI/UX", "React", "Next.js", "Portfolio"],
   authors: [{ name: "Andika Huga Widyatama" }],
-  openGraph: {
-    title: "Andika Huga - Full Stack Developer",
-    description: "Full Stack Developer Portfolio",
-    type: "website",
-  },
+  // "./" is the address of whichever page is shown
+  alternates: { canonical: "./" },
+  openGraph: { type: "website" },
 };
 
 // OPTIMASI: Viewport untuk mobile experience yang lebih smooth
@@ -89,8 +92,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({
   children,
+  modal,
 }: Readonly<{
   children: React.ReactNode;
+  modal: React.ReactNode;
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning style={{ backgroundColor: '#0a0a0a' }}>
@@ -99,6 +104,7 @@ export default function RootLayout({
           <MotionProvider>
             <SmoothScrollProvider>
               {children}
+              {modal}
             </SmoothScrollProvider>
           </MotionProvider>
         </LanguageProvider>

@@ -6,8 +6,7 @@ import { m, AnimatePresence, LazyMotion, domMax } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/constants/projects";
-import { ALL_PROJECTS as allProjectsData } from "@/constants/allProjects";
-import ProjectModal from "@/components/ui/ProjectModal";
+import { ALL_PROJECTS as allProjectsData, projectHref } from "@/constants/allProjects";
 import ProjectCoverPlaceholder from "@/components/ui/ProjectCoverPlaceholder";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -40,15 +39,23 @@ const formatTag = (tag: string) => {
   return map[tag.toUpperCase()] ?? tag.split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
 };
 
+/** The project's title as a link that covers the whole card. Full prefetch: the popup opens without a wait. */
+function CardLink({ project }: { project: Project }) {
+  return (
+    <Link href={projectHref(project)} scroll={false} prefetch className="after:absolute after:inset-0">
+      {project.title}
+    </Link>
+  );
+}
+
 // ─── Featured Card (RecentProjects style) ─────────────────────────────────────────
 
-function FeaturedCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
+function FeaturedCard({ project }: { project: Project }) {
   return (
     <m.div
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
-      onClick={onOpen}
       className="relative rounded-3xl overflow-hidden transition-all duration-500 min-h-[600px] sm:min-h-[800px] md:min-h-[1000px] lg:min-h-[1150px] cursor-pointer group mb-16"
     >
       {/* Background Image */}
@@ -105,7 +112,7 @@ function FeaturedCard({ project, onOpen }: { project: Project; onOpen: () => voi
 
           {/* Right: Brand */}
           <div className="text-white text-lg sm:text-xl md:text-2xl font-normal font-nippo self-start md:self-auto drop-shadow-md">
-            {project.title}
+            <CardLink project={project} />
           </div>
         </m.div>
       </div>
@@ -115,7 +122,7 @@ function FeaturedCard({ project, onOpen }: { project: Project; onOpen: () => voi
 
 // ─── Grid Card ─────────────────────────────────────────────────────────────────
 
-function GridCard({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
+function GridCard({ project, index }: { project: Project; index: number }) {
   const { t } = useLanguage();
   return (
     <m.div
@@ -123,7 +130,6 @@ function GridCard({ project, index, onOpen }: { project: Project; index: number;
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.55, delay: Math.min(index * 0.07, 0.45), ease: [0.25, 0.46, 0.45, 0.94] }}
-      onClick={onOpen}
       className="group relative cursor-pointer flex flex-col"
     >
       {/* Image */}
@@ -157,7 +163,7 @@ function GridCard({ project, index, onOpen }: { project: Project; index: number;
           {project.category}
         </p>
         <h3 className="font-nippo text-xl md:text-2xl font-medium text-black/85 group-hover:text-black transition-colors duration-300 leading-tight">
-          {project.title}
+          <CardLink project={project} />
         </h3>
         <p className="text-black/35 font-satoshi text-[13px] leading-[1.75] line-clamp-2 font-light mt-0.5">
           {project.description}
@@ -216,7 +222,6 @@ function FilterDropdown({
 // ─── Page ──────────────────────────────────────────────────────────────────────
 
 export default function ProjectsPage() {
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All Projects");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -232,7 +237,7 @@ export default function ProjectsPage() {
       selectedCategory === "All Projects" ||
       (selectedCategory === "Website" && project.category.toLowerCase().includes("web")) ||
       (selectedCategory === "Mobile App" && (project.category.toLowerCase().includes("mobile") || project.category.toLowerCase().includes("app"))) ||
-      (selectedCategory === "Machine Learning" && project.tags.some((t) => t.toLowerCase().includes("scikit-learn"))) ||
+      (selectedCategory === "Machine Learning" && project.tags.some((t) => /scikit-learn|machine learning/i.test(t))) ||
       (selectedCategory === "AI" && (/ai/i.test(project.title) || /ai/i.test(project.description) || project.category.toLowerCase() === "ai")) ||
       (selectedCategory === "Logo Design" && project.category.toLowerCase().includes("logo")) ||
       (selectedCategory === "UI / UX Design" && (project.category.includes("Design") || project.tags.some((t) => t.toLowerCase().includes("ui"))));
@@ -369,10 +374,7 @@ export default function ProjectsPage() {
               <>
                 {/* Featured Project */}
                 {featuredProject && (
-                  <FeaturedCard
-                    project={featuredProject}
-                    onOpen={() => setSelectedProject(featuredProject)}
-                  />
+                  <FeaturedCard project={featuredProject} />
                 )}
 
                 {/* Divider / Section Header (Tous les projets style) */}
@@ -399,7 +401,6 @@ export default function ProjectsPage() {
                         key={project.id}
                         project={project}
                         index={i}
-                        onOpen={() => setSelectedProject(project)}
                       />
                     ))}
                   </div>
@@ -420,12 +421,6 @@ export default function ProjectsPage() {
         </section>
 
         <Footer />
-
-        <ProjectModal
-          project={selectedProject}
-          isOpen={selectedProject !== null}
-          onClose={() => setSelectedProject(null)}
-        />
       </main>
     </LazyMotion>
   );

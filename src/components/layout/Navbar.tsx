@@ -61,7 +61,8 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
-  const pathname = usePathname();
+  // The page this navbar belongs to: a project popup changes the address, not the page under it
+  const [pathname] = useState(usePathname());
   const router = useRouter();
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);

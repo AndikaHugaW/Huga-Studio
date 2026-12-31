@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { m, useInView, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
-import dynamic from "next/dynamic";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import FolderCard from "@/components/ui/FolderCard";
 import GridLogoReveal, { type GridLogoRevealHandle } from "@/components/ui/GridLogoReveal";
 import { GridBackground } from "@/components/ui/GridBackground";
@@ -14,8 +14,6 @@ import { EMAIL, SOCIALS } from "@/constants/contact";
 import { PLAN_CHOSEN } from "@/lib/plan-event";
 import { settle, tilt } from "@/lib/tilt";
 import { mark } from "./PlanDrawing";
-
-const ProjectModal = dynamic(() => import("@/components/ui/ProjectModal"), { ssr: false });
 
 const INK = "#171717";
 const BLUE = "#0066ff";
@@ -459,7 +457,6 @@ function Channels({ place, i, active }: { place: string; i: number; active: bool
   );
 }
 
-const VIVET = ALL_PROJECTS.find((project) => project.title === "Vivet") ?? null;
 const VIVET_FILES = [
   { name: "jersey", image: "/images/projects/vivet-look-jersey.webp" },
   { name: "tracksuit", image: "/images/projects/vivet-look-tracksuit.webp" },
@@ -468,19 +465,20 @@ const VIVET_FILES = [
 
 /** The Vivet collection in a folder. A picture opens the project. */
 function VivetFolder({ place, i }: { place: string; i: number }) {
-  const [viewing, setViewing] = useState(false);
+  const router = useRouter();
   return (
-    <>
-      <div style={{ "--i": i } as CSSProperties} className={`card-in absolute font-satoshi ${place}`}>
-        <div className="card-scale flex items-end [container-type:size]">
-          {/* As large as fits the box at the folder's 5:4 */}
-          <div className="w-[min(100cqw,125cqh)]">
-            <FolderCard label="Vivet" meta="Streetwear" files={VIVET_FILES} onFileSelect={() => setViewing(true)} />
-          </div>
+    <div
+      onPointerEnter={() => router.prefetch("/projects/vivet")}
+      style={{ "--i": i } as CSSProperties}
+      className={`card-in absolute font-satoshi ${place}`}
+    >
+      <div className="card-scale flex items-end [container-type:size]">
+        {/* As large as fits the box at the folder's 5:4 */}
+        <div className="w-[min(100cqw,125cqh)]">
+          <FolderCard label="Vivet" meta="Streetwear" files={VIVET_FILES} onFileSelect={() => router.push("/projects/vivet", { scroll: false })} />
         </div>
       </div>
-      {viewing && <ProjectModal project={VIVET} isOpen onClose={() => setViewing(false)} />}
-    </>
+    </div>
   );
 }
 
